@@ -2,43 +2,43 @@
 
 The antom-channel-integration (ACI) CLI is Antom's tool for external developers to generate and validate channel adapters implementing the AIS SDK contracts. Supports macOS/Linux, Java 8 and Maven 3.6.3+; implemented with Picocli + FreeMarker, without Python. Java 8 is the compatibility-test baseline. Windows packaging is not supported. Maintainer end-to-end regression also requires Node.js 20+.
 
+The browser workbench uses `init --spi-only`. It generates the selected SDK entry points, Spring registration, Maven project and a structure test. Optional `unifiedNotifications` lists the selected transaction or dispute notifications sharing a webhook, for example `["notifyRefund","notifyDispute"]`. The shared handler verifies the original notification and identifies the verified event. The workbench writes the selected scope and implementation instructions beside the generated sources. Implement institution-specific field conversions in the adapter. After generation, choose Codex, Claude Code or Qoder in the workbench to continue in the desktop app. The regular CLI template described below remains available when invoking `init` without this option.
+
 ## Build and usage
 
 Learning or asking the Skill questions requires no CLI, SDK or new project; see [Choose the task before acting](../../SKILL.md#choose-the-task-before-acting) and start with [system boundaries](../../references/guide/01-system-and-boundaries.md). Work directly in an existing adapter rather than running `init` over it.
 
-"Source root" below means this Skill's directory, containing `SKILL.md`, `references/`, `assets/` and `scripts/`. In Antom AI Tools this is `skills/antom-channel-integration/`. "Adapter root" means the separately generated project. Install Java 8 and Maven 3.6.3+ if needed, check their versions, then build the CLI and read help from the source root. **This step uses the included SDK and generates no adapter:**
+The installed Skill includes a runnable CLI and the matching AIS SDK. Start the local workbench or run the installed launcher directly with Java 8+. From the Skill directory:
 
 ```sh
-java -version
-mvn -version
-mvn -f scripts/aci-cli/pom.xml clean verify
 sh scripts/aci-cli/bin/aci --help
+sh scripts/aci-cli/bin/aci init
 ```
 
-Help should list `init` and `package`. Other build dependencies require reachable Maven repositories or an existing cache. The CLI does not install itself or change PATH/Maven settings. You may add the absolute `scripts/aci-cli/bin` path to PATH yourself and invoke `aci`.
+Use Maven 3.6.3+ with the template dependencies to compile and test the generated adapter. From the adapter directory, run `mvn -Dtest=GeneratedStructureTest test` for the first structure check. The workbench provides the delivery command with the installed launcher's absolute path.
 
 ### Bundled SDK and standalone distribution
 
-AIS SDK 1.5.2 and its standalone consumer POM are included in the Skill's `scripts/aci-cli/sdk/` directory. After building, `init` and `package` discover them automatically: **no separate SDK download, interactive path entry or install-sdk command is needed**. The default location does not change with the working directory.
+AIS SDK 1.5.5 and its standalone consumer POM are included in the Skill's `scripts/aci-cli/sdk/` directory. `init` and `package` discover them automatically: **no separate SDK download, interactive path entry or install-sdk command is needed**. The default location does not change with the working directory.
 
 ```text
 scripts/aci-cli/
 ├── bin/aci
-├── target/aci-cli.jar
+├── aci-cli.jar
 └── sdk/
-    ├── common-sdk-1.5.2.jar
-    └── common-sdk-1.5.2.pom
+    ├── common-sdk-1.5.5.jar
+    └── common-sdk-1.5.5.pom
 ```
 
 The bundled POM is the standalone common-sdk-consumer.pom under the filename above, rather than the platform source POM that inherits a platform parent. SDK files are included when distributing the Skill and CLI. Missing or mismatched artifacts cause an explicit error, not a silent download or version substitution.
 
-AIS SDK 1.5.2 must include ChannelRequestContext, BaseChannelRequest.runtimeEnv and PaymentNotifyRequest.extendInfo. Earlier JARs with the same version may lack these APIs. The CLI checks the context class, generated structure tests compile the added fields, and packaging checks actual artifact digests. Follow the [SDK baseline](../../references/guide/12-evidence-and-maintenance.md) and platform delivery checksums; do not edit lock files to hide cache conflicts.
+The bundled AIS SDK 1.5.5 includes `ChannelRequestContext`, `prepareRoute`, `ChannelRouteKey.DEFAULT` and `V1` through `V9`, and the declared transparent-info contracts. The CLI checks required APIs, generated tests compile the fields and routing calls, and packaging checks actual artifact digests. Follow the [SDK baseline](../../references/guide/12-evidence-and-maintenance.md) and platform delivery checksums; do not edit lock files to hide cache conflicts.
 
-`mvn package` or `mvn clean verify` produces `target/aci-cli-0.1.0.zip`. Extract it into a directory, then run `java -jar /absolute/path/to/aci-cli.jar init`; the executable reads the adjacent bundled `sdk/`. The ZIP contains `aci-cli.jar`, both SDK files, `README.md`, `DISTRIBUTION.md` and `THIRD-PARTY-NOTICES.md`. It has no parent directory or `bin/aci` launcher. For a source checkout, `sh scripts/aci-cli/bin/aci` sets the CLI root automatically.
+`mvn package` or `mvn clean verify` produces `target/aci-cli-0.1.0.zip`. Extract it into a directory, then run `java -jar /absolute/path/to/aci-cli.jar init`; the executable reads the adjacent bundled `sdk/`. The ZIP contains `aci-cli.jar`, both SDK files, `README.md`, `DISTRIBUTION.md` and `THIRD-PARTY-NOTICES.md`. It has no parent directory or `bin/aci` launcher. For local testing of a freshly built executable, run `java -Daci.cli.home=/absolute/path/to/scripts/aci-cli -jar target/aci-cli.jar --help` from the CLI source directory. See [distribution maintenance](DISTRIBUTION.md) to refresh the installed executable.
 
 ## Interactive selection
 
-After building, run from the source root:
+Run from the installed Skill directory:
 
 ```sh
 sh scripts/aci-cli/bin/aci init
@@ -46,16 +46,19 @@ sh scripts/aci-cli/bin/aci init
 
 Choose a new adapter output directory, such as `../my-adapter` next to the source root. Relative paths resolve from the current working directory. The target must not exist or must be empty. Generate the project before installing a project-local Skill; placing `.agents/skills/` there first makes the directory nonempty and causes rejection. Do not rerun `init` on existing adapters.
 
-Enter the company/institution code first in a free-text prompt without examples or a default. The wizard waits for a valid code before asking any other generation questions. An institution display name is optional and cannot replace the code. During intake, the CLI shows only questions and choices; it reports selected methods and derived identifiers after all answers are collected. The wizard derives channelCode, Maven coordinates and Java package directly and displays them for information, without asking for naming approval. Use JSON when explicit coordinates or an assigned namespace are required. The output directory also uses text input. Card/non-card, 3DS calls, SPI scope and exactly two global security yes/no questions use arrow-key menus: **↑ / ↓ moves the highlight, Enter confirms, Ctrl+C cancels**. Security asks only whether signature handling and encryption handling are needed; it does not ask for algorithms, order, computation modes or rule references. Option numbers are neither required nor accepted.
+Enter the company/institution code first in a free-text prompt without examples or a default. The wizard waits for a valid code before asking any other generation questions. An institution display name is optional and cannot replace the code. During intake, the CLI shows only questions and choices; it reports selected methods and derived identifiers after all answers are collected. The wizard derives channelCode, Maven coordinates and Java package directly and displays them for information, without asking for naming approval. Use JSON when explicit coordinates or an assigned namespace are required. The output directory also uses text input. Payment scope, 3DS calls, SPI scope and exactly two global security yes/no questions use arrow-key menus: **↑ / ↓ moves the highlight, Enter confirms, Ctrl+C cancels**. Security asks only whether signature handling and encryption handling are needed; it does not ask for algorithms, order, computation modes or rule references. Option numbers are neither required nor accepted.
 
 ```text
 Payment type
  > card
    non-card
-Up/Down: select | Enter: confirm | Ctrl+C: cancel (1/2)
+   mixed
+Up/Down: select | Enter: confirm | Ctrl+C: cancel (1/3)
 ```
 
-The interactive wizard starts with pay. Card two-call 3DS adds authenticateAuthorize; non-card flows neither ask about nor generate capture. JSON requires pay only for payment-family methods, so refund-only scope is possible. Refund and inquiryRefund are separate selections from notifyRefund; selecting refund inquiry requires refund, while selecting refund notification requires notifyPayment, not refund. The generation summary must explicitly identify selected and excluded refund transactions. Only families with selected methods get a service class.
+Choose `mixed` to select card and non-card methods for one adapter. Select each shared SPI once. Implement each protocol in the source project according to the institution requirements.
+
+The wizard offers non-card order creation (`pay`) for non-card integrations. For card integrations, select 2D authorization (`authorize`, including 3DS step-up), 3DS initialization (`initPayment`), and authorization after successful 3DS (`authenticateAuthorize`) as required by the institution. Each selected method gets its own route. `inquiryPayment` queries redirect payment, card authorization, capture and cancellation. `notifyPayment` receives the final card authorization result. Refund submission, inquiry and notification have separate selections.
 
 Both preview and generation check direct sibling adapter manifests for conflicting channelCode, Java package or Maven coordinates. A conflict blocks generation without overwriting either project. This local check does not replace platform registration or detect projects outside the selected workspace.
 
@@ -106,10 +109,11 @@ When sdkJar/sdkPom are omitted, JSON mode reads the bundled files from the CLI's
 | schemaVersion | 1 |
 | groupId / packageName | At least two segments; valid lowercase Java names |
 | artifactId / channelCode | Start with a letter; limited characters such as digits and hyphens |
-| version / sdkVersion | Project version; templates support only AIS SDK 1.5.2 |
+| version / sdkVersion | Project version; templates support only AIS SDK 1.5.5 |
 | sdkJar / sdkPom | Omit both to use the bundled SDK in the CLI's sdk/. Overrides require both local files, not URLs |
-| paymentType / threeDS | card/non-card; none/one/two |
-| spi | pay, authenticateAuthorize, cancel, capture, inquiryPayment, refund, inquiryRefund, notifyPayment, notifyCapture, notifyRefund |
+| paymentType / threeDS | `card`, `non-card` (APM, including wallets), or `mixed` (both). Card and mixed scopes allow 3DS `none`, `one` or `two`. Non-card uses `none`. |
+| spi | pay, authenticateAuthorize, cancel, capture, inquiryPayment, refund, inquiryRefund, notifyPayment, notifyOnlineBankPayment, notifyCapture, notifyRefund, notifyCancel, initPayment, authorize, consult, applyToken, revoke, notifyVaulting, notifyDispute |
+| fieldMappings | Optional confirmed field mappings keyed by a selected SPI method |
 | securityFeatures | Concise scaffold form: exactly `signature` and `encryption` booleans, applied globally to selected methods |
 | security | Advanced alternative to securityFeatures; exactly covers selected methods/directions with both operations, including none where applicable |
 | security.*.*[].rule | Non-secret rule identifier/reference; ASCII, without control characters or code fragments |
@@ -117,6 +121,35 @@ When sdkJar/sdkPom are omitted, JSON mode reads the bundled files from the CLI's
 | adapter | Uses keyAlgorithm; implement other protocol details in customization hooks |
 
 Do not combine `securityFeatures` and detailed `security`. The advanced form selects `none`, `platform` or `adapter` and retains its operation order, non-secret rule references and algorithm/static-parameter validation. RSA2 accepts only ECB and RSA padding; symmetric algorithms reject RSA padding; DES/DESede reject GCM. The [algorithm catalogue](src/main/resources/catalogue.json) separates signing, encryption and key lookup; do not interchange them. These implementation details are not requested by the wizard, and no algorithm is presumed suitable for every institution.
+
+The regular CLI template can use `fieldMappings` to generate Java in the selected SPI's DEFAULT protocol customization. The browser workbench generates an SPI-only skeleton without a field mapping plan. `request` maps an AIS request field to institution JSON. `response` maps institution JSON to an AIS response or standard notification object. Notification SPIs only accept `response` mappings where the SDK return type exposes business fields.
+
+```json
+{
+  "fieldMappings": {
+    "pay": {
+      "request": [
+        {"aisField":"paymentAmount.value","institutionField":"amount.cents","type":"integer","required":true},
+        {"aisField":"order.goods[].goodsName","institutionField":"items[].name","type":"string","required":true},
+        {"aisField":"order.goods[].goodsQuantity","institutionField":"items[].quantity","type":"integer","required":false}
+      ],
+      "response": [{"aisField":"paymentId","institutionField":"data.reference","type":"string","required":true}]
+    }
+  }
+}
+```
+
+Paths support named fields in nested objects. To map a field inside an object list, put one `[]` on each path. Pair each list with a single counterpart within one direction. All mapped fields in the pair populate one target object per source item, in source order. Empty input lists produce empty output lists. A missing list fails validation when any of its mapped fields is required. Mapping supports SDK-declared object lists and scalar leaves, with at most six path nodes including the list element. Primitive lists and nested lists require custom code.
+
+Supported institution scalar types are `string`, `integer`, `number` and `boolean`. Required fields reject missing values, and optional missing fields are omitted. Conversions reject incompatible types, fractional integers and overflow. Complete result codes, notification acknowledgments, institution semantics, any remaining mappings and independent protocol tests in the generated project.
+
+`authorize` submits a card funds authorization. For APM wallet or other non-card assets, select the required vaulting methods individually. Dispute notifications are independently selectable. Their SDK 1.5.5 interfaces use default unsupported methods and do not require `pay` or `notifyPayment`. Selecting `notifyVaulting` or `notifyDispute` generates a dedicated notification implementation with its actual typed request and `NotifyResponse` return; it does not generate the older `NotificationService` or related transactions automatically.
+
+SDK declarations do not establish host entry availability; confirm the selected vaulting and dispute notification entries before UAT. Scaffolding establishes adapter implementation support; real UAT also requires host routing and the institution contract. The generated operation enum identifies local hooks and does not register a platform route. Default validation and mappings remain unfinished and throw until implemented.
+
+A card-only adapter can implement `authorize` alone or implement `initPayment` and `authenticateAuthorize` for a two-stage 3DS protocol. Only explicitly selected payment methods are generated in both full and SPI-only projects. Existing configurations that explicitly select `pay` continue to generate it.
+
+Template 0.2.0 generates a typed list of protocol implementations per selected SPI. Each starts with one DEFAULT implementation. Add named components for keys `V1` through `V9` with matching rules and platform routing configured as applicable. `TransparentInfoSupport` snapshots and merges only declared transparent-info requests and responses, preserving unknown members and response-side null overrides. No transparent field is added to `PayRequest` or `InitPaymentRequest`.
 
 ## Install the Skill in the adapter project
 
@@ -132,12 +165,15 @@ Follow the [implementation workflow](../../references/implementation-workflow.md
 
 | Directory | Responsibility |
 | --- | --- |
-| spi | Selected-method wiring and anonymous ChannelApiExtension (transactions) / ChannelNotificationExtension (notifications) containing validation, field mapping and result conversion |
+| spi | Selected SDK methods and typed protocol implementation registration |
+| customize/api | One default `*ApiCustomization` per selected SPI, containing validation and mapping |
 | customize/security | Canonical text, platform calls and custom computation |
 | customize/transport | HTTP method, headers, query and Content-Type |
 | template / extension / model / support | Fixed flow, extension interfaces, messages and integration exceptions |
 
-No `customize/api` directory or per-method Mapping helper classes are generated. For ordinary JSON protocols, edit the anonymous extension in the corresponding SPI method plus security/transport customization. Use `ChannelOutboundRequest.setRawBody` for exact text or an explicit absent body and `getSerializedBody` for signing the final payload. Override the anonymous extension's `acceptResponseStatus` only when the confirmed protocol defines non-2xx business responses. The default accepts 2xx only; accepting a status never means business success. All HTTP calls use the platform; adapters do not configure domains or connection parameters.
+Add another Spring component with the same extension types to support a protocol variant. Override `getRouteKey()` and `matches(request)`. A unique named match takes precedence, with DEFAULT considered only when no named implementation matches. Duplicate keys, ambiguous matches and unmatched requests fail. A failure after selection stops the call. Override `security(defaults)` for a variant’s security component or `transport(defaults)` for its outbound HTTP settings. The template prepares the platform route before mapping and signing, then dispatches fixed paths without mapping placeholder values and dynamic paths with the extension’s raw values.
+
+Use `ChannelOutboundRequest.setRawBody` for exact text or an explicit absent body and `getSerializedBody` for signing the final payload. Override the selected extension’s `acceptResponseStatus` only when the confirmed protocol defines non-2xx business responses. The default accepts 2xx only; accepting a status never means business success. All HTTP calls use the platform; adapters do not configure domains or connection parameters.
 
 The SDK is copied into lib/repository with file repository + provided scope. There is no install-sdk command, system scope or SDK fat JAR. adapter-spec.json records choices; generation-lock.json records versions and JAR/POM SHA-256. Generation does not change platform capability registration or channel routing.
 
@@ -157,7 +193,7 @@ This checks compilation, Spring wiring and the method list, proving only structu
 
 Prepare independent expected requests/results before completing real mapping, security and transport customization. Each `src/test/resources/scenarios/<method>/<case-id>.json` is a parameterized real-SPI case discovered automatically; add files without editing the runner. Generated `success.json` has `confirmed:false` and intentionally fails until its protocol expectations are supplied. Do not derive expected values from the mapping implementation.
 
-Cases contain independent context, standard input, HTTP status/headers/body or exception, exact outgoing request, typed security calls, result-code mapping calls, and expected output or exception. Security verification may return false; zero-call declarations block later host calls on failure. The complete schema and examples live in the [adapter testing guide](../../references/TESTING.md#3-add-independent-protocol-cases).
+Cases contain independent context, standard input, HTTP status/headers/body or exception, exact outgoing request, typed security calls, result-code mapping calls, and expected output or exception. Use `http.routeKey` and `http.path` to declare the expected protocol route and prepared path. Security verification may return false; zero-call declarations block later host calls on failure. The complete schema and examples live in the [adapter testing guide](../../references/TESTING.md#3-add-independent-protocol-cases).
 
 Each case's context independently stores synthetic channelCode, merchantId and runtimeEnv. Generated tests simulate Facade binding and clear context in finally, including absent context and null environment cases. Context is not business payload or production configuration. The expected security merchantId must match the test identity. Exact bodies may use a sibling `bodyFile` text fixture; inputs and expectations are not regenerated from actual results.
 
@@ -213,7 +249,7 @@ node scripts/verify-generated.mjs
 node scripts/verify-distribution.mjs
 ```
 
-Generated-project regression defaults to the bundled SDK and generates and packages through JSON configurations, retaining logs and verification.json in a temporary directory. An explicit SDK JAR/POM path pair remains available for artifact diagnosis. Distribution regression checks ZIP contents and SDK hashes, extracts the archive, and executes init using its adjacent SDK. JLine terminal-stream unit tests cover keys, menus and scrolling. Before release, also run a real-terminal arrow-key generation and Ctrl+C restoration check. No real institutions or production keys are used. Synthetic signatures mock platform delegation; they do not prove algorithm equivalence. Templates derive from the project scaffold and still require source authorization, third-party license and dependency review before publication.
+Generated-project regression defaults to the bundled SDK and generates and packages through JSON configurations, retaining logs and verification.json in a temporary directory. It uses an isolated Maven repository inside that directory and installs the exact authorized SDK JAR/POM there before compilation, avoiding same-coordinate builds or mirrors replacing the bundled artifact. It does not change the developer's global cache or SDK lock. For normal adapter development, a Maven mirror must exclude the generated repository ID `bundled-sdk` (for example, `mirrorOf=*,!bundled-sdk`) to let its `file://` URL resolve the bundled pair; alternatively, explicitly install the authorized pair in a separate local repository. Keep the packaging digest check enabled. Set `ACI_VERIFICATION_ROOT` to an existing or new directory when verification output must remain in a specific workspace. `ACI_VERIFICATION_MAVEN_REPOSITORY` can point to a reusable isolated verification cache; the exact SDK pair is installed on every run. An explicit SDK JAR/POM path pair remains available for artifact diagnosis. Distribution regression checks ZIP contents and SDK hashes, extracts the archive, and executes init using its adjacent SDK. JLine terminal-stream unit tests cover keys, menus and scrolling. Before release, also run a real-terminal arrow-key generation and Ctrl+C restoration check. No real institutions or production keys are used. Synthetic signatures mock platform delegation; they do not prove algorithm equivalence. Templates derive from the project scaffold and still require source authorization, third-party license and dependency review before publication.
 
 ## Skill distribution and licensing
 
@@ -223,7 +259,7 @@ From the Skill source root, validate the bundled content:
 
 ```sh
 node scripts/check-content.mjs
-node scripts/check-sdk-contracts.mjs scripts/aci-cli/sdk/common-sdk-1.5.2.jar
+node scripts/check-sdk-contracts.mjs scripts/aci-cli/sdk/common-sdk-1.5.5.jar
 node --test scripts/check-sdk-contracts.test.mjs
 ```
 

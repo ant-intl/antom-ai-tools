@@ -10,8 +10,9 @@ function fixture(t) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aci-content-check-'));
     t.after(() => fs.rmSync(root, {recursive: true, force: true}));
     fs.mkdirSync(path.join(root, 'scripts/aci-cli/sdk'), {recursive: true});
-    fs.writeFileSync(path.join(root, 'scripts/aci-cli/sdk/common-sdk-1.5.2.jar'), Buffer.from([0x50, 0x4b, 0x03, 0x04, 0, 255]));
-    fs.writeFileSync(path.join(root, 'scripts/aci-cli/sdk/common-sdk-1.5.2.pom'), '<project/>');
+    fs.writeFileSync(path.join(root, 'scripts/aci-cli/aci-cli.jar'), Buffer.from([0x50, 0x4b]));
+    fs.writeFileSync(path.join(root, 'scripts/aci-cli/sdk/common-sdk-1.5.5.jar'), Buffer.from([0x50, 0x4b, 0x03, 0x04, 0, 255]));
+    fs.writeFileSync(path.join(root, 'scripts/aci-cli/sdk/common-sdk-1.5.5.pom'), '<project/>');
     fs.mkdirSync(path.join(root, 'references'));
     fs.writeFileSync(path.join(root, 'SKILL.md'), '---\nname: antom-channel-integration\nlicense: Apache-2.0\n---\n# Entry\n[Cases](references/cases.md#exact-cases)\n');
     fs.writeFileSync(path.join(root, 'scripts/aci-cli/THIRD-PARTY-NOTICES.md'), '# Third-party notices\n## Component license\nApache License\nVersion 2.0\nEND OF TERMS AND CONDITIONS\n');
@@ -23,16 +24,24 @@ function fixture(t) {
 
 test('counts bundled SDK binary and consumer POM while validating local links and anchors', t => {
     const root = fixture(t);
-    assert.equal(checkContent(root).files, 7);
+    assert.equal(checkContent(root).files, 8);
     assert.equal(checkContent(root).links, 2);
     assert.equal(checkContent(root).textFiles, 6);
     fs.writeFileSync(path.join(root, 'scripts/aci-cli/sdk/sample.json'), 'invalid content');
     assert.throws(() => checkContent(root), SyntaxError);
 });
 
+test('requires the executable in the installed tree even when a Maven build exists', t => {
+    const root = fixture(t);
+    const cli = path.join(root, 'scripts/aci-cli');
+    fs.mkdirSync(path.join(cli, 'target'));
+    fs.renameSync(path.join(cli, 'aci-cli.jar'), path.join(cli, 'target/aci-cli.jar'));
+    assert.throws(() => checkContent(root), /Bundle the executable ACI CLI JAR/);
+});
+
 test('requires both nonempty SDK artifacts in the distributable CLI', t => {
     const root = fixture(t);
-    for (const name of ['common-sdk-1.5.2.jar', 'common-sdk-1.5.2.pom']) {
+    for (const name of ['common-sdk-1.5.5.jar', 'common-sdk-1.5.5.pom']) {
         const file = path.join(root, 'scripts/aci-cli/sdk', name);
         const bytes = fs.readFileSync(file);
         fs.unlinkSync(file);
@@ -86,4 +95,14 @@ test('rejects non-English source, invalid JSON and distributable symlinks', t =>
     fs.unlinkSync(source);
     fs.symlinkSync('SKILL.md', path.join(root, 'linked.md'));
     assert.throws(() => checkContent(root), /Symlinks are not distributable/);
+});
+
+test('allows localized workbench UI without relaxing English for generated or unrelated source', t => {
+    const root = fixture(t);
+    fs.mkdirSync(path.join(root, 'assets/workbench'), {recursive: true});
+    const localized = String.fromCodePoint(0x6e20, 0x9053, 0x96c6, 0x6210);
+    fs.writeFileSync(path.join(root, 'assets/workbench/index.html'), `<main>${localized}</main>`);
+    assert.equal(checkContent(root).localizedTextFiles, 1);
+    fs.writeFileSync(path.join(root, 'sample.js'), `const title = "${localized}";`);
+    assert.throws(() => checkContent(root), /Use English/);
 });

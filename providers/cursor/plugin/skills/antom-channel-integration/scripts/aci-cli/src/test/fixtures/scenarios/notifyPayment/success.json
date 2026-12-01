@@ -24,9 +24,6 @@
     "paymentAmount": null,
     "urlParam": null,
     "paymentResultInfo": null,
-    "extendInfo": "synthetic-extension-value",
-    "requestHeaders": null,
-    "rawBody": null,
-    "domain": null
+    "transparentInfo": "{\"extension\":\"synthetic-extension-value\"}"
   }
 }

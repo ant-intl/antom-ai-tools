@@ -4,24 +4,26 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentFactor`
 
-Payment factors that affect the payment flow.
+Payment factor object, factors that impact the payment.
 
 ## Fields (including inherited fields)
 
-| Field | Java type / nested definition | Source | Description (source comments) |
-| ------------------- | ---------------------- | --------------- | ------------------------------------------------------------------------------------ |
-| `isAuthorization` | `String` | PaymentFactor | Whether this is a preauthorization. |
-| `captureMode` | `String` | PaymentFactor | Capture mode: AUTOMATIC or MANUAL. |
+| Field | Java type / nested definition | Source | Requirements / format | Business meaning |
+| --- | --- | --- | --- | --- |
+| `isAuthorization` | `String` | PaymentFactor | Not specified by the SDK; confirm the applicable contract | Whether this is a preauthorization. |
+| `captureMode` | `String` | PaymentFactor | Not specified by the SDK; confirm the applicable contract | Capture mode: AUTOMATIC or MANUAL. |
+| `installmentInfo` | `CreditPayPlan` → [CreditPayPlan](CreditPayPlan.md) | PaymentFactor | Not specified by the SDK; confirm the applicable contract | Installment plan used by this payment. |
+| `recurringType` | `String` | PaymentFactor | Not specified by the SDK; confirm the applicable contract | Recurring payment type. |
+| `transactionSource` | `String` | PaymentFactor | Not specified by the SDK; confirm the applicable contract | Transaction initiation source code. |
+| `cardOnFileFlag` | `Boolean` | PaymentFactor | Not specified by the SDK; confirm the applicable contract | Stored-credential control flag for card payments. |
+| `authRecurringFirst` | `String` | PaymentFactor | Not specified by the SDK; confirm the applicable contract | Control flag for the first or a subsequent recurring charge. |
+| `sendCardOnFile` | `Boolean` | PaymentFactor | Not specified by the SDK; confirm the applicable contract | Whether to send card-on-file information. |
+| `saveAsset` | `Boolean` | PaymentFactor | Not specified by the SDK; confirm the applicable contract | Whether the platform saves the payment asset. |
+| `merchantCardSchemeTransactionId` | `String` | PaymentFactor | Not specified by the SDK; confirm the applicable contract | Merchant-side card-scheme transaction reference. |
+| `customerCardSchemeTransactionId` | `String` | PaymentFactor | Not specified by the SDK; confirm the applicable contract | Customer-side card-scheme transaction reference. |
 
-Java types, field comments and explicit initializers come from source. An absent initializer does not imply a business default. This page does not infer requiredness, length, enum binding or JSON validation rules. A String field does not automatically restrict values even if a related enum exists. Construct full field paths from the parent object, such as paymentAmount.currency; address List elements using the actual array index or applicable wildcard rule.
+Java declarations do not establish business requiredness or a default value. Validate the confirmed interface and institution contract.
 
-## Usage
+## Artifact reference
 
-- Parent-object field: [AuthenticateAuthorizeRequest.paymentFactor](AuthenticateAuthorizeRequest.md)
-- Parent-object field: [AuthorizeRequest.paymentFactor](AuthorizeRequest.md)
-- Parent-object field: [PayRequest.paymentFactor](PayRequest.md)
-
-## Source
-
-`app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/model/payment/PaymentFactor.java`  
-SHA-256: `d0244161a60f373c349aeec4728d9bd5bbe0fd06127c6cd2eaf48853d69231d1`
+See the [bundled SDK 1.5.5 source and artifact baseline](../../12-evidence-and-maintenance.md).

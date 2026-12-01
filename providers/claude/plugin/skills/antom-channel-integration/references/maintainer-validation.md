@@ -23,7 +23,7 @@ Maintain this Skill only in `skills/antom-channel-integration/`, including refer
 Use the included SDK JAR and standalone consumer POM and confirm their hashes. From the Skill root:
 
 ```sh
-node scripts/check-sdk-contracts.mjs scripts/aci-cli/sdk/common-sdk-1.5.2.jar
+node scripts/check-sdk-contracts.mjs scripts/aci-cli/sdk/common-sdk-1.5.5.jar
 ```
 
 From `scripts/aci-cli/`, after the public CLI build:
@@ -36,6 +36,8 @@ node scripts/verify-distribution.mjs
 The SDK check compares API shape and field tables. Generated-project regression defaults to the bundled SDK and compiles and exercises real generated SPIs, platform mocks, request/result assertions and packaging using synthetic protocols; an explicit JAR/POM path pair remains available for artifact diagnosis. Distribution regression verifies ZIP contents and SDK hashes, then extracts the archive and runs init using its bundled SDK. Use Java 8 for these checks. They do not establish real platform crypto equivalence, real route availability or institution acceptance.
 
 Retain actual command, exit code, SDK/consumer-POM hashes, generated project capability list and test reports. Use shareable synthetic inputs only. The bundled SDK is part of the release; platform-internal libraries, credentials and real institution data are excluded from public CI artifacts. Content checks are not security/license clearance.
+
+For workbench generation changes, select capabilities in a fresh flow and generate without any institution field definitions. Check the selected SPI methods, scope and Java project structure. For the standalone CLI mapping option, separately verify request and response conversions against independent examples.
 
 ## 3. Platform host conformance
 

@@ -8,22 +8,17 @@ Shipping address information object.
 
 ## Fields (including inherited fields)
 
-| Field | Java type / nested definition | Source | Description (source comments) |
-| ------------ | ---------------------- | ----------------- | -------------------------------- |
-| `region` | `String` | ShippingAddress | Region/Country. |
-| `zipCode` | `String` | ShippingAddress | ZIP code. |
-| `state` | `String` | ShippingAddress | State/Province. |
-| `city` | `String` | ShippingAddress | City. |
-| `address1` | `String` | ShippingAddress | Address line 1. |
-| `address2` | `String` | ShippingAddress | Address line 2. |
+| Field | Java type / nested definition | Source | Requirements / format | Business meaning |
+| --- | --- | --- | --- | --- |
+| `region` | `String` | ShippingAddress | Not specified by the SDK; confirm the applicable contract | Region/Country. |
+| `zipCode` | `String` | ShippingAddress | Not specified by the SDK; confirm the applicable contract | ZIP code. |
+| `state` | `String` | ShippingAddress | Not specified by the SDK; confirm the applicable contract | State/Province. |
+| `city` | `String` | ShippingAddress | Not specified by the SDK; confirm the applicable contract | City. |
+| `address1` | `String` | ShippingAddress | Not specified by the SDK; confirm the applicable contract | Address line 1. |
+| `address2` | `String` | ShippingAddress | Not specified by the SDK; confirm the applicable contract | Address line 2. |
 
-Java types, field comments and explicit initializers come from source. An absent initializer does not imply a business default. This page does not infer requiredness, length, enum binding or JSON validation rules. A String field does not automatically restrict values even if a related enum exists. Construct full field paths from the parent object, such as paymentAmount.currency; address List elements using the actual array index or applicable wildcard rule.
+Java declarations do not establish business requiredness or a default value. Validate the confirmed interface and institution contract.
 
-## Usage
+## Artifact reference
 
-- Parent-object field: [Shipping.shippingAddress](Shipping.md)
-
-## Source
-
-`app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/model/payment/ShippingAddress.java`  
-SHA-256: `24fe262e9dfe80f7d4f85c1fba23f9ec1e321c00865bf555caff80bb0b9a8404`
+See the [bundled SDK 1.5.5 source and artifact baseline](../../12-evidence-and-maintenance.md).

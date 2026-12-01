@@ -2,7 +2,7 @@
 
 ## 1. Test scope
 
-CLI 0.1.0 projects use JUnit 5, Mockito 4 and a local Spring `AnnotationConfigApplicationContext`. Tests execute real SPI methods, anonymous mappings, transport customization and security customization. They mock platform HTTP, security and result-code services; they do not start SOFABoot or connect to institutions, the parameter center or IBCM.
+ACI template 0.2.0 projects use JUnit 5, Mockito 4 and a local Spring `AnnotationConfigApplicationContext`. Tests execute real SPI methods and their selected protocol, transport and security implementations. They mock platform HTTP, security and result-code services; they do not start SOFABoot or connect to institutions, the parameter center or IBCM.
 
 | Test layer | What it proves | What it does not prove |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Delivery requires actual passing, non-skipped structure, per-method security-flo
 
 Packaging also requires at least one confirmed returning case per selected SPI: category `success`, `processing` or `protocol` with an expectedResult object, not an expectedException. Deleting all return-path cases and leaving only expected errors cannot qualify a method for delivery. This is a minimal gate, not a fixed category quota or proof of full protocol coverage.
 
-Use AIS SDK 1.5.2 and its standalone consumer POM bundled in the CLI's sdk/ directory. Generated projects use a local file repository and provided scope; other dependencies need accessible repositories or cache. When a Maven mirror covers all repositories, exclude `bundled-sdk`. Offline builds still need compatible settings and repository IDs.
+Use AIS SDK 1.5.5 and its standalone consumer POM bundled in the CLI's sdk/ directory. Generated projects use a local file repository and provided scope; other dependencies need accessible repositories or cache. When a Maven mirror covers all repositories, exclude `bundled-sdk`. Offline builds still need compatible settings and repository IDs.
 
 ## 3. Add independent protocol cases
 
@@ -60,7 +60,7 @@ Prepare expectations before implementing the mapping. Use confirmed institution 
 | `id`, `category`, `confirmed` | File identity, applicable case category, and explicit confirmation of independent expectations |
 | `input` | Standard SDK input object, or explicit null for a null-input case |
 | `context` | `present`, `channelCode`, `merchantId`, `runtimeEnv`; the latter two may explicitly be null |
-| `http` | Explicit `calls:0` or `calls:1`; a called boundary has a response or exception |
+| `http` | Explicit `calls:0` or `calls:1`. A called boundary has a response or exception. Optional `routeKey` (defaults to `DEFAULT`) and platform `path` identify the expected route |
 | `expectedRequest` | Required for an HTTP call; exact method, contentType, pathParameters, headers, queryParameters, formParameters, attributes and body |
 | `security` | Every generated enabled step with explicit call count and matching typed request/result or exception; `{}` when no steps are enabled |
 | `resultCode` | Explicit array of expected mapping calls; `[]` forbids result-code service calls |
@@ -79,15 +79,21 @@ The following illustrates the schema for a hypothetical protocol, not institutio
   "confirmed": true,
   "input": {"paymentRequestId": "order-001", "paymentAmount": {"currency": "USD", "value": "1250"}},
   "context": {"present": true, "channelCode": "acichannelexample", "merchantId": "synthetic-merchant", "runtimeEnv": null},
-  "http": {"calls": 1, "response": {"statusCode": 200, "headers": {}, "body": "{\"id\":\"institution-001\",\"state\":\"accepted\"}"}},
+  "http": {"calls": 1, "routeKey": "DEFAULT", "path": "/payments", "response": {"statusCode": 200, "headers": {}, "body": "{\"id\":\"institution-001\",\"state\":\"accepted\"}"}},
   "expectedRequest": {"method": "POST", "contentType": "JSON", "pathParameters": {}, "headers": {}, "queryParameters": {}, "formParameters": {}, "attributes": {}, "body": "{\"reference\":\"order-001\",\"amount\":1250}"},
   "security": {},
   "resultCode": [],
-  "expectedResult": {"paymentId": "institution-001", "paymentAmount": null, "paymentCreateTime": null, "normalUrl": null, "paymentResultInfo": null, "orderCodeForm": null, "extendInfo": null, "result": {"resultStatus": "S", "resultCode": "SUCCESS", "resultMessage": "Success"}}
+  "expectedResult": {"paymentId": "institution-001", "paymentAmount": null, "paymentCreateTime": null, "normalUrl": null, "paymentResultInfo": null, "orderCodeForm": null, "transparentInfo": null, "result": {"resultStatus": "S", "resultCode": "SUCCESS", "resultMessage": "Success"}}
 }
 ```
 
 Add another success case with a different order and amount to detect hardcoded sample values. Select expected standard codes from the confirmed mapping; this illustration does not grant success to every HTTP 200 response.
+
+### Selected protocol and platform path
+
+For each protocol, use a real matching input and independently set `http.routeKey` and `http.path`, such as `/payments` or `/payments/{reference}`. Fixed paths skip placeholder mapping. Dynamic paths require raw values in `expectedRequest.pathParameters`. Existing fixtures without a path infer a synthetic dynamic path from nonempty path parameters and otherwise use a fixed path.
+
+For additional versions, test a unique named match, the DEFAULT match, ambiguous or unknown inputs, and independent security/transport behavior. A security failure in the selected implementation must stop execution. Use local JUnit tests for selection failures that span multiple implementations.
 
 ### Exact bodies and platform responses
 
@@ -126,7 +132,7 @@ For callback mapping, preserve the exact complete synthetic URL, including exist
 
 ## 4. Capture institution requests
 
-Generated tests compare complete outgoing requests. For additional ordinary JUnit tests, inspect values at invocation time inside a Mockito Answer:
+Generated tests compare complete outgoing requests. In additional JUnit tests, have the `prepareRoute` mock set the target path and inspect outgoing values inside a Mockito Answer. The example uses a prepared path with a placeholder:
 
 ```java
 when(http.executeDynamicUrl(same(input), anyMap(), any(HttpRequest.class))).thenAnswer(call -> {
@@ -174,7 +180,9 @@ The platform test layer owns final URL/form encoding, actual transmitted bytes a
 
 ## 8. Notifications and acceptance
 
-Notification cases supply original rawBody/headers, run real security before mapping and assert zero platform HTTP calls. The adapter returns standard notifications, not iPay calls or ACKs. PaymentNotifyRequest.extendInfo is a String populated only under confirmed rules; assert it independently. Prefer builders/setters over SDK all-arguments constructors.
+For a shared webhook, test each declared event on the same endpoint, a failed signature and an unknown event. Both failures must stop before business dispatch or iPay forwarding. Compare the direct and shared refund paths: they call the same mapper and acknowledgment hook. Exercise two different receipt formats in one channel and the standard JSON fallback for an uncustomized event.
+
+Notification cases supply original rawBody/headers, run real security before mapping and assert zero platform HTTP calls. Payment/capture/refund/cancellation SPIs return standard notifications for platform forwarding; vaulting/dispute SPIs return NotifyResponse directly. Neither makes iPay HTTP calls in the adapter. PaymentNotifyRequest.transparentInfo is a String populated only under confirmed rules; assert it independently. Prefer builders/setters over SDK all-arguments constructors.
 
 Delivery acceptance requires applicable success, rejection/processing, missing-field and exception scenarios; enabled notification security needs both valid and invalid signatures. Non-2xx handling follows the explicitly chosen protocol policy. Record unavailable scenarios with reasons rather than silently deleting them.
 

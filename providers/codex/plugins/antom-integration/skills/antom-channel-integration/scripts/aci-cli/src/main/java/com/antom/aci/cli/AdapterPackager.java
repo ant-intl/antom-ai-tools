@@ -60,7 +60,7 @@ final class AdapterPackager {
         result.put("artifact", jar.toString());
         result.put("sha256", SdkBundle.hash(jar, "SHA-256"));
         result.put("sdkVersion", spec.sdkVersion);
-        result.put("templateVersion", ProjectGenerator.TEMPLATE_VERSION);
+        result.put("templateVersion", lock.path("templateVersion").asText());
         result.put("methods", spec.spi);
         result.put("tests", "structure, framework security wiring and all declared real-SPI scenarios passed without skips");
         result.put("scenarioEvidence", scenarioEvidence);

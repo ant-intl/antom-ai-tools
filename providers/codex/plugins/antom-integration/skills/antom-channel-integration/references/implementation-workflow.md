@@ -2,14 +2,18 @@
 
 Use this workflow when the user explicitly asks to implement, complete or fix an adapter. For knowledge questions, read the relevant reference instead.
 
+## Implement the selected SPI in the source project
+
+Start from the generated source directory, its `integration-scope.json` and `IMPLEMENTATION.md`. Use the institution's specification or redacted examples for the selected SPI. For each message direction, identify field types, units, conditional values and requiredness, then implement the conversions in Java. For shared webhooks, verify and identify the event before dispatching to its SPI and building its acknowledgment. Ask only about protocol facts that remain ambiguous.
+
 ## 1. Confirm scope; scaffold examples are not institution protocols
 
 Read the target POM, Spring scan configuration, generated SPIs, customization layer and tests. Summarize SDK/template version, card/non-card, one-/two-call 3DS, selected methods, notification types, completed code and existing uncommitted changes. Preserve unrelated work.
 
-For each method, align three inputs: SDK request/response types, user-provided mappings and institution protocol examples. The [rules template](../assets/integration-rules-template.md) can record differences; do not require users to adopt its format. Once confirmed information is complete, implement it without inventing additional approval stages.
+For each method, align SDK request/response types with the institution protocol. The [rules template](../assets/integration-rules-template.md) is optional. Verify the implementation against independent examples: for an ordered array, preserve element order and map each element's fields to the same target element.
 
 If there is no project, follow the authoritative [generation intake](project-generation.md#confirm-the-generation-inputs) first. Do not generate a demo or assume capabilities while answers are missing. Algorithms, order and computation modes belong to implementation, not scaffold intake. Report missing CLI/SDK artifacts rather than inventing download URLs.
-The locations below apply to CLI 0.1.0. For a platform-supplied generic scaffold, read [scaffold differences](baseline-scaffold.md); do not mix class structures.
+The workbench generates an SPI-only skeleton. Read its implementation instructions and selected scope. The locations below describe the full ACI template 0.2.0 as a reference: add only the branch dispatch, mappings and security needed for the selected operations. For earlier generated projects or a platform-supplied scaffold, inspect the existing extension signatures. See [scaffold differences](baseline-scaffold.md).
 
 ## 2. Implement only sufficiently defined rules
 
@@ -20,7 +24,7 @@ The locations below apply to CLI 0.1.0. For a platform-supplied generic scaffold
 | Security | Algorithm, input order, encoding, prefix, key purpose, platform merchant/institution identity mapping | Do not deliver default no-op security |
 | Transport | Method, Content-Type, headers, Query/Form and dynamic-value sources | Do not configure domains, timeouts or retries yourself |
 | Responses | Success/failure/processing, raw institution codes and platform mapping scope | Unknown must not become success |
-| Notifications | Original-text verification, event types, correlation IDs and ACK | Adapter returns standard notification only; confirm ACK gaps with platform |
+| Notifications | Original-text verification, event types, correlation IDs and ACK | Payment/capture/refund/cancellation map to standard requests for iPay. Vaulting/dispute produce local receipts. Override the business notification's build...Ack method for an institution-specific HTTP reply. |
 
 Implement independent methods whose rules are complete. With missing security rules, mapping/tests may proceed, but clearly state that the method is not deliverable. Do not fabricate signatures.
 
@@ -36,22 +40,20 @@ Paths are relative to the adapter's Java root package:
 
 | File/directory | Implementation |
 | --- | --- |
-| spi/ChannelPaymentService, ChannelRefundService, ChannelNotificationService | Generated selected-method wiring; verify against capability inventory |
-| Anonymous ChannelApiExtension inside each transaction SPI method | Implement validate, mapRequestBody, mapUrlParameters and mapResponse |
-| Anonymous ChannelNotificationExtension inside each notification SPI method | Implement validate/map; convert verified/decrypted text into standard notifications |
+| spi/ChannelPaymentService, ChannelRefundService, ChannelNotificationService and selected vaulting/dispute services | Generated selected-method wiring; verify against capability inventory |
+| customize/api transaction implementations | Implement validate, mapRequestBody, mapUrlParameters and mapResponse for each protocol |
+| customize/api notification implementations | Validate and map authenticated plaintext into the declared AIS response type |
 | customize/transport/ChannelTransportCustomization | Operation-specific HTTP method, protocol headers, Query/Form and Content-Type |
 | customize/security/ChannelSecurityCustomization | Request signing/encryption; response and notification verification/decryption |
-| Response/notification mapping in each anonymous extension | Confirm success rules and standard result combinations; inject ResultCodeService into the enclosing service if needed, without assuming a universal mapper exists |
+| Response mapping in the selected protocol implementation | Confirm success rules and standard result combinations. Inject ResultCodeService into that customization if needed |
 | src/test/java, src/test/resources | Real SPI cases, synthetic standard inputs, institution responses and independent expectations |
 | pom.xml, Spring XML | Change coordinates, unique package, scan scope and compatible provided dependencies only when necessary |
 
-No `customize/api` directory or per-method Mapping helper classes are generated. Each selected method constructs its anonymous extension at the template call; do not move these hooks into duplicate helper wiring or confuse them with the platform generic scaffold's factories.
+The generated SPI constructor receives a typed list for each selected method and registers it once. Transaction SPIs call `template.execute(operation, request, implementations)`. The selected implementation can override the default security and transport components. The template prepares the platform route and invokes `mapUrlParameters` only for a dynamic path. For additional versions, follow [protocol routing](guide/06-routing-and-http.md#2-select-an-explicit-protocol-route-before-mapping).
+Notification SPIs invoke executeNotification. NotificationService returns PaymentNotifyRequest, CaptureNotifyRequest, RefundNotifyRequest or CancelNotifyRequest for platform forwarding; VaultNotificationService and DisputeNotificationService return NotifyResponse directly.
+Check fields/event types against the corresponding method page. Selecting `notifyRefund` generates `NotifyRefundApiCustomization`. Refund transactions remain separate capabilities. Compare refund/inquiryRefund selections with the confirmed scope before assuming that an absent service is a generator failure.
 
-Transaction SPIs invoke template.executeDynamicUrl(operation, original request, new ChannelApiExtension<...>() { ... }). mapUrlParameters returns raw placeholder values, or an empty Map when no placeholders exist.
-Notification SPIs invoke executeNotification and return PaymentNotifyRequest, CaptureNotifyRequest or RefundNotifyRequest, not NotifyResponse.
-Check fields/event types against the corresponding method page. A selected refund notification has an anonymous extension in notifyRefund; it does not add a refund transaction service. Compare refund/inquiryRefund selections with the confirmed scope before assuming that an absent service is a generator failure.
-
-Keep template/extension/model stable for ordinary flows. Use `ChannelOutboundRequest.setRawBody` for exact text or explicit bodyless calls, `getSerializedBody` for signing the final payload, and the anonymous extension's `acceptResponseStatus` for confirmed non-2xx business bodies. Test the policy without introducing another HTTP client.
+Keep template/extension/model stable for ordinary flows. Use `ChannelOutboundRequest.setRawBody` for exact text or explicit bodyless calls, `getSerializedBody` for signing the final payload, and the selected protocol implementation’s `acceptResponseStatus` for confirmed non-2xx business bodies. Test the policy without introducing another HTTP client.
 Confirm route support with the platform before combining institution APIs with different destinations.
 
 ## 5. Field and transport implementation
@@ -62,7 +64,7 @@ Confirm route support with the platform before combining institution APIs with d
 4. Pass raw dynamic-path, Query and Form values for platform encoding. Do not pre-encode and concatenate again.
 5. Select institution-required headers explicitly; do not copy all inbound headers or supply Host.
 6. Map institution business states. HTTP 200, request acceptance and final transaction success are different.
-7. Verify/decrypt notifications before trusting, validating and mapping the body; return standard notifications for platform forwarding.
+7. Verify/decrypt notifications before trusting, validating and mapping the body; return the declared standard notification or NotifyResponse for that SPI. The adapter does not call iPay directly.
 
 The default is mapped JSON with 2xx response acceptance. Exact text/bodyless requests and non-2xx business bodies need explicit customization. Platform GET/HEAD body omission and nonempty Form precedence over Body affect signing input; changing a header alone does not establish correct wire content.
 

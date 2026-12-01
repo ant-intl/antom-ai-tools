@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -206,7 +207,7 @@ export function compareSnapshots(contracts, actual, referenceRoot) {
             if (!match) errors.push(`${type.name} method missing: ${signature}`);
             else if (Boolean(method.defaultMethod) !== match.defaultMethod) errors.push(`${type.name}.${method.name}: default-method mismatch`);
         }
-        if (/\.spi\.(?:payment|refund|notify)\.[^.]+Service$/.test(type.qualifiedName)) {
+        if (/\.spi\.(?:payment|refund|notify|vault|dispute)\.[^.]+Service$/.test(type.qualifiedName)) {
             compareSet(`${type.name} SPI methods`, type.methods.map(method => method.name), found.methods.map(method => method.name), errors);
         }
         const modelFile = path.join(referenceRoot, 'models', `${type.name}.md`);
@@ -240,10 +241,15 @@ export function compareSnapshots(contracts, actual, referenceRoot) {
 }
 
 function main() {
-    const jar = path.resolve(process.argv[2] || path.join(skillRoot, 'scripts/aci-cli/sdk/common-sdk-1.5.2.jar'));
-    if (!fs.existsSync(jar)) throw new Error(`Bundled SDK is missing at ${jar}; restore the complete CLI distribution or supply an explicit local SDK path`);
     const referenceRoot = path.join(skillRoot, 'references/guide/reference');
     const contracts = JSON.parse(fs.readFileSync(path.join(referenceRoot, 'contracts.json'), 'utf8'));
+    const bundledJar = path.join(skillRoot, `scripts/aci-cli/sdk/common-sdk-${contracts.sdk.version}.jar`);
+    const jar = path.resolve(process.argv[2] || bundledJar);
+    if (!fs.existsSync(jar)) throw new Error(`Bundled SDK is missing at ${jar}; restore the complete CLI distribution or supply an explicit local SDK path`);
+    if (jar === bundledJar) {
+        const hash = createHash('sha256').update(fs.readFileSync(jar)).digest('hex');
+        if (hash !== contracts.artifactBaseline.sdkJarSha256) throw new Error('Bundled SDK checksum differs from the documented baseline');
+    }
     const javap = process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin/javap') : 'javap';
     const result = spawnSync(javap, ['-private', '-classpath', jar, ...contracts.types.map(type => type.qualifiedName)],
         {encoding: 'utf8', timeout: 60000, maxBuffer: 16 * 1024 * 1024});

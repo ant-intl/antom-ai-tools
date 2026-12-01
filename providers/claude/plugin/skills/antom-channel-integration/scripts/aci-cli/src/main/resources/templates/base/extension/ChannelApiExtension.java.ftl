@@ -2,13 +2,14 @@
 package [=packageName].extension;
 
 import com.alibaba.fastjson.JSONObject;
+import com.alipay.iacqintegrationhub.channel.sdk.api.config.ChannelRouteKey;
 import [=packageName].model.ChannelHttpResult;
 
 import java.util.Collections;
 import java.util.Map;
 
 /**
- * Customization points for a single channel API.
+ * Customization points for one protocol implementation of a channel API.
  *
  * <p>External developers do not need to extend framework classes. Each SPI method delegates
  * API-specific behavior to this interface. The template controls the sequence: field validation,
@@ -20,6 +21,26 @@ import java.util.Map;
  * @param <RESPONSE> platform-standard response type defined by common-sdk
  */
 public interface ChannelApiExtension<REQUEST, RESPONSE> {
+
+    /** Platform-configured protocol version; the default implementation uses DEFAULT. */
+    default ChannelRouteKey getRouteKey() {
+        return ChannelRouteKey.DEFAULT;
+    }
+
+    /** Tests whether this protocol accepts the original request. Do not change the request. */
+    default boolean matches(REQUEST request) {
+        return getRouteKey() == ChannelRouteKey.DEFAULT;
+    }
+
+    /** Supplies the security rules used for the entire invocation of this protocol. */
+    default ChannelMessageSecurity security(ChannelMessageSecurity defaults) {
+        return defaults;
+    }
+
+    /** Supplies this protocol's HTTP method, headers and other transport rules. */
+    default ChannelTransport transport(ChannelTransport defaults) {
+        return defaults;
+    }
 
     /**
      * Validates standard fields already verified, decrypted, and converted by the platform.

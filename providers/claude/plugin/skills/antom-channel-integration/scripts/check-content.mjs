@@ -7,6 +7,12 @@ import assert from 'node:assert/strict';
 
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const excluded = new Set(['target', 'node_modules', '.git', '.gitnexus', '.idea', '.codefuse', '.DS_Store', '__pycache__']);
+const localizedScripts = new Set(['scripts/aci-workbench.mjs', 'scripts/aci-workbench.test.mjs',
+    'scripts/workbench-implementation.mjs', 'scripts/workbench-delivery.mjs',
+    'scripts/workbench-model.mjs', 'scripts/workbench-model.test.mjs', 'scripts/workbench-mixed-ui.test.mjs',
+    'scripts/workbench-routing-ui.test.mjs', 'scripts/workbench-contract-renderer.test.mjs', 'scripts/workbench-delivery.test.mjs',
+    'scripts/workbench-interface-mapping.mjs',
+    'scripts/workbench-mapping-import.mjs', 'scripts/workbench-mapping-import.test.mjs', 'scripts/workbench-uat-http.mjs']);
 
 /** Match rendered heading anchors, including repeated headings and explicit HTML IDs. */
 function markdownAnchors(content) {
@@ -43,13 +49,16 @@ export function checkContent(root = skillRoot) {
 
     let links = 0;
     let textFiles = 0;
+    let localizedTextFiles = 0;
     const anchorCache = new Map();
     for (const file of files) {
-        const relative = path.relative(root, file);
-        const textFile = /\.(?:md|txt|ftl|java|xml|pom|mjs|json|ya?ml)$/.test(file) || relative === 'scripts/aci-cli/bin/aci';
+        const relative = path.relative(root, file).split(path.sep).join('/');
+        const textFile = /\.(?:md|txt|ftl|java|xml|pom|mjs|js|html|css|json|ya?ml)$/.test(file) || relative === 'scripts/aci-cli/bin/aci';
         if (textFile) {
             const content = fs.readFileSync(file, 'utf8');
-            assert(!/\p{Script=Han}/u.test(content), `Use English in Skill and CLI content: ${relative}`);
+            const localized = relative.startsWith('assets/workbench/') || localizedScripts.has(relative);
+            assert(localized || !/\p{Script=Han}/u.test(content), `Use English in Skill and CLI content: ${relative}`);
+            if (localized) localizedTextFiles++;
             textFiles++;
         }
         if (file.endsWith('.json')) JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -87,7 +96,10 @@ export function checkContent(root = skillRoot) {
     assert(['Apache License', 'Version 2.0', 'END OF TERMS AND CONDITIONS'].every(marker => componentLicense.includes(marker)),
         'Retain the complete component Apache-2.0 license in THIRD-PARTY-NOTICES.md');
     assert(fs.existsSync(path.join(root, 'scripts/aci-cli/pom.xml')), 'Bundle CLI source with the Skill');
-    for (const name of ['common-sdk-1.5.2.jar', 'common-sdk-1.5.2.pom']) {
+    const executable = path.join(root, 'scripts/aci-cli/aci-cli.jar');
+    assert(fs.existsSync(executable) && fs.statSync(executable).isFile() && fs.statSync(executable).size > 0,
+        'Bundle the executable ACI CLI JAR in the installed Skill');
+    for (const name of ['common-sdk-1.5.5.jar', 'common-sdk-1.5.5.pom']) {
         const artifact = path.join(root, 'scripts/aci-cli/sdk', name);
         assert(fs.existsSync(artifact) && fs.statSync(artifact).isFile() && fs.statSync(artifact).size > 0,
             `Bundle the SDK JAR and standalone consumer POM with the CLI: ${name}`);
@@ -96,13 +108,13 @@ export function checkContent(root = skillRoot) {
         .split('\n').filter(line => line.trim().startsWith('|'));
     assert(resultRows.length > 0, 'Result-code tables must exist');
     for (const row of resultRows) assert.equal(row.trim().split('|').length, 4, 'Keep the two-column result-code tables');
-    return {files: files.length, links, textFiles};
+    return {files: files.length, links, textFiles, localizedTextFiles};
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     try {
         const report = checkContent();
-        console.log(`PASS Skill content: ${report.files} files, ${report.links} local links/anchors, ${report.textFiles} English text files; JSON and metadata checked`);
+        console.log(`PASS Skill content: ${report.files} files, ${report.links} local links/anchors, ${report.textFiles} text files (${report.localizedTextFiles} localized UI files); JSON and metadata checked`);
     } catch (error) {
         console.error(error.message);
         process.exitCode = 1;
