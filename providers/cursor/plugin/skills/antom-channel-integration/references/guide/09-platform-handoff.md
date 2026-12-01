@@ -15,7 +15,7 @@ External developers can implement field mappings without changing the main appli
 | Keys | Relationship between context merchant and institution identity; algorithm, purpose and input rules | IBCM materials, format, current version and environment settings |
 | Result codes | Institution codes, descriptions and business states | ResultCodeService configuration and fallback policy |
 | Transport | Method, headers, body format and idempotency semantics | Network access, connection pools, timeouts and retries |
-| Acknowledgment | Institution notification ACK specification | Assess Controller compatibility and address gaps |
+| Acknowledgment | Institution notification ACK specification | Confirm the event-specific status, media type, headers, body and fallback behavior |
 | Third-party dependencies | Coordinates, versions and purpose | Host runtime dependency and conflict validation |
 
 ## 2. Scanning is not permission to invoke

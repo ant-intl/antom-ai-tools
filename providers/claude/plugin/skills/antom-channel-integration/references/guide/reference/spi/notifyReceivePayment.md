@@ -1,4 +1,4 @@
-# notifyReceivePayment — Received payment notification
+# notifyReceivePayment — Receive an offline collection result (reserved)
 
 [SPI index](README.md) · [Integration guide](../../README.md)
 
@@ -11,43 +11,37 @@
 - Platform endpoint: SDK contract only; no connected platform HTTP endpoint.
 - Institution route key: This SPI does not select an institution destination route.
 
-Notify the result of an offline received payment. Only the SPI contract exists; there is no corresponding iPay API or exposed platform endpoint.
-
-SDK contract only. There is no external platform endpoint or complete iPay flow. Do not reuse a card notification path as a substitute.
+Reserved for the result of an offline payment collection. The SDK declares this SPI. The platform currently provides no connected entry point.
 
 ## Request
 
-Type: `com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest`. Inherited fields are included below; this does not mean that external HTTP
-callers must supply every platform field.
+Type: `com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest`. Inherited fields are included; injection and business validation depend on the confirmed invocation.
 
-| Field | Java type / nested definition | Source | Requirements / stage | Business meaning |
+| Field | Java type / nested definition | Source | Requirements / format | Business meaning |
 | --- | --- | --- | --- | --- |
-| `requestHeaders` | `Map<String, String>` | BaseChannelRequest | No connected platform endpoint; injection is not guaranteed | Inbound headers collected by the platform, available for protocol mapping. They are not necessarily the headers ultimately sent downstream. |
-| `channelCode` | `String` | BaseChannelRequest | No connected platform endpoint; injection is not guaranteed | Channel identity declared by the platform module. The Adapter must not select or override it from the message. |
-| `runtimeEnv` | `String` | BaseChannelRequest | No connected platform endpoint; injection is not guaranteed and the value may be absent | Platform runtime environment (source examples: test, dev, pre, gray, prod; not an enum constraint). Absence must not imply a test environment. This field does not select shadow/sandbox routes; see [Request context](../context.md). |
-| `rawBody` | `String` | BaseChannelRequest | No connected platform endpoint; injection is not guaranteed | Message text received by the platform, used for parsing and signature verification; not the original byte stream. |
-| `domain` | `String` | BaseChannelRequest | No connected platform endpoint; injection is not guaranteed | Platform-selected channel base URL, available for protocol and signature calculations. The platform controls the final destination. |
-| `path` | `String` | BaseChannelRequest | No connected platform endpoint; injection is not guaranteed | Channel path selected by the platform for the operation. It may contain placeholders, which the platform HTTP service resolves. |
-
-**Requirements:** Platform fields are supplied at the invocation stages listed in the table. Validate business fields against the API contract and institution protocol. Confirm unspecified constraints before integration testing.
+| `requestHeaders` | `Map<String, String>` | BaseChannelRequest | Not specified by the SDK; confirm the applicable contract | Inbound request headers supplied to the SPI. |
+| `channelCode` | `String` | BaseChannelRequest | Not specified by the SDK; confirm the applicable contract | Canonical channel code supplied by the platform module. |
+| `runtimeEnv` | `String` | BaseChannelRequest | Not specified by the SDK; confirm the applicable contract | Runtime environment information: test, dev, pre, gray, prod. |
+| `rawBody` | `String` | BaseChannelRequest | Not specified by the SDK; confirm the applicable contract | Original request body text. |
+| `domain` | `String` | BaseChannelRequest | Not specified by the SDK; confirm the applicable contract | Platform-selected channel base address for protocol/signature use only; the platform still validates the final HTTP destination. |
+| `path` | `String` | BaseChannelRequest | Not specified by the SDK; confirm the applicable contract | Channel path for the current operation, potentially containing placeholders; the platform dynamic HTTP entry point handles path parameters. |
 
 ## Response
 
-Type: `com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.PaymentNotifyRequest`. This is the request returned to the platform for forwarding to iPay,
-not the Controller's final response.
+Type: `com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.PaymentNotifyRequest`. Inherited fields are included; injection and business validation depend on the confirmed invocation.
 
-| Field | Java type / nested definition | Source | Requirements / stage | Business meaning |
+| Field | Java type / nested definition | Source | Requirements / format | Business meaning |
 | --- | --- | --- | --- | --- |
-| `requestHeaders` | `Map<String, String>` | BaseIpayRequest | No connected platform endpoint; injection is not guaranteed | Copy requestHeaders from the notification input into the return object. The platform subsequently builds the headers sent to iPay. |
-| `rawBody` | `String` | BaseIpayRequest | No connected platform endpoint; injection is not guaranteed | Copy rawBody from the notification input into the return object to preserve the original institution message. It is not the serialized request body sent to iPay. |
-| `domain` | `String` | BaseIpayRequest | No connected platform endpoint; injection is not guaranteed | The platform fills the base URL before making the iPay HTTP call. It may be null when SPI returns; the Adapter need not set it. |
-| `result` | `Result` → [Result](../models/Result.md) | PaymentNotifyRequest | Required status and format are unspecified | Payment result. |
-| `paymentRequestId` | `String` | PaymentNotifyRequest | Required status and format are unspecified | Unique payment request ID generated by APO, used for idempotency. |
-| `paymentId` | `String` | PaymentNotifyRequest | Required status and format are unspecified | Payment ID generated by the acquirer. |
-| `paymentAmount` | `Amount` → [Amount](../models/Amount.md) | PaymentNotifyRequest | Required status and format are unspecified | Payment amount. |
-| `urlParam` | `String` | PaymentNotifyRequest | Required status and format are unspecified | URL parameter. |
-| `paymentResultInfo` | `PaymentResultInfo` → [PaymentResultInfo](../models/PaymentResultInfo.md) | PaymentNotifyRequest | Required status and format are unspecified | Payment result information. |
-| `extendInfo` | `String` | PaymentNotifyRequest | Required status, length, and structure are unspecified | Payment notification extension information. The Java type is String, not Map. Map it according to the confirmed protocol; do not inherit String(2048) limits from other response objects. |
+| `requestHeaders` | `Map<String, String>` | BaseIpayRequest | Not specified by the SDK; confirm the applicable contract | Request-header context from the notification source. The gateway client additionally prepares the target headers for iPay. Internal context only; excluded from iPay JSON serialization by `@JSONField(serialize = false)`. |
+| `rawBody` | `String` | BaseIpayRequest | Not specified by the SDK; confirm the applicable contract | Original payload text retained during mapping; not the final serialized body sent to iPay. Internal context only; excluded from iPay JSON serialization by `@JSONField(serialize = false)`. |
+| `domain` | `String` | BaseIpayRequest | Not specified by the SDK; confirm the applicable contract | Actual iPay base address populated by the platform gateway client; setting this field in an adapter cannot change platform egress. Internal context only; excluded from iPay JSON serialization by `@JSONField(serialize = false)`. |
+| `result` | `Result` → [Result](../models/Result.md) | PaymentNotifyRequest | Not specified by the SDK; confirm the applicable contract | Payment result. |
+| `paymentRequestId` | `String` | PaymentNotifyRequest | Not specified by the SDK; confirm the applicable contract | Unique payment request ID generated by APO, used for idempotency. |
+| `paymentId` | `String` | PaymentNotifyRequest | Not specified by the SDK; confirm the applicable contract | Payment ID generated by the acquirer. |
+| `paymentAmount` | `Amount` → [Amount](../models/Amount.md) | PaymentNotifyRequest | Not specified by the SDK; confirm the applicable contract | Payment amount. |
+| `urlParam` | `String` | PaymentNotifyRequest | Not specified by the SDK; confirm the applicable contract | URL parameter. |
+| `paymentResultInfo` | `PaymentResultInfo` → [PaymentResultInfo](../models/PaymentResultInfo.md) | PaymentNotifyRequest | Not specified by the SDK; confirm the applicable contract | Payment result info. |
+| `transparentInfo` | `String` | PaymentNotifyRequest | Not specified by the SDK; confirm the applicable contract | Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations. |
 
 ## Implementation and verification
 
@@ -58,11 +52,7 @@ Do not deliver it as a connected capability until the platform flow is available
 Test real field mapping, missing fields, exceptions that must not become success, verification failure preventing forwarding, notification correlation IDs, and ACK behavior. For operations making HTTP calls, also cover non-2xx responses.
 See [Mapping rules](../../04-mapping-and-results.md); [Security](../../05-security.md); [Notifications](../../07-notifications-and-callbacks.md).
 
-## Source evidence
 
-Interface:
-`app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/spi/notify/NotificationService.java:46`.
-Request: `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/spi/base/BaseChannelRequest.java`.
-Response:
-`app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/spi/notify/request/PaymentNotifyRequest.java`.
-Field and inheritance definitions with source SHA-256 hashes are recorded in [contracts.json](../contracts.json).
+## Artifact reference
+
+See the [bundled SDK 1.5.5 source and artifact baseline](../../12-evidence-and-maintenance.md).

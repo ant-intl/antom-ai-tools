@@ -3,6 +3,7 @@ extension/ChannelApiExtension.java
 extension/ChannelMessageSecurity.java
 extension/ChannelNotificationExtension.java
 extension/ChannelTransport.java
+extension/ChannelRoutes.java
 extension/message/InboundChannelMessage.java
 model/ChannelHttpResult.java
 model/ChannelOperation.java

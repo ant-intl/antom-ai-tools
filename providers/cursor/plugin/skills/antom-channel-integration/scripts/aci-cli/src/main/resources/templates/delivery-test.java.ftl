@@ -4,6 +4,7 @@ package [=packageName];
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.TypeReference;
+import com.alipay.iacqintegrationhub.channel.sdk.api.config.ChannelRouteKey;
 import com.alipay.iacqintegrationhub.channel.sdk.api.error.ResultCodeService;
 import com.alipay.iacqintegrationhub.channel.sdk.api.http.HttpRequest;
 import com.alipay.iacqintegrationhub.channel.sdk.api.http.HttpResponse;
@@ -12,14 +13,15 @@ import com.alipay.iacqintegrationhub.channel.sdk.api.security.*;
 import com.alipay.iacqintegrationhub.channel.sdk.context.ChannelRequestContext;
 import [=capability.requestType];
 import [=capability.responseType];
-<#assign service="PaymentService"><#if capability.family == "refund"><#assign service="RefundService"></#if><#if capability.family == "notify"><#assign service="NotificationService"></#if>
-import com.alipay.iacqintegrationhub.channel.sdk.spi.[=capability.family].[=service];
+<#assign service=capability.serviceInterface>
+import [=capability.serviceType];
+import [=packageName].model.ChannelOperation;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.ArgumentCaptor;
+import org.mockito.stubbing.Answer;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -78,9 +80,23 @@ class [=capability.title]DeliveryTest {
 <#if capability.notification>
         assertEquals(0, scenario.httpCalls(), "Notification mapping must not make an outbound HTTP call");
 <#else>
+        JSONObject httpFixture = scenario.http();
+        ChannelRouteKey expectedKey = httpFixture.containsKey("routeKey")
+                ? ChannelRouteKey.valueOf(scenario.text(httpFixture, "routeKey")) : ChannelRouteKey.DEFAULT;
+        boolean dynamicPath = false;
+        if (scenario.httpCalls() > 0 || httpFixture.containsKey("path")) {
+            String preparedPath = preparedPath(scenario, httpFixture);
+            dynamicPath = preparedPath.contains("{") || preparedPath.contains("}");
+            doAnswer(call -> {
+                input.setPath(preparedPath);
+                return null;
+            }).when(http).prepareRoute(same(input), eq(ChannelOperation.[=capability.operation].getRouteOperation()), eq(expectedKey));
+        }
         if (scenario.httpCalls() > 0) {
             JSONObject expected = scenario.expectedRequest();
             Map<String, String> expectedPath = expectedPath(scenario, expected);
+            assertTrue(dynamicPath || expectedPath == null || expectedPath.isEmpty(),
+                    scenario.label("A fixed HTTP path must not specify pathParameters"));
             RuntimeException httpFailure = null;
             HttpResponse httpResponse = null;
             if (scenario.http().containsKey("exception")) {
@@ -90,16 +106,22 @@ class [=capability.title]DeliveryTest {
             }
             RuntimeException configuredFailure = httpFailure;
             HttpResponse configuredResponse = httpResponse;
-            // Assert at the service boundary. Later mutations of a shared header/path map cannot hide bad delivery.
-            when(http.executeDynamicUrl(any(), any(), any())).thenAnswer(call -> {
+            // Snapshot assertions at the HTTP boundary, before shared maps could be mutated.
+            Answer<HttpResponse> assertSend = call -> {
                 assertSame(input, call.getArgument(0), scenario.label("request.context"));
-                assertEquals(expectedPath, call.getArgument(1), scenario.label("request.pathParameters"));
-                assertHttpRequest(scenario, expected, call.getArgument(2));
+                int requestArgument = 1;
+                if (call.getArguments().length == 3) {
+                    assertEquals(expectedPath, call.getArgument(1), scenario.label("request.pathParameters"));
+                    requestArgument = 2;
+                }
+                assertHttpRequest(scenario, expected, call.getArgument(requestArgument));
                 if (configuredFailure != null) {
                     throw configuredFailure;
                 }
                 return configuredResponse;
-            });
+            };
+            when(http.executeDynamicUrl(any(), any(), any())).thenAnswer(assertSend);
+            when(http.executeFixedUrl(any(), any())).thenAnswer(assertSend);
         }
 </#if>
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
@@ -126,13 +148,13 @@ class [=capability.title]DeliveryTest {
 <#if capability.notification>
             verifyNoInteractions(http);
 <#else>
-            if (scenario.httpCalls() == 0) {
-                verifyNoInteractions(http);
-            } else {
-                ArgumentCaptor<HttpRequest> sent = ArgumentCaptor.forClass(HttpRequest.class);
-                verify(http, times(scenario.httpCalls())).executeDynamicUrl(same(input), any(), sent.capture());
-                verifyNoMoreInteractions(http);
-            }
+            verify(http, atMostOnce()).prepareRoute(same(input), eq(ChannelOperation.[=capability.operation].getRouteOperation()),
+                    eq(expectedKey));
+            int fixedCalls = dynamicPath ? 0 : scenario.httpCalls();
+            int dynamicCalls = dynamicPath ? scenario.httpCalls() : 0;
+            verify(http, times(fixedCalls)).executeFixedUrl(same(input), any());
+            verify(http, times(dynamicCalls)).executeDynamicUrl(same(input), any(), any());
+            verifyNoMoreInteractions(http);
 </#if>
 <#list capability.directions as direction><#list security[capability.method][direction] as step><#if step.implementation != "none">
 <#assign id=direction+step.operation?cap_first><#assign method=step.operation><#if step.implementation == "adapter"><#assign method="queryKey"></#if>
@@ -146,6 +168,18 @@ class [=capability.title]DeliveryTest {
         }
     }
 <#if !capability.notification>
+
+    private String preparedPath(DeliveryScenario scenario, JSONObject httpFixture) {
+        if (httpFixture.containsKey("path")) {
+            return scenario.text(httpFixture, "path");
+        }
+        Map<String, String> parameters = expectedPath(scenario, scenario.expectedRequest());
+        StringBuilder path = new StringBuilder("/synthetic");
+        if (parameters != null) {
+            parameters.keySet().forEach(name -> path.append("/{").append(name).append('}'));
+        }
+        return path.toString();
+    }
 
     private Map<String, String> expectedPath(DeliveryScenario scenario, JSONObject expected) {
         JSONObject path = scenario.map(expected, "pathParameters");

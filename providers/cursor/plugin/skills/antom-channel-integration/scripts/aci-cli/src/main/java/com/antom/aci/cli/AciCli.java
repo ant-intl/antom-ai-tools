@@ -16,7 +16,7 @@ import picocli.CommandLine.Spec;
 import picocli.CommandLine.Model.CommandSpec;
 
 /** ACI project generation and local delivery commands. */
-@Command(name = "aci", mixinStandardHelpOptions = true, version = "aci 0.1.0 (AIS SDK 1.5.2)",
+@Command(name = "aci", mixinStandardHelpOptions = true, version = "aci 0.1.0 (AIS SDK 1.5.5)",
         subcommands = {AciCli.Init.class, AciCli.Package.class})
 public final class AciCli implements Runnable {
     @Spec
@@ -77,6 +77,8 @@ public final class AciCli implements Runnable {
         private Path config;
         @Option(names = "--output", description = "New or empty project directory")
         private Path output;
+        @Option(names = "--spi-only", description = "Generate only SDK SPI entry points for agent implementation")
+        private boolean spiOnly;
         @Option(names = "--dry-run", description = "Validate and list files without writing")
         private boolean dryRun;
         @Option(names = "--json", description = "Write one result object to stdout")
@@ -104,7 +106,7 @@ public final class AciCli implements Runnable {
                 }
             }
             SdkDefaults.apply(spec);
-            Map<String, Object> result = new ProjectGenerator().generate(spec, base, output, dryRun);
+            Map<String, Object> result = new ProjectGenerator().generate(spec, base, output, dryRun, spiOnly);
             print(command.commandLine().getOut(), result, json);
             return 0;
         }

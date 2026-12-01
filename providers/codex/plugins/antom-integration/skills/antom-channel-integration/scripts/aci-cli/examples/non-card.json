@@ -5,7 +5,7 @@
   "version": "1.0.0-SNAPSHOT",
   "packageName": "com.example.channel.adapter",
   "channelCode": "example",
-  "sdkVersion": "1.5.2",
+  "sdkVersion": "1.5.5",
   "paymentType": "non-card",
   "threeDS": "none",
   "spi": ["pay", "refund", "inquiryRefund"],

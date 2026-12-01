@@ -1,7 +1,8 @@
 # SDK business enums
 
-An enum does not mean the platform supports the corresponding capability. A String field is not automatically constrained by an enum with a matching name. For example, TransactionType.CHARGEBACK does not imply a dispute
-SPI. Retained enums such as GrantType do not imply vaulting support. See the [Security reference](security.md) for security enums.
+An enum does not mean a platform endpoint is connected. A String field is not automatically constrained by an enum with a matching name. SDK 1.5.5 declares vaulting and dispute SPIs explicitly; `GrantType` supplies `AUTHORIZATION_CODE` and `REFRESH_TOKEN` codes. `DisputeNotifyRequest.disputeStatus` remains String without a declared occurrence/decision enum. See the [Security reference](security.md) for security enums.
+
+[ResultCodeApi](models/ResultCodeApi.md) lists the parameter-center keys for result-code mapping.
 
 ## ActionFormType
 
@@ -14,6 +15,25 @@ Action form type enumeration.
 | `PAYMENT_CODE` | "PAYMENT_CODE" | Payment code |
 
 Source: `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/enums/ActionFormType.java`.
+
+## ChannelRouteKey
+
+Explicit protocol route keys within one channel and business operation. DEFAULT is neither an alias for V1 nor a fallback for another route.
+
+| Name | Constructor argument | Source description |
+| --- | --- | --- |
+| `DEFAULT` | "DEFAULT" | Explicit protocol key |
+| `V1` | "V1" | Explicit protocol key |
+| `V2` | "V2" | Explicit protocol key |
+| `V3` | "V3" | Explicit protocol key |
+| `V4` | "V4" | Explicit protocol key |
+| `V5` | "V5" | Explicit protocol key |
+| `V6` | "V6" | Explicit protocol key |
+| `V7` | "V7" | Explicit protocol key |
+| `V8` | "V8" | Explicit protocol key |
+| `V9` | "V9" | Explicit protocol key |
+
+Source: `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/api/config/ChannelRouteKey.java`.
 
 ## CaptureMode
 
@@ -43,10 +63,12 @@ Notification type enumeration.
 
 | Name | Constructor argument | Source description |
 | --- | --- | --- |
-| `PAYMENT_RESULT` | "PAYMENT_RESULT" | Payment result notification |
+| `PAYMENT_RESULT` | "PAYMENT_RESULT" | Final card authorization result notification |
 | `REFUND_RESULT` | "REFUND_RESULT" | Refund result notification |
 | `CAPTURE_RESULT` | "CAPTURE_RESULT" | Capture result notification |
-| `PAYMENT_PENDING` | "PAYMENT_PENDING" | Payment pending notification |
+| `CANCEL_RESULT` | "CANCEL_RESULT" | Cancellation result notification |
+| `DISPUTE_RESULT` | "DISPUTE_RESULT" | Dispute notification |
+| `ONLINE_BANK_PAYMENT_RESULT` | "ONLINE_BANK_PAYMENT_RESULT" | Non-card redirect payment result |
 
 Source: `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/enums/NotifyType.java`.
 

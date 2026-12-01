@@ -2,7 +2,7 @@
 
 This page explains where SPIs execute. See the [API index](reference/spi/README.md) for method and field definitions; diagram arrows do not define an alternative API.
 
-## 1. iPay to platform to institution
+## 1. iPay to institution for non-card order creation
 
 ```mermaid
 sequenceDiagram
@@ -18,10 +18,11 @@ sequenceDiagram
     W->>F: Resolve SOFA reference by interface + uniqueId
     F->>F: Check PAY registration; construct standard request
     F->>F: Bind ChannelRequestContext: channel, merchant, environment
-    F->>P: Select route by channelCode + pay + sandbox state
-    P-->>F: domain / path; retain selected route in platform
     F->>A: pay(PayRequest)
-    A->>A: validate → mapRequestBody → transport
+    A->>A: Select extension and validate
+    A->>P: prepareRoute(request, pay, ChannelRouteKey)
+    P-->>A: domain / path for operation, key and sandbox state
+    A->>A: mapRequestBody → transport
     A->>P: Optional security computation: sign / encrypt
     A->>A: Insert institution signature/ciphertext
     A->>P: executeFixedUrl / executeDynamicUrl
@@ -64,10 +65,10 @@ sequenceDiagram
     I-->>P: Forwarding response
     P-->>W: NotifyResponse
     F->>F: Clear ChannelRequestContext in finally
-    W-->>C: Current Controller's NotifyResponse JSON
+    W-->>C: Platform JSON or event-specific HTTP acknowledgment
 ```
 
-The key distinction: a transaction SPI returns a standard response, whereas a notification SPI returns **the standard request to send to the next hop**. The notification adapter must not call iPay HTTP directly, sign platform-standard objects for iPay itself, or put an institution ACK string in PaymentNotifyRequest. Institutions requiring plain text, specific status codes, custom headers or an independent ACK require confirmation of Controller/forwarding-response handling with the platform; do not assume the default response is compatible.
+The five trading notification methods forward card authorization, online-bank payment, capture, refund and cancellation results to iPay. A shared webhook verifies or decrypts once and identifies the event before dispatch. After iPay returns a string `responseText`, the selected SPI can construct the institution HTTP reply. The shared webhook and the dedicated dispute endpoint use the same dispute SPI and local receipt. Vaulting uses its dedicated entry and local receipt. See [shared webhooks and acknowledgment methods](07-notifications-and-callbacks.md).
 
 Sandbox notification URLs carry `isSandbox=true`; missing/empty/false means normal traffic even if an inbound loadMode header says otherwise. Adapters preserve the complete configured URL during mapping and do not recognize sandbox themselves. See the [callback contract](07-notifications-and-callbacks.md#callback-sandbox-contract).
 

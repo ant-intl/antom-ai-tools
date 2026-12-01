@@ -18,7 +18,7 @@ import org.w3c.dom.Document;
 
 /** Validates a platform-supplied SDK without executing classes from the supplied JAR. */
 final class SdkBundle {
-    static final String COORDINATE_PATH = "com/alipay/iacqintegrationhub/common-sdk/1.5.2/";
+    static final String COORDINATE_PATH = "com/alipay/iacqintegrationhub/common-sdk/1.5.5/";
     final Path jar;
     final Path pom;
     final String sha256;
@@ -55,12 +55,13 @@ final class SdkBundle {
             try (InputStream input = archive.getInputStream(metadata)) {
                 coordinates.load(input);
             }
-            if (!"1.5.2".equals(coordinates.getProperty("version"))
+            if (!"1.5.5".equals(coordinates.getProperty("version"))
                     || !"common-sdk".equals(coordinates.getProperty("artifactId"))
                     || !"com.alipay.iacqintegrationhub".equals(coordinates.getProperty("groupId"))) {
                 throw new GenerationException(3, "SDK JAR coordinate mismatch");
             }
             for (Capability capability : capabilities) {
+                requireClass(archive, capability.getServiceType());
                 requireClass(archive, capability.getRequestType());
                 requireClass(archive, capability.getResponseType());
             }
@@ -96,7 +97,7 @@ final class SdkBundle {
         }
         requirePomValue(document, "groupId", "com.alipay.iacqintegrationhub");
         requirePomValue(document, "artifactId", "common-sdk");
-        requirePomValue(document, "version", "1.5.2");
+        requirePomValue(document, "version", "1.5.5");
     }
 
     private static void requirePomValue(Document document, String tag, String expected) {
@@ -109,8 +110,8 @@ final class SdkBundle {
     void copyTo(Path output) throws IOException {
         Path directory = output.resolve("lib/repository/" + COORDINATE_PATH);
         Files.createDirectories(directory);
-        copyWithChecksums(jar, directory.resolve("common-sdk-1.5.2.jar"));
-        copyWithChecksums(pom, directory.resolve("common-sdk-1.5.2.pom"));
+        copyWithChecksums(jar, directory.resolve("common-sdk-1.5.5.jar"));
+        copyWithChecksums(pom, directory.resolve("common-sdk-1.5.5.pom"));
     }
 
     private static void copyWithChecksums(Path source, Path target) throws IOException {

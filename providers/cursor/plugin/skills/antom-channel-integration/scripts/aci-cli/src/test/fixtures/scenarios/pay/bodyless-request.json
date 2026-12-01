@@ -94,6 +94,6 @@
     "normalUrl": null,
     "paymentResultInfo": null,
     "orderCodeForm": null,
-    "extendInfo": "accepted"
+    "transparentInfo": "{\"state\":\"accepted\"}"
   }
 }

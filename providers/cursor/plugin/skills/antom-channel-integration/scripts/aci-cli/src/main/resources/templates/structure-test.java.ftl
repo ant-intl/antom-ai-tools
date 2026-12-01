@@ -29,10 +29,10 @@ class GeneratedStructureTest {
         assertEquals("synthetic-builder-env", BaseChannelRequest.builder()
                 .runtimeEnv("synthetic-builder-env").build().getRuntimeEnv());
         PaymentNotifyRequest notification = PaymentNotifyRequest.builder()
-                .paymentRequestId("synthetic-payment").extendInfo("synthetic-extension").build();
-        assertEquals("synthetic-extension", notification.getExtendInfo());
-        notification.setExtendInfo("synthetic-updated-extension");
-        assertEquals("synthetic-updated-extension", notification.getExtendInfo());
+                .paymentRequestId("synthetic-payment").transparentInfo("{\"reference\":\"synthetic-extension\"}").build();
+        assertEquals("{\"reference\":\"synthetic-extension\"}", notification.getTransparentInfo());
+        notification.setTransparentInfo("{\"reference\":\"synthetic-updated-extension\"}");
+        assertEquals("{\"reference\":\"synthetic-updated-extension\"}", notification.getTransparentInfo());
         ChannelRequestContext.bind("[=channelCode]", "synthetic-merchant", null);
         try {
             assertEquals("[=channelCode]", ChannelRequestContext.current().getChannelCode());
@@ -52,17 +52,22 @@ class GeneratedStructureTest {
             context.registerBean(ResultCodeService.class, () -> mock(ResultCodeService.class));
             context.scan("[=packageName]");
             context.refresh();
-<#list ["payment", "refund", "notify"] as family>
+<#list ["payment", "refund", "notify", "vault", "vaultNotify", "disputeNotify"] as family>
 <#assign methods=[]><#list capabilities as cap><#if cap.family == family><#assign methods=methods+[cap]></#if></#list>
-<#assign service="PaymentService"><#if family == "refund"><#assign service="RefundService"></#if><#if family == "notify"><#assign service="NotificationService"></#if>
+<#assign service="PaymentService"><#assign servicePackage=family>
+<#if family == "refund"><#assign service="RefundService"></#if>
+<#if family == "notify"><#assign service="NotificationService"></#if>
+<#if family == "vault"><#assign service="VaultService"></#if>
+<#if family == "vaultNotify"><#assign service="VaultNotificationService"><#assign servicePackage="notify"></#if>
+<#if family == "disputeNotify"><#assign service="DisputeNotificationService"><#assign servicePackage="notify"></#if>
 <#if methods?size gt 0>
-            assertEquals(1, context.getBeansOfType(com.alipay.iacqintegrationhub.channel.sdk.spi.[=family].[=service].class).size());
-            Object [=family] = context.getBean(com.alipay.iacqintegrationhub.channel.sdk.spi.[=family].[=service].class);
-            assertSelectedSpiMethods(com.alipay.iacqintegrationhub.channel.sdk.spi.[=family].[=service].class,
+            assertEquals(1, context.getBeansOfType(com.alipay.iacqintegrationhub.channel.sdk.spi.[=servicePackage].[=service].class).size());
+            Object [=family] = context.getBean(com.alipay.iacqintegrationhub.channel.sdk.spi.[=servicePackage].[=service].class);
+            assertSelectedSpiMethods(com.alipay.iacqintegrationhub.channel.sdk.spi.[=servicePackage].[=service].class,
                     [=family], new HashSet<>(Arrays.asList(<#list methods as method>
                             "[=method.method]([=method.requestType]):[=method.responseType]"<#sep>,</#list>)));
 <#else>
-            assertEquals(0, context.getBeansOfType(com.alipay.iacqintegrationhub.channel.sdk.spi.[=family].[=service].class).size());
+            assertEquals(0, context.getBeansOfType(com.alipay.iacqintegrationhub.channel.sdk.spi.[=servicePackage].[=service].class).size());
 </#if>
 </#list>
         }
@@ -71,7 +76,12 @@ class GeneratedStructureTest {
     /** Check SPI overrides, not constructors or protocol implementation helpers. */
     private static void assertSelectedSpiMethods(Class<?> spi, Object bean, Set<String> expected) {
         Set<String> spiNames = new HashSet<>();
-        Arrays.stream(spi.getMethods()).forEach(method -> spiNames.add(method.getName()));
+        for (Method method : spi.getMethods()) {
+            spiNames.add(method.getName());
+            if (Modifier.isAbstract(method.getModifiers())) {
+                expected.add(signature(method));
+            }
+        }
         Set<String> actual = new HashSet<>();
         for (Class<?> type = bean.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
             for (Method method : type.getDeclaredMethods()) {

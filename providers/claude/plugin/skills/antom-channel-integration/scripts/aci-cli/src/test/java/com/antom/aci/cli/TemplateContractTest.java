@@ -111,12 +111,13 @@ class TemplateContractTest {
                 "com.alipay.iacqintegrationhub.channel.sdk.api.http.PlatformChannelHttpService",
                 "com.alipay.iacqintegrationhub.channel.sdk.context.ChannelRequestContext"));
         for (Capability capability : Capability.values()) {
+            entries.add(capability.getServiceType());
             entries.add(capability.getRequestType());
             entries.add(capability.getResponseType());
         }
         try (JarOutputStream output = new JarOutputStream(Files.newOutputStream(jar))) {
             output.putNextEntry(new JarEntry("META-INF/maven/com.alipay.iacqintegrationhub/common-sdk/pom.properties"));
-            output.write("groupId=com.alipay.iacqintegrationhub\nartifactId=common-sdk\nversion=1.5.2\n"
+            output.write("groupId=com.alipay.iacqintegrationhub\nartifactId=common-sdk\nversion=1.5.5\n"
                     .getBytes(StandardCharsets.UTF_8));
             output.closeEntry();
             for (String entry : entries) {
@@ -126,7 +127,7 @@ class TemplateContractTest {
         }
         Path pom = workspace.resolve("sdk.pom");
         Files.write(pom, ("<project><modelVersion>4.0.0</modelVersion><groupId>com.alipay.iacqintegrationhub</groupId>"
-                + "<artifactId>common-sdk</artifactId><version>1.5.2</version></project>").getBytes(StandardCharsets.UTF_8));
+                + "<artifactId>common-sdk</artifactId><version>1.5.5</version></project>").getBytes(StandardCharsets.UTF_8));
         spec.sdkJar = jar.toString();
         spec.sdkPom = pom.toString();
     }

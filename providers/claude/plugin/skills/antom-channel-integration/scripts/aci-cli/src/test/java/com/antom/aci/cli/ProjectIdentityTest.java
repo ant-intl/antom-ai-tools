@@ -83,7 +83,7 @@ class ProjectIdentityTest {
     @Test
     void wizardAsksOnePlainCodeQuestionAndReportsDerivedNamesWithoutAcceptance() throws Exception {
         ByteArrayOutputStream transcript = new ByteArrayOutputStream();
-        try (Terminal terminal = TerminalMenuTest.terminal("Acme_12-X\r\033[B\r\r\r\r\r\r\r", transcript)) {
+        try (Terminal terminal = TerminalMenuTest.terminal("Acme_12-X\r\033[B\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r", transcript)) {
             AdapterSpec spec = new InteractivePrompts(terminal).read();
             assertEquals("channel-acme-12-x-adapter", spec.artifactId);
             assertEquals("non-card", spec.paymentType);
@@ -111,7 +111,7 @@ class ProjectIdentityTest {
     @Test
     void wizardRepeatsOnlyAnUnusableInstitutionCode() throws Exception {
         ByteArrayOutputStream transcript = new ByteArrayOutputStream();
-        try (Terminal terminal = TerminalMenuTest.terminal("bad.code\rAcme\r\033[B\r\r\r\r\r\r\r", transcript)) {
+        try (Terminal terminal = TerminalMenuTest.terminal("bad.code\rAcme\r\033[B\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r", transcript)) {
             AdapterSpec spec = new InteractivePrompts(terminal).read();
             assertEquals("acichannelacme", spec.channelCode);
         }

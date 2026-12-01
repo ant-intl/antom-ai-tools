@@ -2,19 +2,17 @@
 
 ## Current baseline
 
-- Callback contract/artifact review date: 2026-10-02.
-- Callback sandbox behavior review: platform commit e166cc0, checked on 2026-10-03. Notifications and ACS use URL isSandbox; transactions retain loadMode=2. The adapter only preserves the confirmed callback URL. This behavior review does not regenerate unrelated SDK source snapshots or claim successful environment integration tests.
-- Platform source baseline for this update: ff3fafe. This update synchronizes callback SPI removal and ACS gateway DTO relocation; it does not mean every other platform implementation description was re-audited. The invocation context, runtimeEnv and payment-notification extendInfo additions reviewed on 2026-09-29 remain available.
-- CLI template 0.1.0 pairs with common-sdk 1.5.2. Java 8 and Maven 3.6.3+ are required; macOS/Linux are supported, Windows is unverified.
-- The Skill includes AIS SDK 1.5.2 JAR and its standalone consumer POM in scripts/aci-cli/sdk/. The CLI ZIP keeps sdk/ beside aci-cli.jar. Generated projects use a file repository with provided scope and record JAR/POM SHA-256.
-- Machine-readable contracts contain three SPI interfaces, 12 methods and 107 types, including ChannelRequestContext, BaseChannelRequest.runtimeEnv and PaymentNotifyRequest.extendInfo. Two optional notification methods remain SDK-only and are excluded from generation. The 22 security types are unchanged.
-- Field tables and machine contracts are reference snapshots, not runtime bean-validation rules. The actual delivered SDK JAR takes precedence.
+- The contract review on 2026-11-26 covered the bundled AIS SDK 1.5.5 and the adapter scaffold shipped with this Skill.
+- The SDK catalog covers 131 types and 20 business notification or transaction methods. Nineteen have dedicated POST entries. The shared webhook has a separate verified-event dispatch contract. The six business interfaces and UnifiedNotificationHandler have distinct roles.
+- The bundled common-sdk 1.5.5 uses a provided dependency in generated projects. The platform owns per-branch URL and sandbox selection. The adapter owns message conversion, signature verification and institution acknowledgments.
 
-Bundled SDK JAR SHA-256 used in verification: `03e5c91190e1bdf7213f9c12e26197651ec16610cf33144ba3345d01062a2406`; consumer POM: `1e8a31b05b3acee60bc916d344e11d216e659511569a59dcd5a509e5a9e6777d`. These identify the verified artifacts, not a permanent allowlist for future valid builds. Both files are included with the source Skill and CLI distributions.
+Bundled SDK SHA-256: `7685f8e399588b514ac69007e84f61c02dc6fa6d89b362742c9007178135a8de`. Consumer POM: `edf1c5dc825e96d014c5a2752b49f5621a4354da9e94d9f9d8889a5c3e2fc794`. These identify the verified artifacts, not a permanent allowlist for future valid builds. Both files are included with the source Skill and CLI distributions.
 
-`contracts.json.artifactBaseline` records these reproducible artifact identifiers. Its `sourceRevisions` are historical evidence: the scaffold reference includes working-tree changes and cannot reproduce the complete snapshot from a commit alone. Do not replace it with an unrelated current commit to imply otherwise. For a future snapshot, record the exact committed source revision after regeneration, the delivered artifact hashes, and the published Skill release revision; disclose any uncommitted source instead of inventing a revision.
+The `artifactBaseline` section of [contracts.json](reference/contracts.json) records the JAR and consumer POM checksums, plus an aggregate of the source-file hashes in the catalog. Compare the artifact checksums when updating the Skill and refresh the catalog and field notes together.
 
-Earlier artifacts also labeled 1.5.2 may lack the added APIs. The CLI first checks for ChannelRequestContext; generated compilation and structure tests verify the fields. generation-lock.json records JAR/POM hashes, and package checks Maven's actual resolved artifacts. Do not edit the lock to conceal inconsistent cached artifacts.
+Earlier SDK releases removed the dispute transaction service, added the separate initialization/authorization methods and explicit protocol routing, and replaced obsolete extension fields with declared `transparentInfo` capabilities. Existing workbench flows retain historical material but must regenerate when their SDK artifact checksum differs, including a different artifact still labeled 1.5.5, and reconfirm delivery/UAT readiness. SDK 1.5.5 also supports the online-bank notification through its dedicated and shared webhook paths. Non-card pay is optional. Existing classes that override pay keep that implementation. Java sources that assigned lambdas to PaymentService need an explicit implementation when recompiled because the interface now has no abstract methods. Recompile old adapters; a matching package name or an old generation record does not establish compatibility.
+
+Earlier artifacts labeled 1.5.2 may lack the added APIs. The CLI first checks for ChannelRequestContext; generated compilation and structure tests verify the fields. generation-lock.json records JAR/POM hashes, and package checks Maven's actual resolved artifacts. Do not edit the lock to conceal inconsistent cached artifacts.
 
 Earlier 1.5.2 artifacts may also retain the removed callback SPI and its former DTO packages. The current ACS DTOs are platform gateway types, not adapter callback contracts. Do not generate callback implementations from an older local snapshot.
 
@@ -30,11 +28,11 @@ Reading does not require an internal knowledge base. Institution rules and actua
 
 ## Maintenance steps
 
-1. Run `node scripts/check-sdk-contracts.mjs scripts/aci-cli/sdk/common-sdk-1.5.2.jar` from the Skill root. It compares the bundled JAR's qualified direct parents/interfaces, declared and inherited fields, enum constants and method signatures with contracts.json, and checks the corresponding Markdown field tables. Inherited fields are read from the actual SDK parent graph, not merely inferred from the documentation. The checker reads the included artifact and never downloads a replacement. It does not validate business semantics or runtime default-method exception bodies.
+1. Run `node scripts/check-sdk-contracts.mjs scripts/aci-cli/sdk/common-sdk-1.5.5.jar` from the Skill root. It compares the bundled JAR's qualified direct parents/interfaces, declared and inherited fields, enum constants and method signatures with contracts.json, and checks the corresponding Markdown field tables. Inherited fields are read from the actual SDK parent graph, not merely inferred from the documentation. The checker reads the included artifact and never downloads a replacement. It does not validate business semantics or runtime default-method exception bodies.
    After any differences, review actual SDK methods, inherited fields, default methods and enums; update type summaries and field notes together rather than changing only one representation.
 2. Check platform entry points and capability registration; distinguish declared contracts from usable flows.
 3. After template changes, check SPI wiring, security order, serialization and exception paths.
-4. Validate links, JSON, model source SHA-256 and selected SPI coverage.
+4. Validate links, JSON, SDK/type-snapshot SHA-256 and selected SPI coverage.
 5. Run Agent tasks against synthetic projects and record actual changes, commands and results; structural checks do not replace behavioral validation.
 6. Record SDK/template versions and actual artifact checksums in release notes.
 
@@ -42,7 +40,7 @@ See [maintainer validation](../maintainer-validation.md) for source checks, bund
 
 ## Public-distribution boundary
 
-The Skill uses [Apache-2.0](../../scripts/aci-cli/THIRD-PARTY-NOTICES.md#component-license). AIS SDK 1.5.2 and its standalone consumer POM are included with the Skill and CLI; a platform-supplied generic scaffold remains an alternative to CLI generation. Institution materials and other platform libraries retain their own rights.
+The Skill uses [Apache-2.0](../../scripts/aci-cli/THIRD-PARTY-NOTICES.md#component-license). AIS SDK 1.5.5 and its standalone consumer POM are included with the Skill and CLI; a platform-supplied generic scaffold remains an alternative to CLI generation. Institution materials and other platform libraries retain their own rights.
 Do not include real keys, production configuration or real card data. Original key material must not enter ordinary delivery packages.
 
 CLI source, templates, the bundled SDK and local checks are included. Whether the CLI and generated adapters have been built and validated depends on the actual environment and evidence.

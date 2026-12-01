@@ -7,75 +7,82 @@ HttpRequest in `PlatformChannelHttpService` has no URL, timeout or connection-po
 
 The default and configurable iPay domain use the same `DomainControlConfig.ipayDomain`. Notification paths combine platform code templates with channel-module identity. Adapters do not select iPay destinations.
 
-## 2. From traffic marker to outbound call
+## 2. Select an explicit protocol route before mapping
+
+For example, configure `(channelCode, authorize, DEFAULT)` for a card 2D authorization and `(channelCode, authenticateAuthorize, DEFAULT)` for authorization after authentication. Each row has its own service URL and sandbox service URL. A V2 of either operation adds a row under that same operation.
+
+SDK 1.5.5 separates the business operation from the protocol version. In the full protocol template, each selected SPI has a default `@Component` in `customize/api`. For a workbench SPI-only skeleton, the implementation agent adds the components required by the confirmed branches. Add another component implementing the same typed extension to support a named protocol. Return its `ChannelRouteKey` from `getRouteKey()` and recognize that protocol in `matches(request)`. The SPI constructor registers the typed list once. The template validates the selected request and calls `PlatformChannelHttpService.prepareRoute(request, operation, routeKey)` before mapping path parameters, payload or signing input.
 
 ```mermaid
 sequenceDiagram
     participant I as iPay
-    participant W as Platform entry
-    participant F as Channel Facade
-    participant C as DomainControlConfig
-    participant A as Adapter
+    participant W as Confirmed platform entry
+    participant A as Adapter template
     participant H as Platform HTTP
+    participant C as Platform route service
     participant D as Institution
-    I->>W: /{channelCode}/channel/pay + loadMode
-    W->>W: Identify shadow marker; save request context
-    W->>F: Route by channelCode
-    F->>C: resolve(channelCode, pay)
-    C->>C: Select normal or sandbox configuration from context
-    C-->>F: domain + path; retain this request's selection
-    F->>A: PayRequest with domain/path populated
-    A->>A: Map fields, transport properties and security values
+    I->>W: Business request
+    W->>A: Original platform request and invocation context
+    A->>A: Select extension and validate request
+    A->>H: prepareRoute(request, operation, routeKey)
+    H->>C: resolve(channelCode, operation, routeKey)
+    C-->>H: Platform-selected normal or sandbox domain/path
+    H-->>A: Prepared route on the original request
+    A->>A: Map fields and calculate security values
     A->>H: executeFixedUrl / executeDynamicUrl
-    H->>H: Check channel/domain/path/sandbox identity; substitute parameters
-    H->>D: Send HTTP to platform-selected destination
+    H->>H: Validate destination and replace path parameters
+    H->>D: Send to the selected destination
     D-->>H: Status, headers and body
     H-->>A: HttpResponse, including non-2xx
 ```
 
-The retained selection is a route value in request context, not an additional SDK RouteExecutionRef interface.
-Platform HTTP rejects changed request domain/path or calls outside the original thread context. Creating another BaseChannelRequest does not bypass platform route selection.
+Use the same request and invocation thread for preparation and HTTP execution. Do not replace domain/path, construct another identity or bypass the platform with an independent client. The current platform scaffold provides the selected key through `ChannelInvocationContext.getRouteKey()` for an outbound call and `ChannelNotificationMessage.getRouteKey()` for a notification. Read the actual template types in the target project.
 
-## 3. DRM configuration structure: platform-owned
+`ChannelRoutes.register` rejects duplicate keys. At invocation, a unique named match takes precedence. If no named protocol matches, the template checks the DEFAULT implementation's own `matches(request)`. Multiple named matches or no eligible implementation stop the call before transport. DEFAULT accepts by default. Named implementations must supply their own match. Override the DEFAULT match when unknown versions must be rejected. A failure after selection stops the invocation.
 
-`DomainControlConfig.apiItemList` is a JSON-array string. This illustrates structure only; example domains are not usable integration endpoints:
+For example, a second initialization protocol can inherit the default mapping and override only its differences:
 
-```json
-[
-  {
-    "channelCode": "examplechannel",
-    "channelDomain": "https://api.example.com",
-    "pathMap": {
-      "pay": "/v1/payments",
-      "inquiryPayment": "/v1/payments/{paymentId}",
-      "refund": "/v1/refunds"
-    },
-    "sandbox": {
-      "channelDomain": "https://sandbox.example.com",
-      "pathMap": {
-        "pay": "/v1/payments",
-        "inquiryPayment": "/v1/payments/{paymentId}",
-        "refund": "/v1/refunds"
-      }
+```java
+@Component
+public class InitPaymentV2ApiCustomization extends InitPaymentApiCustomization {
+    @Override
+    public ChannelRouteKey getRouteKey() {
+        return ChannelRouteKey.V2;
     }
-  }
-]
+
+    @Override
+    public boolean matches(InitPaymentRequest request) {
+        Map<String, String> headers = request.getRequestHeaders();
+        return headers != null && "V2".equals(headers.get("X-Example-Protocol"));
+    }
+}
 ```
 
-Supported operation keys are `pay / authorize / cancel / capture / inquiryPayment / refund / inquiryRefund`. Java method authenticateAuthorize uses configuration key authorize. Configure routes for registered operations. Missing routes are not inferred, and missing sandbox routes do not fall back to production.
-Repeated selection of the same operation within a request retains its chosen route, preventing mid-request configuration changes from producing inconsistent destinations.
+If V2 changes only its URL, inherit the default mappings, security and transport and configure its two full URLs under V2. If it also changes its response mapping or security component, override only those parts in the V2 implementation. Keep branch matching and protocol overrides in the source project even when both use the same institution interface. Use this example only with a confirmed request marker. Match methods read the request without modifying it. For notifications, a match selects the security implementation; authentication still happens before body validation and mapping. To vary components, override `security(ChannelMessageSecurity defaults)` for transactions or `security(ChannelNotificationSecurity defaults)` for notifications and `transport(ChannelTransport defaults)` for transactions. Inject the chosen components into the protocol implementation and return them from the overrides. The same security component handles request protection and response verification for a transaction.
 
-Configure `ipayDomain` as a complete base address, such as `https://open-sea.alipay.com`, which is also the default. Do not supply only a hostname expecting HTTPS to be added.
-See [notifications](07-notifications-and-callbacks.md) for iPay paths.
+## 3. Platform-owned destination configuration
+
+The platform maintains complete institution URLs in the parameter center, uniquely scoped by `channelCode / operation / routeCode`. Every selected protocol key requires its own configured record. This synthetic example is a configuration shape, not a usable endpoint:
+
+| channelCode | operation | routeCode | serviceUrl | sandboxServiceUrl |
+| --- | --- | --- | --- | --- |
+| examplechannel | initPayment | DEFAULT | https://api.example.invalid/payments/initialize | https://sandbox.example.invalid/payments/initialize |
+| examplechannel | initPayment | V2 | https://api.example.invalid/v2/payments/initialize | https://sandbox.example.invalid/v2/payments/initialize |
+
+The platform chooses the normal or sandbox URL. Do not substitute V1 for DEFAULT or use another operation's record when the requested record is missing. Operation names include distinct `initPayment`, `authorize` and `authenticateAuthorize`; the historical authenticateAuthorize-to-authorize alias must not be reused for this SDK.
+
+Notification protocol versions select local mapping/security behavior; they do not choose an institution egress URL. The platform retains DRM configuration for the iPay base domain. Configure `ipayDomain` as a complete base address, for example `https://open-sea.alipay.com`, rather than a bare hostname. The current platform Controllers establish the entry paths in the SPI reference. Confirm the actual channel routing records before UAT; source review does not verify live configuration.
 
 ## 4. Where sandbox identity is recognized and consumed
+
+The following behavior is defined by the current platform source described in [baseline evidence](12-evidence-and-maintenance.md). It does not establish successful live sandbox integration.
 
 | Stage | Behavior |
 | --- | --- |
 | ShadowTagInboundFilter: transactions | Inbound loadMode=2 marks the request as shadow; other values mean normal traffic. It does not infer shadow state from an existing Tracer |
-| ShadowTagInboundFilter: notifications and ACS | The four connected callback paths use isSandbox from request parameters, normally carried in the callback URL. Missing, empty or false means normal traffic even when loadMode=2 is received; an invalid Boolean produces HTTP 400 |
+| ShadowTagInboundFilter: notifications and ACS | The dedicated and shared notification paths and ACS callback use isSandbox from request parameters, normally carried in the callback URL. Missing, empty or false means normal traffic even when loadMode=2 is received; an invalid Boolean produces HTTP 400 |
 | Platform request context | Retains shadow state and trusted routing channel identity; logging context distinguishes traffic |
-| ChannelRouteService.resolve | Selects normal or sandbox domain/path based on shadow state |
+| ChannelRouteService.resolve | Looks up the explicit channel/operation/route key and selects the normal or sandbox address from platform context |
 | Platform HTTP | Checks destination consistency with the selected route and sandbox identity |
 | Platform key integration | Passes shadow-related markers downstream from request context |
 | Tracer synchronization | Creates a fallback span if context is absent; attempts loadMode=2, instMock=O and mark=T for shadow requests |
@@ -93,6 +100,8 @@ Call platform HTTP with the original request on the original thread. Do not cons
 For an adapter, the callback URL is just a mapping value. Preserve its full query string; do not parse `isSandbox` to choose a destination, key or computation mode. The platform currently does not append this parameter automatically. See the [callback contract](07-notifications-and-callbacks.md#callback-sandbox-contract) for registration and host-test responsibilities.
 
 ## 5. Fixed and dynamic paths
+
+The template inspects the path populated by `prepareRoute`. Paths without placeholders use fixed HTTP and skip `mapUrlParameters`. Paths with placeholders use dynamic HTTP, with raw values from the selected implementation.
 
 | Mode | Call | Adapter supplies |
 | --- | --- | --- |
@@ -119,9 +128,9 @@ There is no general guarantee that all redirects are disabled. Initial destinati
 ## 7. Template differences and special protocols
 
 The CLI template centers on JSONObject. Unsupported payload formats must not be handled by constructing a URL and creating another client.
-Use `ChannelOutboundRequest.setRawBody` for exact text or explicit bodyless requests, `getSerializedBody` for final signing text, and the anonymous ChannelApiExtension's `acceptResponseStatus` for confirmed non-2xx business bodies. More complex multi-stage protocols may need targeted workflow changes and ordinary JUnit tests. Every actual request still uses platform HTTP and a platform-supplied route.
+Use `ChannelOutboundRequest.setRawBody` for exact text or explicit bodyless requests, `getSerializedBody` for final signing text, and the selected `ChannelApiExtension`’s `acceptResponseStatus` for confirmed non-2xx business bodies. More complex multi-stage protocols may need targeted workflow changes and ordinary JUnit tests. Every actual request still uses platform HTTP and a platform-supplied route.
 If multiple institution API calls require routes beyond the operation model, confirm the model with the platform; do not borrow another business operation's destination.
 
 See the [HTTP reference](reference/http.md) for complete fields.
 
-Evidence: DomainControlConfig, ShadowTagInboundFilter, platform routing context, DefaultPlatformChannelHttpService, DefaultHttpService, ChannelTransportCustomization and ChannelInvocationTemplate.
+Current route-contract evidence: SDK 1.5.5 PlatformChannelHttpService, ChannelRouteService and ChannelRouteKey, platform parameter-center routing, DomainControlConfig, ShadowTagInboundFilter, platform routing context, DefaultPlatformChannelHttpService and DefaultHttpService; see [baseline evidence](12-evidence-and-maintenance.md).

@@ -20,10 +20,10 @@ final class SdkDefaults {
             return;
         }
         Path sdk = home().resolve("sdk");
-        Path jar = sdk.resolve("common-sdk-1.5.2.jar");
-        Path pom = sdk.resolve("common-sdk-1.5.2.pom");
+        Path jar = sdk.resolve("common-sdk-1.5.5.jar");
+        Path pom = sdk.resolve("common-sdk-1.5.5.pom");
         if (!Files.isRegularFile(jar) || !Files.isRegularFile(pom)) {
-            throw new GenerationException(3, "AIS SDK 1.5.2 is missing from the local default paths: "
+            throw new GenerationException(3, "AIS SDK 1.5.5 is missing from the local default paths: "
                     + jar + " and " + pom
                     + ". Extract the complete CLI distribution, including its bundled SDK JAR and standalone consumer POM, "
                     + "or specify both sdkJar and sdkPom explicitly.");

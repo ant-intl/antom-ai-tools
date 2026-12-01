@@ -8,20 +8,19 @@ Merchant information object.
 
 ## Fields (including inherited fields)
 
-| Field | Java type / nested definition | Source | Description (source comments) |
-| ----------------------- | ---------------------- | ---------- | -------------------------------------------- |
-| `referenceMerchantId` | `String` | Merchant | Reference merchant ID. |
-| `merchantDisplayName` | `String` | Merchant | Merchant display name. |
-| `merchantMcc` | `String` | Merchant | Merchant MCC code. |
-| `merchantName` | `String` | Merchant | Merchant name. |
+| Field | Java type / nested definition | Source | Requirements / format | Business meaning |
+| --- | --- | --- | --- | --- |
+| `referenceMerchantId` | `String` | Merchant | Not specified by the SDK; confirm the applicable contract | Reference merchant ID. |
+| `merchantDisplayName` | `String` | Merchant | Not specified by the SDK; confirm the applicable contract | Merchant display name. |
+| `merchantMcc` | `String` | Merchant | Not specified by the SDK; confirm the applicable contract | Merchant MCC code. |
+| `merchantName` | `String` | Merchant | Not specified by the SDK; confirm the applicable contract | Merchant name. |
+| `statementDescriptor` | `String` | Merchant | Not specified by the SDK; confirm the applicable contract | Statement descriptor. |
+| `channelSubMerchantId` | `String` | Merchant | Not specified by the SDK; confirm the applicable contract | Institution-side sub-merchant identifier. |
+| `channelMerchantId` | `String` | Merchant | Not specified by the SDK; confirm the applicable contract | Institution merchant MID used by the current integration contract. |
+| `acquirerTerminalId` | `String` | Merchant | Not specified by the SDK; confirm the applicable contract | Acquirer terminal identifier. |
 
-Java types, field comments and explicit initializers come from source. An absent initializer does not imply a business default. This page does not infer requiredness, length, enum binding or JSON validation rules. A String field does not automatically restrict values even if a related enum exists. Construct full field paths from the parent object, such as paymentAmount.currency; address List elements using the actual array index or applicable wildcard rule.
+Java declarations do not establish business requiredness or a default value. Validate the confirmed interface and institution contract.
 
-## Usage
+## Artifact reference
 
-- Parent-object field: [Order.merchant](Order.md)
-
-## Source
-
-`app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/model/payment/Merchant.java`  
-SHA-256: `81d8c27e4b0b767abab670d718cd726dff684d29a979a5a1d4b95e7143cae49d`
+See the [bundled SDK 1.5.5 source and artifact baseline](../../12-evidence-and-maintenance.md).

@@ -1,37 +1,36 @@
 # Notifications and Browser Callbacks
 
-## 1. Notification SPI output is not an acknowledgment
+## Dedicated and shared webhooks
 
-```mermaid
-flowchart LR
-    C[Institution notification] --> W[ChannelController: read body, headers and path merchant]
-    W --> F[Channel NotifyFacade: dispatch by channel and notification type]
-    F --> A[NotificationService: verify, decrypt and map]
-    A --> R[Standard Payment/Capture/RefundNotifyRequest]
-    R --> G[Platform IpayGatewayService: add iPay destination and invoke]
-    G --> O[Platform returns NotifyResponse]
-```
+Each dedicated entry uses `POST /{channelCode}/channel/{method}/{merchantId}`. Use `POST /{channelCode}/channel/commonNotify/{merchantId}` when an institution sends transaction and dispute events to one URL. Register one channel-local `UnifiedNotificationHandler` plus the channel capabilities for the supported events. Give both entries the same business mapping and acknowledgment contract.
 
-The adapter converts institution semantics into standard iPay notification semantics. The platform owns iPay forwarding, domain, path and iPay security protocol.
-`NotificationService.notifyPayment` returns `PaymentNotifyRequest`, not `NotifyResponse` or a string ACK; the same applies to capture/refund.
+| Institution event (example) | Verified NotifyType | Dedicated method | Business SPI result | Optional HTTP reply hook |
+| --- | --- | --- | --- | --- |
+| payment.result (card authorization result) | PAYMENT_RESULT | notifyPayment | PaymentNotifyRequest | buildPaymentAck |
+| onlinebank.payment.result | ONLINE_BANK_PAYMENT_RESULT | notifyOnlineBankPayment | PaymentNotifyRequest | buildOnlineBankPaymentAck |
+| capture.result | CAPTURE_RESULT | notifyCapture | CaptureNotifyRequest | buildCaptureAck |
+| refund.result | REFUND_RESULT | notifyRefund | RefundNotifyRequest | buildRefundAck |
+| cancel.result | CANCEL_RESULT | notifyCancel | CancelNotifyRequest | buildCancelAck |
+| dispute.opened or dispute.decided | DISPUTE_RESULT | notifyDispute | NotifyResponse | buildDisputeAck |
 
-## 2. Three connected entry points
+The dedicated dispute endpoint and `commonNotify` both invoke `DisputeNotificationService.notifyDispute(DisputeNotifyRequest)` and its optional `buildDisputeAck`. Dispute occurrence and decision share `DISPUTE_RESULT`; the business SPI handles their different statuses. Vaulting uses the dedicated `notifyVaulting` endpoint and optional `buildVaultingAck`. Use the dedicated `notifyOnlineBankPayment` entry or the shared webhook for non-card redirect payment results. Offline receive payment has no public notification entry.
 
-| Platform HTTP entry point: POST | Adapter method | DTO returned to platform |
-| --- | --- | --- |
-| /{channelCode}/channel/notifyPayment/{merchantId} | notifyPayment | PaymentNotifyRequest |
-| /{channelCode}/channel/notifyCapture/{merchantId} | notifyCapture | CaptureNotifyRequest |
-| /{channelCode}/channel/notifyRefund/{merchantId} | notifyRefund | RefundNotifyRequest |
+## Verify, identify and map the event
 
-The platform stores institution text in `BaseChannelRequest.rawBody`, collects requestHeaders and sets merchantaccount from the path merchantId.
-The Facade uses this to bind [ChannelRequestContext](reference/context.md). Adapters construct security requests using current().getMerchantId(), not unverified notification-body identity. The platform clears context afterward.
-Payment notifications may populate String extendInfo from confirmed business mappings; do not append arbitrary raw payloads by default.
-Notification input reuses BaseChannelRequest but does not select an outbound institution route. The presence of domain/path on the base type does not mean they are populated for notifications.
-Construct verification input's inbound path from the confirmed public path and substituted parameters, not an unpopulated channel egress path.
-Headers are currently a single-value Map, which does not guarantee preservation of every repeated header. Confirm platform boundaries for protocols requiring multi-value headers, raw bytes or the URI before proxy rewriting.
+1. On the shared endpoint, implement `verify(request)` for plaintext. Verify the original body and institution protocol headers. The default `verifyAndDecrypt` calls this method and returns that body. For encrypted webhooks, override `verifyAndDecrypt(request)`, verify the original message and return authenticated plaintext. Throw on failure.
+2. In `identifyNotifyType(request)`, read `request.getVerifiedBody()` and return the matching `NotifyType` from the table above. The platform requires `IDENTIFY_NOTIFY_TYPE` and the corresponding business capability. An unknown event, failed verification or unregistered business capability stops processing before iPay.
+3. The selected notification SPI selects its local protocol implementation, validates and maps the authenticated data. Reuse the shared handler's verified plaintext. A dedicated entry runs the business protocol's own header/body verification. The notification input preserves `rawBody`, protocol headers and the path merchant in `merchantaccount`; for key lookup use `ChannelRequestContext.current().getMerchantId()`. The SDK supplies the body and single-valued headers for verification. A protocol requiring exact raw bytes, a raw request target or repeated headers needs a separately verified platform capability.
+4. For dispute, return the local `NotifyResponse` through the dispute SPI. For card authorization, online-bank payment, capture, refund and cancellation, return the standard request to the platform for a single iPay delivery. The iPay base URL comes from the platform DRM; online-bank results use `/api/open/ais/{aisGroup}/{channelId}/onlinebank/notifyPayment.htm`. Card notifications retain their existing `/card/{method}.htm` routes. Domain registration for outgoing institution services is independent of webhook event dispatch.
 
-The public notification URL registered in an institution console is a platform/institution integration setting, not an adapter-selected public domain.
-Verification Request-Target must be the complete substituted path actually called by the institution.
+When both `notifyPayment` and `notifyOnlineBankPayment` are generated in the full template, they have the same request and response types. Keep each protocol implementation in its SPI’s Spring qualifier group (`notifyPayment` or `notifyOnlineBankPayment`) when adding a version. Each group has its own DEFAULT mapping.
+
+For example, an authenticated refund event on `commonNotify` selects `notifyRefund`, then `buildRefundAck`. It can share a signing protocol with payment while mapping different fields and returning a different receipt. The workbench specification should identify the distinguishing event field, its authenticated value, the selected SPI and its acknowledgment requirements.
+
+## Acknowledgment, retries and idempotency
+
+A successful iPay response contains a string `responseText` in its JSON body. The platform gives the original request and that exact string, including an empty string or whitespace, to the business SPI's acknowledgment method. Override only the methods the institution needs. Return `NotificationAck` with `statusCode`, `contentType`, `headers` and `body`. Returning null keeps the standard platform JSON. A custom acknowledgment with null body produces an empty HTTP body.
+
+For example, `buildPaymentAck` may wrap the receipt in JSON while `buildRefundAck` returns it as plain text. A response-building exception produces HTTP 500. Verification failure, failed iPay transport or an invalid iPay receipt skips custom acknowledgment construction. Test dedicated and shared entries, duplicate events, empty receipts, unexpected events and failure behavior using the agreed redelivery policy.
 
 <a id="callback-sandbox-contract"></a>
 
@@ -43,48 +42,19 @@ Sandbox callbacks use the same entry-point paths with `isSandbox=true` in the UR
 /{channelCode}/channel/notifyPayment/{merchantId}?isSandbox=true
 /{channelCode}/channel/notifyCapture/{merchantId}?isSandbox=true
 /{channelCode}/channel/notifyRefund/{merchantId}?isSandbox=true
+/{channelCode}/channel/notifyCancel/{merchantId}?isSandbox=true
+/{channelCode}/channel/commonNotify/{merchantId}?isSandbox=true
+/{channelCode}/channel/notifyVaulting/{merchantId}?isSandbox=true
+/{channelCode}/channel/notifyDispute/{merchantId}?isSandbox=true
 /{channelCode}/channel/acsUrlCallback?isSandbox=true
 ```
 
-Use `&isSandbox=true` when the confirmed URL already has query parameters. A missing, empty or false value means ordinary traffic; an invalid Boolean is rejected with HTTP 400. On these four callback paths, the query decision takes precedence over inbound `loadMode` and `markuid` headers. Other business entry points still use `loadMode=2`. Sandbox recognition is not restricted to prod.
+Use `&isSandbox=true` when the confirmed URL already has query parameters. A missing, empty or false value means ordinary traffic; an invalid Boolean is rejected with HTTP 400. On these notification paths and the ACS callback, the query decision takes precedence over inbound `loadMode` and `markuid` headers. Other business entry points still use `loadMode=2`. Sandbox recognition is not restricted to prod.
 
 The platform sets its request context, log marker and Tracer attributes before business execution. It removes conflicting inbound sandbox headers and rebuilds `loadmode=2` plus `markuid=0A` when forwarding a sandbox callback to iPay. The iPay domain remains the configured base address. ACS forwards only its business query parameters to iPay; `isSandbox` is consumed by the platform and represented by these headers downstream.
 
 **Adapter responsibility is URL preservation, not sandbox recognition.** Map the complete callback URL supplied under the confirmed integration contract into the institution field, including existing query parameters. If it is registered in the institution console instead, verify that the registered sandbox URL contains the parameter. The platform does not currently generate these public callback URLs or append the parameter automatically. Do not add an `isSandbox` DTO field, callback SPI, scaffold question or sandbox branch to the adapter. Do not infer sandbox from `runtimeEnv`.
 
-Signing rules still come from the institution protocol. Preserving a callback URL does not imply including its query string in Request-Target; verify the path/query rule against the actual public address and proxy behavior.
-
-## 3. Implementation steps
-
-1. Extract platform-provided merchant identity, institution signature headers, timestamps and similar inputs. Do not trust arbitrary business-body overrides of routing identity.
-2. In `unprotectNotificationFromChannel`, verify/decrypt per institution protocol and stop on failure.
-3. Validate agreed event type, transaction references, amount, status and other fields.
-4. Construct the corresponding standard notification DTO, set result and business fields, and retain headers required by subsequent platform processing.
-5. Return a non-null object for platform forwarding. Do not issue another iPay call in the adapter.
-
-For selected notifyPayment/notifyCapture/notifyRefund, the CLI generates SPI wiring with an anonymous ChannelNotificationExtension inside each method. There are no notification Mapping helper classes. Business and enabled security rules remain to be implemented. Refund notification does not automatically select the refund or refund-inquiry transaction.
-Optional SDK methods notifyOnlineBankPayment/notifyReceivePayment have no complete platform API path and must not be registered or advertised as operational. The CLI does not generate their implementations or operation constants.
-Vault/Dispute SPIs and their notification entry points are not supported.
-
-## 4. iPay destination composition
-
-| Type | Platform-fixed path template |
-| --- | --- |
-| Payment notification | /api/open/ais/{aisGroup}/{channelId}/card/notifyPayment.htm |
-| Capture notification | /api/open/ais/{aisGroup}/{channelId}/card/notifyCapture.htm |
-| Refund notification | /api/open/ais/{aisGroup}/{channelId}/card/notifyRefund.htm |
-| ACS callback | /api/open/url_callback_short_get/ais/{aisGroup}/acsUrlCallBack.htm |
-
-The domain comes from `DomainControlConfig.ipayDomain`; aisGroup/channelId come from module `IpayChannelIdentity`.
-Do not replace card or DOKU identifiers with guessed gateway APIs. Other product flows require platform confirmation.
-DOKU Card/APM currently both use DOKU2025 / doku; this is not the default identity for other institutions.
-
-## 5. Confirm acknowledgment, retries and idempotency
-
-The Controller returns `NotifyResponse` as JSON; it does not write responseText directly as the institution HTTP body.
-A required fixed string, empty body, special status code or response signature may not be supported by the generic entry point. Confirm with the platform rather than returning a different type from the notification SPI.
-Tests must cover duplicate/out-of-order notifications, timeout redelivery and forwarding-failure acknowledgment.
-Do not assume the platform persists idempotency records or mistake a template header for idempotency storage.
 
 ## 6. ACS browser callback
 
@@ -95,4 +65,4 @@ Location must be a valid absolute HTTP/HTTPS URL with a host and without userinf
 `onlineBankUrlCallback` has been removed from the SDK and has no connected platform entry point. Do not generate an implementation or reuse the ACS URL for it.
 For encoded parameters such as signData, verify encoding counts with end-to-end examples; logged string representations do not establish identical original values.
 
-Evidence: ChannelController, NotifyFacadeSupport, IopengwClient, IpayGatewayRoutes, IpayChannelIdentity, NotificationService and CLI anonymous notification-extension templates.
+Evidence: ChannelController, NotifyFacadeSupport, IopengwClient, IpayGatewayRoutes, IpayChannelIdentity, NotificationService and CLI notification-extension templates.

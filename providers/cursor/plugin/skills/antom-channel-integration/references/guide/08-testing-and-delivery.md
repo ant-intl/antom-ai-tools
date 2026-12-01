@@ -2,7 +2,7 @@
 
 ## 1. Compilation does not mean integration is complete
 
-Generated SPIs are wired, but anonymous mapping extensions inside each selected SPI method and enabled security hooks still need implementation. GeneratedStructureTest checks Spring wiring and selected methods only; it does not prove field mapping, signature verification or platform registration.
+Generated SPIs are wired. Complete the selected `customize/api` implementations and enabled security hooks. GeneratedStructureTest checks Spring wiring and selected methods only; it does not prove field mapping, signature verification or platform registration.
 Delivery tests must run real business implementations. Do not resolve initial failures by deleting or skipping tests.
 
 ## 2. Recommended test layers
@@ -32,7 +32,7 @@ jar tf target/<artifactId>-<version>.jar
 ```
 
 Use Java 8. With the CLI configured, run `aci package --project . --json` for SDK, test, dependency-tree and plain-JAR checks; reports are in `target/aci-delivery/`.
-common-sdk 1.5.2 comes from the `lib/repository` file Maven repository with provided scope. No install-sdk command is needed.
+common-sdk 1.5.5 comes from the `lib/repository` file Maven repository with provided scope. No install-sdk command is needed.
 This file repository is not a complete offline dependency cache: Spring and test libraries still need accessible repositories or local cache. The supplied JAR/POM must match common-sdk.version; do not mix different SDK versions in one package.
 
 ## 4. Deliverable checks
@@ -59,7 +59,7 @@ This file repository is not a complete offline dependency cache: Spring and test
 | UnsupportedOperationException | Unimplemented optional default method or incorrect invocation scope |
 | Null output/empty fields | Placeholder SPI or mapping not based on real institution response |
 | HTTP 200 but business failure | Institution business codes and platform mapping, not HTTP status alone |
-| Non-2xx cannot be mapped | Default 2xx policy; override anonymous extension acceptResponseStatus only for confirmed business responses |
+| Non-2xx cannot be mapped | Default 2xx policy; override the selected extension’s acceptResponseStatus only for confirmed business responses |
 | Signature verification failure | Serialization, path substitution, encoding, key purpose and algorithm output format |
 | Endless notification retries | Platform ACK format/status versus institution protocol |
 | NoClassDefFoundError/NoSuchMethodError | Host versus provided SDK/library versions; SOFABoot has no per-module class-loader isolation |

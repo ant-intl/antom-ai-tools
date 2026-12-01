@@ -13,7 +13,7 @@ The JLine license is retained at `src/main/resources/META-INF/licenses/jline-BSD
 
 Original dependency `META-INF/LICENSE`, `META-INF/NOTICE` and differently named license resources are retained in the executable JAR. Jackson Core's license also documents embedded FastDoubleParser (MIT) and BigInt (BSD-2-Clause) code. Their original notices must not be removed. Test-only JUnit and transitive test components are not bundled.
 
-Maven verify writes the resolved runtime component list to `target/public-dependencies.txt`. A separate binary publisher should use the actual resolved artifacts to produce its dependency inventory and retain original notices; the Skill source archive does not include a generated CycloneDX file. An inventory is not a vulnerability scan or legal clearance. Review dependencies and retained notices whenever versions change. AIS SDK 1.5.2 and its standalone consumer POM are bundled with the source Skill, provider packages and CLI ZIP. Their inclusion does not change their existing license terms.
+Maven verify writes the resolved runtime component list to `target/public-dependencies.txt`. A separate binary publisher should use the actual resolved artifacts to produce its dependency inventory and retain original notices; the Skill source archive does not include a generated CycloneDX file. An inventory is not a vulnerability scan or legal clearance. Review dependencies and retained notices whenever versions change. AIS SDK 1.5.5 and its standalone consumer POM are bundled with the source Skill and CLI ZIP. Their inclusion does not change their existing license terms.
 
 ## Component license
 
