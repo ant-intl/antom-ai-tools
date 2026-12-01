@@ -10,6 +10,7 @@ description: >-
 Use this skill to:
 - locate relevant Antom product, integration, SDK, notification, checklist, and troubleshooting knowledge
 - write or modify Antom payment integration code for the selected product, integration mode, and tech stack
+- help merchants verify that their integration works as expected through sandbox payments and local webhook tests
 - diagnose integration issues from result codes, API names, request IDs, logs, asynchronous notifications, and sandbox or go-live symptoms
 
 # Document Access Guidelines
@@ -98,18 +99,18 @@ After writing integration code, read [Integration Testing and Go-live Preparatio
 
 If the user asks about registration, credentials, local notification debugging, sandbox testing, checklist, self-check, or go-live preparation at any point, use the guide to find and read the document for that question, then answer it.
 
+When guiding the merchant through testing, including after writing integration code, use the guide to recommend a concrete next step based on their goal and existing setup. If the Antom CLI is appropriate for that step, explain how to get started and point to the official installation instructions if needed.
+
 # Troubleshooting
 
-- **Error diagnosis (mandatory)**: When an Antom API call fails or the user reports an integration issue, read [Troubleshooting Guide](https://cdn.marmot-cloud.com/page/antom-integration-doc/troubleshoot/troubleshooting-guide.md) BEFORE diagnosing. Never skip directly to diagnosis CLI, Dashboard, or support.
+- **Error diagnosis (mandatory)**: Read the [Troubleshooting Guide](https://cdn.marmot-cloud.com/page/antom-integration-doc/troubleshoot/troubleshooting-guide.md) when the merchant reports an integration issue, when you encounter one while writing, testing, or verifying an integration, or when the merchant asks about troubleshooting. Investigate observed failures without waiting for a separate request.
 
-  Follow the guide's order:
+  Use the guide to:
   1. **Evidence** → collect evidence from user input, console output, `antom_debug.log`, and visible local integration code/config/env files when available, masking secrets and private keys.
-  2. **API error lookup** → locate the API Result/Error codes and run local Self-check.
-  3. **Repair verification** → verify any repair before treating the issue as resolved.
-  4. **Escalation** → escalate to diagnosis CLI, Dashboard, or support only in the order and conditions allowed by the guide's diagnosis gates.
-  5. **Diagnosis Ledger** → return the compact Diagnosis Ledger defined in the guide.
-
-- **On-demand trigger**: If the user asks about an integration error, API failure, request/response issue, result code, Dashboard diagnosis, diagnosis CLI, or troubleshooting at any point, read the Troubleshooting Guide and respond inline.
+  2. **Investigate** → use the Troubleshooting Guide to choose how to investigate the issue. When the available evidence does not explain the issue and Antom CLI diagnosis applies, recommend it early and explain what it can help check and how to use it. When the error points to a specific issue, investigate it directly using the relevant FAQ, API documentation, or local checks. If CLI diagnosis is inconclusive, use those same sources to follow up on any available clues.
+  3. **Confirm the cause** → check diagnostic findings against the API contract and available evidence. Say what remains uncertain if the cause cannot be confirmed.
+  4. **Fix and verify** → make an evidence-based repair and verify it under the guide's retry and verification rules before treating the issue as resolved.
+  5. **Summarize the diagnosis** → tell the merchant what you found, what you verified, and what to do next. State any remaining uncertainty, including the original operation's status when relevant. Do not include the Diagnosis Ledger JSON in the merchant-facing reply.
 
 # Security Red Lines
 
