@@ -25,8 +25,8 @@ class DependencyAuditTest {
         bundledJar = write("bundle.jar", "authorized-sdk");
         bundledPom = write("bundle.pom", "authorized-consumer-pom");
         Path cache = Files.createDirectories(temporary.resolve("cache with spaces"));
-        resolvedJar = Files.copy(bundledJar, cache.resolve("common-sdk-1.5.2.jar"));
-        resolvedPom = Files.copy(bundledPom, cache.resolve("common-sdk-1.5.2.pom"));
+        resolvedJar = Files.copy(bundledJar, cache.resolve("common-sdk-1.5.5.jar"));
+        resolvedPom = Files.copy(bundledPom, cache.resolve("common-sdk-1.5.5.pom"));
         report = temporary.resolve("dependencies.txt");
     }
 
@@ -123,11 +123,11 @@ class DependencyAuditTest {
     }
 
     private Map<String, Object> inspect() throws Exception {
-        return DependencyAudit.inspect(report, bundledJar, bundledPom, "1.5.2");
+        return DependencyAudit.inspect(report, bundledJar, bundledPom, "1.5.5");
     }
 
     private String sdk(String scope) {
-        return "com.alipay.iacqintegrationhub:common-sdk:jar:1.5.2:" + scope + ":" + resolvedJar;
+        return "com.alipay.iacqintegrationhub:common-sdk:jar:1.5.5:" + scope + ":" + resolvedJar;
     }
 
     private void report(String entries) throws Exception {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 package [=packageName].extension.message;
 
+import com.alipay.iacqintegrationhub.channel.sdk.api.config.ChannelRouteKey;
 import com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest;
 import [=packageName].model.ChannelOperation;
 
@@ -18,6 +19,8 @@ public final class InboundChannelMessage {
      * Current API operation, used to select security rules.
      */
     private final ChannelOperation operation;
+
+    private final ChannelRouteKey routeKey;
 
     /**
      * Platform-standard request and routing context.
@@ -44,7 +47,15 @@ public final class InboundChannelMessage {
      */
     public InboundChannelMessage(ChannelOperation operation, BaseChannelRequest platformRequest,
                                  Integer statusCode, Map<String, String> headers, String rawBody) {
+        this(operation, ChannelRouteKey.DEFAULT, platformRequest, statusCode, headers, rawBody);
+    }
+
+    /** Creates an inbound context carrying the selected protocol key. */
+    public InboundChannelMessage(ChannelOperation operation, ChannelRouteKey routeKey,
+                                 BaseChannelRequest platformRequest, Integer statusCode,
+                                 Map<String, String> headers, String rawBody) {
         this.operation = operation;
+        this.routeKey = routeKey;
         this.platformRequest = platformRequest;
         this.statusCode = statusCode;
         this.headers = headers == null
@@ -58,6 +69,11 @@ public final class InboundChannelMessage {
      */
     public ChannelOperation getOperation() {
         return operation;
+    }
+
+    /** Returns the selected synchronous or notification protocol key. */
+    public ChannelRouteKey getRouteKey() {
+        return routeKey;
     }
 
     /**

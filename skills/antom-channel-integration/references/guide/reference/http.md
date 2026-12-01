@@ -4,8 +4,19 @@
 
 ## PlatformChannelHttpService
 
-Interface: `com.alipay.iacqintegrationhub.channel.sdk.api.http.PlatformChannelHttpService`. Implemented by the platform and consumed by the Adapter. context is the
-original BaseChannelRequest supplied by the Facade: do not create a new identity or change domain/path. Both methods return HttpResponse. HTTP success does not mean transaction success.
+Interface: `com.alipay.iacqintegrationhub.channel.sdk.api.http.PlatformChannelHttpService`. Implemented by the platform and consumed by the Adapter. Use the original BaseChannelRequest and invocation thread. Prepare the explicit route before mapping or signing; do not create another identity or replace its prepared domain/path. The two execution methods return HttpResponse. HTTP success does not mean transaction success.
+
+### prepareRoute
+
+`void prepareRoute(BaseChannelRequest context, String operation, ChannelRouteKey routeKey)`
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `context` | `BaseChannelRequest` | Original platform request; the platform binds the selected domain/path before mapping |
+| `operation` | `String` | Exact business operation, such as initPayment or authorize; authenticateAuthorize is distinct |
+| `routeKey` | `ChannelRouteKey` | Explicit DEFAULT or V1 through V9 protocol key; no alias or automatic fallback |
+
+Preparation precedes URL-parameter/body mapping and signature calculation. A failed preparation stops the invocation. `ChannelRouteKey` does not select a runtime environment or register a capability.
 
 ### executeFixedUrl
 
@@ -76,15 +87,14 @@ Calls reject unresolved placeholders on the fixed-path API, invalid dynamic para
 
 ## ChannelRouteService (used by platform channel modules)
 
-`ChannelRoute resolve(String channelCode, String operation)` returns the following object. Its platform implementation reads the sandbox identity of the current request.
+`ChannelRoute resolve(String channelCode, String operation, ChannelRouteKey routeKey)` returns the following object. The platform resolves the explicit channel/operation/protocol key and the current sandbox context.
 
 | Field | Java type | Validation / usage | Source description |
 | --- | --- | --- | --- |
 | `domain` | `String` | Selected domain for this invocation | Configured channel base URL supplied by the platform. Do not derive it from external headers. |
 | `path` | `String` | Selected path/template for this invocation | Operation path, which may retain business placeholders for the platform dynamic URL API to replace. |
 
-The Adapter normally does not call this service itself. The Facade resolves the route before invoking
-SPI. Supported keys: pay, authorize, cancel, capture, inquiryPayment, refund, and inquiryRefund. Do not guess missing configuration.
+The Adapter uses `PlatformChannelHttpService.prepareRoute` rather than calling this lookup service directly. Confirm a complete normal/sandbox configuration for each operation and protocol key. `initPayment`, `authorize` and `authenticateAuthorize` are distinct operations; do not reuse the historical authenticateAuthorize-to-authorize alias or infer missing records. The SDK does not establish the actual external HTTP entry path.
 
 ## ResultCodeService
 
@@ -101,7 +111,7 @@ Interface: `com.alipay.iacqintegrationhub.channel.sdk.api.error.ResultCodeServic
 | `channelCode` | `String` | Platform channel code; must match the result-code configuration |
 | `channelResultCode` | `String` | Original institution primary code |
 | `channelResultMsg` | `String` | Original institution message; do not append sensitive payload data |
-| `api` | `String` | API scope identifier in the result-code configuration; not necessarily the SPI method name |
+| `api` | `String` | Configuration key obtained from the SDK [ResultCodeApi](models/ResultCodeApi.md) constant via `getCode()` |
 
 #### Response
 
@@ -121,7 +131,7 @@ Interface: `com.alipay.iacqintegrationhub.channel.sdk.api.error.ResultCodeServic
 | `channelResultCode` | `String` | Original institution primary code |
 | `secondResultCode` | `String` | Original institution secondary code |
 | `channelResultMsg` | `String` | Original institution message; do not append sensitive payload data |
-| `api` | `String` | API scope identifier in the result-code configuration; not necessarily the SPI method name |
+| `api` | `String` | Configuration key obtained from the SDK [ResultCodeApi](models/ResultCodeApi.md) constant via `getCode()` |
 
 #### Response
 
@@ -142,7 +152,7 @@ Interface: `com.alipay.iacqintegrationhub.channel.sdk.api.error.ResultCodeServic
 | `secondResultCode` | `String` | Original institution secondary code |
 | `thirdResultCode` | `String` | Original institution tertiary code |
 | `channelResultMsg` | `String` | Original institution message; do not append sensitive payload data |
-| `api` | `String` | API scope identifier in the result-code configuration; not necessarily the SPI method name |
+| `api` | `String` | Configuration key obtained from the SDK [ResultCodeApi](models/ResultCodeApi.md) constant via `getCode()` |
 
 #### Response
 
@@ -155,9 +165,4 @@ Adapter mappings must handle null and unknown results explicitly; do not fabrica
 
 ## Source
 
-- `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/api/http/PlatformChannelHttpService.java`
-- `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/api/http/HttpRequest.java`
-- `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/api/http/HttpResponse.java`
-- `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/api/config/ChannelRouteService.java`
-- `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/api/config/ChannelRoute.java`
-- `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/api/error/ResultCodeService.java`
+Source and capability registrations were reviewed in the platform working tree used for the bundled SDK 1.5.5. See [baseline evidence](../12-evidence-and-maintenance.md).

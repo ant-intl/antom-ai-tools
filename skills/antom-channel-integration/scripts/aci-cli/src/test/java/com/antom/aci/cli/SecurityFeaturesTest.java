@@ -115,7 +115,7 @@ class SecurityFeaturesTest {
     void wizardAsksOnlyTwoSecurityQuestionsForEveryFlagCombination() throws Exception {
         for (boolean signature : new boolean[]{false, true}) {
             for (boolean encryption : new boolean[]{false, true}) {
-                String answers = "example\r\033[B\r\r\r\r\r";
+                String answers = "example\r\033[B\r\r\r\r\r\r\r\r";
                 if (signature) {
                     answers += "\033[B";
                 }
@@ -125,7 +125,7 @@ class SecurityFeaturesTest {
                 }
                 answers += "\r";
                 ByteArrayOutputStream transcript = new ByteArrayOutputStream();
-                try (Terminal terminal = TerminalMenuTest.terminal(answers, transcript)) {
+                try (Terminal terminal = TerminalMenuTest.terminal(answers + "\r\r\r\r\r\r\r\r", transcript)) {
                     AdapterSpec spec = new InteractivePrompts(terminal).read();
                     assertEquals(Boolean.valueOf(signature), spec.securityFeatures.signature);
                     assertEquals(Boolean.valueOf(encryption), spec.securityFeatures.encryption);
@@ -145,19 +145,19 @@ class SecurityFeaturesTest {
 
     @Test
     void refundNotificationSelectionDoesNotEnableRefundTransactionOrQuery() throws Exception {
-        String answers = "example\r\033[B\r\r\r\r\033[B\r\033[B\r\r\r";
+        String answers = "example\r\033[B\r" + "\r\r\r\r\r" + "\033[B\r" + "\r\r\r";
         ByteArrayOutputStream transcript = new ByteArrayOutputStream();
-        try (Terminal terminal = TerminalMenuTest.terminal(answers, transcript)) {
+        try (Terminal terminal = TerminalMenuTest.terminal(answers + "\r\r\r\r\r\r\r\r", transcript)) {
             AdapterSpec spec = new InteractivePrompts(terminal).read();
-            assertEquals(Arrays.asList("pay", "notifyPayment", "notifyRefund"), spec.spi);
-            assertEquals(3, SpecValidator.validate(spec).size());
+            assertEquals(Arrays.asList("pay", "notifyRefund"), spec.spi);
+            assertEquals(2, SpecValidator.validate(spec).size());
             assertFalse(spec.security.containsKey("refund"));
             assertFalse(spec.security.containsKey("inquiryRefund"));
         }
         String text = transcript.toString("UTF-8");
         assertTrue(text.contains("Implement refund transaction?"));
         assertFalse(text.contains("Refund transaction/query services will not be generated"));
-        assertTrue(text.contains("Selected SPI methods: pay, notifyPayment, notifyRefund"));
+        assertTrue(text.contains("Selected SPI methods: pay, notifyRefund"));
         assertFalse(text.contains("Implement refund inquiry?"));
     }
 
@@ -263,6 +263,7 @@ class SecurityFeaturesTest {
         Path jar = temporary.resolve("sdk.jar");
         Set<String> entries = new HashSet<>();
         for (Capability capability : Capability.values()) {
+            entries.add(capability.getServiceType());
             entries.add(capability.getRequestType());
             entries.add(capability.getResponseType());
         }
@@ -271,7 +272,7 @@ class SecurityFeaturesTest {
         entries.add("com.alipay.iacqintegrationhub.channel.sdk.context.ChannelRequestContext");
         try (JarOutputStream output = new JarOutputStream(Files.newOutputStream(jar))) {
             output.putNextEntry(new JarEntry("META-INF/maven/com.alipay.iacqintegrationhub/common-sdk/pom.properties"));
-            output.write("groupId=com.alipay.iacqintegrationhub\nartifactId=common-sdk\nversion=1.5.2\n".getBytes(StandardCharsets.UTF_8));
+            output.write("groupId=com.alipay.iacqintegrationhub\nartifactId=common-sdk\nversion=1.5.5\n".getBytes(StandardCharsets.UTF_8));
             output.closeEntry();
             for (String entry : entries) {
                 output.putNextEntry(new JarEntry(entry.replace('.', '/') + ".class"));
@@ -280,7 +281,7 @@ class SecurityFeaturesTest {
         }
         Path pom = temporary.resolve("sdk.pom");
         Files.write(pom, ("<project><modelVersion>4.0.0</modelVersion><groupId>com.alipay.iacqintegrationhub</groupId>"
-                + "<artifactId>common-sdk</artifactId><version>1.5.2</version></project>").getBytes(StandardCharsets.UTF_8));
+                + "<artifactId>common-sdk</artifactId><version>1.5.5</version></project>").getBytes(StandardCharsets.UTF_8));
         spec.sdkJar = jar.toString();
         spec.sdkPom = pom.toString();
     }

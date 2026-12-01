@@ -115,7 +115,7 @@ It provides task-oriented guidance for SPI selection, request/response field map
 
 ### Skill and CLI Resources
 
-The shared source is [`skills/antom-channel-integration/`](skills/antom-channel-integration/). Its bundled [`ACI CLI`](skills/antom-channel-integration/scripts/aci-cli/README.md) contains Java source, FreeMarker templates, tests, AIS SDK 1.5.2 with its standalone consumer POM, and an arrow-key selection workflow:
+The shared source is [`skills/antom-channel-integration/`](skills/antom-channel-integration/). Its bundled [`ACI CLI`](skills/antom-channel-integration/scripts/aci-cli/README.md) contains Java source, FreeMarker templates, tests, the AIS SDK 1.5.5 used by the channel scaffold, its standalone consumer POM, and an arrow-key selection workflow.
 
 - `aci init` generates a separate adapter project for selected card/non-card capabilities, 3DS flows, notifications, and security rules.
 - `aci package` runs local build, test-evidence, dependency, and ordinary-JAR checks and produces delivery reports. It does not upload artifacts or change platform configuration.
@@ -125,20 +125,37 @@ Load or install the complete `skills/antom-channel-integration/` directory, incl
 
 ### Getting Started
 
-For guidance only, load the Skill and ask a question; neither Java nor the platform SDK is required. For generation, use Java 8 and Maven 3.6.3+ on macOS/Linux. Windows is unverified. From the repository root:
+Channel onboarding opens a local browser workbench by default. With Node.js 20+, run from your development workspace:
 
 ```sh
-mvn -f skills/antom-channel-integration/scripts/aci-cli/pom.xml clean verify
+node /absolute/path/to/antom-ai-tools/skills/antom-channel-integration/scripts/aci-workbench.mjs
+```
+
+The workbench opens in Google Chrome and keeps independent channel projects in `.aci-workbench/`. Switch between Chinese and English in the header; the interface language does not change request payloads or project data. Select the channel capabilities and shared webhook events, then generate the corresponding SPI source project. Download it or open it in your coding app. Implement field conversions and protocol variants in source using the institution's requirements. The Skill can assist with those changes. Card binding uses `authorize`; APM asset binding has its own operations and notifications.
+
+In artifact delivery, select the completed adapter JAR to scan its version, implemented SPI methods and dependencies. Review the institution API, result codes and security rules for each interface. **Package delivery** validates the JAR and exports it with the unified CSV and a checksum manifest for offline handoff.
+
+Extending currency coverage keeps the current adapter and delivery. Complete the new currency checks in UAT. A notification-only channel records each selected event with its actual redacted callback, ACK and trace, or an offline Antom receipt.
+
+The checkout UAT stage uses the Card Payment API family for card channels and the APM API for all non-card channels, including wallets. The request identifies the specific payment method with `paymentMethodType`. Each selected interface has one entry, including capture for manual card authorization. Use the JSON editor to format and validate requests. Scenario controls update the request body for card payment modes, tokenization and capture. Enter sandbox test values in JSON and provide the sandbox Client-Id and request signature. The workbench packages the latest execution per interface, including Trace ID when available. Formal review uses actual responses for the selected interfaces in the confirmed sandbox. Antom determines the verification outcome.
+
+In scenario chaining, start a run and execute related cases in order. A later request becomes available once the preceding response and required fields are available. Each run keeps its own requests, responses and field references. Open a run from the scenario history to review its steps and download its ZIP for offline delivery to the Antom team. Start a new run to repeat a recorded step.
+
+The workbench serves only on localhost. Request definitions, results and attachments are stored locally, and the developer transfers delivery files separately. The left navigation also opens the built-in field-contract reference from the bundled AIS SDK 1.5.5 snapshot and field notes. See the [workbench guide](skills/antom-channel-integration/references/workbench.md) for options and integration boundaries.
+
+For guidance only, load the Skill and ask a question; neither Java nor the platform SDK is required. Generation uses the installed CLI and Java. Compiling and testing the adapter uses Maven 3.6.3+ with the template dependencies. Java 8 on macOS/Linux is the compatibility baseline. From the repository root:
+
+```sh
 sh skills/antom-channel-integration/scripts/aci-cli/bin/aci --help
 ```
 
-AIS SDK 1.5.2 and its standalone consumer POM are included in the Skill's `scripts/aci-cli/sdk/` directory. After building, run `init` directly; no separate SDK download or setup is needed. Maven also produces `target/aci-cli-0.1.0.zip` with the executable JAR and SDK for standalone use. Use the arrow keys and Enter for interactive selection; agents and CI use the documented JSON configuration mode.
+AIS SDK 1.5.5 and its standalone consumer POM are included in the Skill's `scripts/aci-cli/sdk/` directory. The packaged CLI runs `init` directly with its adjacent SDK. Maven also produces `target/aci-cli-0.1.0.zip` with the executable JAR and SDK for standalone use. Use the arrow keys and Enter for interactive selection; agents and CI use the documented JSON configuration mode.
 
 ```sh
 sh skills/antom-channel-integration/scripts/aci-cli/bin/aci init --output ../my-channel-adapter
 ```
 
-Generation produces wiring and customization hooks, not completed institution behavior. Implement the mappings and security rules, prepare independent fixtures, and pass the real SPI tests before packaging. See the [CLI setup](skills/antom-channel-integration/scripts/aci-cli/README.md#build-and-usage), [SPI index](skills/antom-channel-integration/references/guide/reference/spi/README.md), [testing workflow](skills/antom-channel-integration/references/TESTING.md), and [delivery checklist](skills/antom-channel-integration/references/delivery.md).
+ACI template 0.2.0 generates a default implementation for each selected SPI. To add a protocol, register a matching implementation with its own security and transport as needed. The template chooses fixed or dynamic HTTP from the platform’s prepared path. Complete the institution mappings and security rules, then pass the real SPI tests before packaging. See the [CLI setup](skills/antom-channel-integration/scripts/aci-cli/README.md#build-and-usage), [SPI index](skills/antom-channel-integration/references/guide/reference/spi/README.md), [testing workflow](skills/antom-channel-integration/references/TESTING.md), and [delivery checklist](skills/antom-channel-integration/references/delivery.md).
 
 ### Example Prompts
 
@@ -264,4 +281,4 @@ If Antom AI Tools helps you, consider starring the repository to follow future u
 
 MIT — see [`LICENSE`](LICENSE).
 
-The `antom-channel-integration` Skill and its ACI CLI retain their [Apache-2.0 license](skills/antom-channel-integration/scripts/aci-cli/THIRD-PARTY-NOTICES.md#component-license). CLI dependencies retain their own [third-party notices](skills/antom-channel-integration/scripts/aci-cli/THIRD-PARTY-NOTICES.md). AIS SDK 1.5.2 is included with the Skill and CLI distributions. Institution protocols and other platform libraries retain their own rights.
+The `antom-channel-integration` Skill and its ACI CLI retain their [Apache-2.0 license](skills/antom-channel-integration/scripts/aci-cli/THIRD-PARTY-NOTICES.md#component-license). CLI dependencies retain their own [third-party notices](skills/antom-channel-integration/scripts/aci-cli/THIRD-PARTY-NOTICES.md). AIS SDK 1.5.5 is included with the Skill and CLI distributions. Institution protocols and other platform libraries retain their own rights.
