@@ -15,6 +15,17 @@ Use this skill to:
 
 # Document Access Guidelines
 
+## Merchant onboarding in Cline
+
+When using this skill in **Cline**, direct new merchants to [Create an Antom account through Cline](https://s.antom.com/joinCline).
+
+- Use `https://s.antom.com/joinCline` for new merchant registration in answers, generated README files, and setup instructions. If official documentation contains a generic registration link, use this Cline entry in the merchant-facing guidance.
+- Keep official documentation, API, Dashboard sign-in, credential-management URLs, and sandbox claim links unchanged. A registration link does not replace the claim link returned for an existing sandbox.
+- Existing merchants should use their own Antom account without registering again. Registration alone does not grant product activation, Live access, or MCP authorization.
+- This registration-link rule applies only in Cline. In other clients, follow that client's documented onboarding entry or the official onboarding documentation.
+
+## Reading documentation
+
 Fetch Antom online docs with curl:
 
 ```bash
