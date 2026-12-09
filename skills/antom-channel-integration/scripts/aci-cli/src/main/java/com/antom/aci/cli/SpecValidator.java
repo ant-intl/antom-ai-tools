@@ -22,7 +22,7 @@ final class SpecValidator {
         require(spec.version != null && spec.version.matches("[0-9][A-Za-z0-9._-]{0,63}"), "Invalid version");
         require(spec.channelCode != null && spec.channelCode.matches("[a-z][a-z0-9_-]{1,63}"), "Invalid channelCode");
         if (!"1.5.5".equals(spec.sdkVersion)) {
-            throw new GenerationException(3, "Template 0.1.0 supports SDK 1.5.5 only");
+            throw new GenerationException(3, "Template " + ProjectGenerator.TEMPLATE_VERSION + " supports SDK 1.5.5 only");
         }
         require(Arrays.asList("card", "non-card", "mixed").contains(spec.paymentType), "paymentType must be card, non-card or mixed");
         require(Arrays.asList("none", "one", "two").contains(spec.threeDS), "threeDS must be none, one or two");
@@ -118,17 +118,26 @@ final class SpecValidator {
                         "Each step requires a non-secret rule reference/reason (ASCII, at most 256 characters)");
                 require(step.parameters != null, "parameters cannot be null");
                 if ("none".equals(step.implementation) || "demo".equals(step.implementation)) {
-                    require(step.algorithm == null && step.keyAlgorithm == null
+                    require(step.algorithm == null && step.keyAlgorithm == null && step.keyType == null
                             && step.cipherType == null && step.parameters.isEmpty(),
                             "none/demo cannot declare algorithm or parameters");
                     continue;
                 }
                 if ("adapter".equals(step.implementation)) {
                     require(inCatalogue("key", step.keyAlgorithm), "Unknown keyAlgorithm");
+                    if (step.keyType != null) {
+                        require(inCatalogue("keyType", step.keyType), "Unknown keyType");
+                        require(!Arrays.asList("USER_NAME", "PASSWORD").contains(step.keyType),
+                                "Credentials require a separate AUTH lookup");
+                        boolean privateOperation = "sign".equals(step.operation) || "decrypt".equals(step.operation);
+                        require(!(privateOperation ? Arrays.asList("PUBLIC", "PUBLIC_KEY")
+                                : Arrays.asList("PRIVATE", "PRIVATE_KEY")).contains(step.keyType),
+                                "keyType is incompatible with " + step.operation);
+                    }
                     require(step.algorithm == null && step.cipherType == null && step.parameters.isEmpty(),
                             "adapter selects keyAlgorithm; implement protocol options in its customization hook");
                 } else {
-                    require(step.keyAlgorithm == null, "platform selects key classification internally");
+                    require(step.keyAlgorithm == null && step.keyType == null, "platform selects key classification internally");
                     if ("sign".equals(step.operation) || "verify".equals(step.operation)) {
                         require(inCatalogue("sign", step.algorithm), "Unknown signing algorithm");
                         require(step.cipherType == null && step.parameters.isEmpty(), "Signing does not accept cipher parameters");

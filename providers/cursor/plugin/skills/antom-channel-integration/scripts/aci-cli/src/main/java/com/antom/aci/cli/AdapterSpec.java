@@ -77,6 +77,8 @@ public final class AdapterSpec {
         public String algorithm;
         /** Storage algorithm used by queryKey in adapter calculation mode only. */
         public String keyAlgorithm;
+        /** Exact registered material type for adapter lookup. Null lets the host infer it. */
+        public String keyType;
         /** Non-secret reference to the confirmed protocol rule or no-operation rationale. */
         public String rule;
         /** SYMMETRIC or ASYMMETRIC for platform encryption/decryption only. */

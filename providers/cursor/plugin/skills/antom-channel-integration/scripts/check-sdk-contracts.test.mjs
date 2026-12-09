@@ -51,6 +51,18 @@ test('distinguishes enum constants and default method signatures', () => {
     assert.deepEqual(actual.get('demo.Service').methods, [{name: 'invoke', defaultMethod: true, signature: 'invoke(String):String'}]);
 });
 
+test('detects new callback overloads without treating bridges or private helpers as new API', () => {
+    const contracts = {types: [{name: 'Callbacks', qualifiedName: 'demo.Callbacks', fields: [], enumValues: [],
+        methods: [{name: 'redirect', parameters: [{type: 'String'}], returnType: 'String'}]}], spi: []};
+    const actual = readBytecode('public interface demo.Callbacks {\n'
+        + ' public abstract java.lang.String redirect(java.lang.String);\n'
+        + ' public default java.lang.Object redirect(java.lang.String);\n'
+        + ' private void helper();\n'
+        + ' public abstract java.lang.String redirect(java.lang.String, java.lang.String);\n}\n');
+    assert.deepEqual(compareSnapshots(contracts, actual, '.').errors,
+        ['Callbacks unexpected interface method: redirect(String,String):String']);
+});
+
 test('checks interface defaults consistently across Java 8 and newer javap output', t => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aci-default-contract-'));
     t.after(() => fs.rmSync(root, {recursive: true, force: true}));

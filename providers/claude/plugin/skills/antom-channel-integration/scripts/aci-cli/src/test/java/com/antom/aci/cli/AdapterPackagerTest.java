@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
@@ -20,6 +21,37 @@ class AdapterPackagerTest {
     private static final String DELIVERY = PACKAGE + ".PayDeliveryTest";
     private static final String SECURITY = PACKAGE + ".PaySecurityContractTest";
     @TempDir Path temporary;
+
+    @Test
+    void reportsAllMissingProtocolTestsForAStructureOnlyAdapter() throws Exception {
+        passingReport(STRUCTURE);
+        GenerationException failure = assertThrows(GenerationException.class,
+                () -> new AdapterPackager().checkTests(temporary, PACKAGE,
+                        Arrays.asList(Capability.PAY, Capability.NOTIFY_REFUND)));
+        assertEquals(6, failure.exitCode);
+        String message = failure.getMessage();
+        assertTrue(message.contains("Structure tests alone"));
+        assertTrue(message.contains(DELIVERY));
+        assertTrue(message.contains(SECURITY));
+        assertTrue(message.contains("NotifyRefundDeliveryTest"));
+        assertTrue(message.contains("NotifyRefundSecurityContractTest"));
+        assertFalse(message.contains("NotifyPayment"));
+        assertTrue(message.contains("src/test/resources/scenarios/"));
+    }
+
+    @Test
+    void passesOnlyAnExplicitAbsoluteRepositoryAsASingleMavenArgument() {
+        String repository = temporary.resolve("isolated repository").toString();
+        List<String> goals = Arrays.asList("verify", "dependency:tree");
+        List<String> command = AdapterPackager.mavenCommand("mvn", true, repository, goals);
+        assertEquals("-o", command.get(1));
+        assertEquals("-Dmaven.repo.local=" + repository, command.get(command.indexOf("verify") - 1));
+        assertEquals(goals, command.subList(command.size() - goals.size(), command.size()));
+        assertFalse(AdapterPackager.mavenCommand("mvn", false, null, goals).stream()
+                .anyMatch(arg -> arg.startsWith("-Dmaven.repo.local=") || "-o".equals(arg)));
+        assertEquals(2, assertThrows(GenerationException.class,
+                () -> AdapterPackager.mavenCommand("mvn", true, "relative", goals)).exitCode);
+    }
 
     @Test
     void acceptsCompleteStructureDeliveryAndSecuritySuites() throws Exception {

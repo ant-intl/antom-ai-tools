@@ -4,9 +4,7 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.api.security.PlatformChannelSecurityService`
 
-Platform security operations using the latest active merchant key.
-Adapters compose canonical text; the platform owns subject construction and key lookup.
-Each operation has a dedicated request and does not accept historical key versions.
+Adapters compose canonical text. The platform manages key lookup for the active merchant. Only sign accepts an optional caller-supplied key. Historical key versions cannot be selected.
 
 ## Fields (including inherited fields)
 
@@ -17,11 +15,7 @@ Java declarations do not establish business requiredness or a default value. Val
 
 ## Declared methods
 
-- `String sign(SecuritySignRequest request)` — Select the latest signing key and delegate signature calculation to IBCM.
-
-@param request merchant, signing algorithm and exact canonical text
-@return unchanged IBCM signature: HMAC_SHA256 uses lowercase HEX;
-        current other enabled algorithms use Base64
+- `String sign(SecuritySignRequest request)` — Sign the exact canonical text with the supplied Base64 key or the latest managed signing key. The merchant is required in both cases. Keep the signature in its native algorithm format.
 - `boolean verify(SecurityVerifyRequest request)` — Verify the original text using one latest active verification key, without historical fallback.
 IBCM may also return false for internal verification failures; false does not uniquely identify a mismatch.
 @param request merchant, algorithm, original text and signature in the selected algorithm's native format
@@ -35,11 +29,7 @@ IBCM may also return false for internal verification failures; false does not un
 - `String digest(SecurityDigestRequest request)` — Calculate an unkeyed SHA digest without merchant identification or key lookup.
 @param request digest algorithm, original text and output encoding
 @return encoded digest; this cannot replace keyed signature verification
-- `SecurityKeyMaterial queryKey(SecurityKeyRequest request)` — Obtain one latest active key for custom in-process calculation, preserving the platform request context.
-Missing material throws instead of returning null. Returned version is metadata, not a selector.
-Material retains its stored format and must never be logged, persisted by the adapter or sent in a message.
-@param request merchant, computation purpose and key classification
-@return one key material for local custom calculation
+- `SecurityKeyMaterial queryKey(SecurityKeyRequest request)` — Look up one latest active item for the current merchant. An explicit keyType selects the registration. Otherwise the platform infers the type from purpose and algorithm. For AUTH credentials, query USER_NAME and PASSWORD separately. Missing material throws. Never log, persist or transmit the returned value as part of a business payload.
 
 ## Artifact reference
 

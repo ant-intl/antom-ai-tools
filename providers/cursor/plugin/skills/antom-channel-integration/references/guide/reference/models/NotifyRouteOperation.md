@@ -4,12 +4,7 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.api.config.NotifyRouteOperation`
 
-Standard notification and URL callback operation types used by the platform to select fixed iPay path templates.
-
-<p>Covers NotificationService notification types and the platform-owned ACS browser-return type.
-Each notification constant documents the mapping between route keys and SPI methods; ACS is not implemented by an adapter SPI. Types are not inferred from the message notifyType field.
-iPay domains are platform-configured; path templates are maintained in platform code.
-A declared type does not mean that its notification endpoint is exposed or its SPI is registered for a channel.</p>
+The platform selects fixed iPay paths for notifications and browser returns using these operation names. The online-bank browser return uses OPERATION_ONLINE_BANK_URL_CALLBACK (onlineBankUrlCallback). Both ACS and online-bank browser returns bypass adapter SPIs. Notification routes still require explicit platform registration.
 
 ## Fields (including inherited fields)
 

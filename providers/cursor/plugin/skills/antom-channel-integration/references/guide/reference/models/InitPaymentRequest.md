@@ -6,6 +6,8 @@
 
 Request to start cardholder 3DS authentication.
 
+Extends: `BaseChannelRequest` → [BaseChannelRequest](BaseChannelRequest.md).
+
 ## Fields (including inherited fields)
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |

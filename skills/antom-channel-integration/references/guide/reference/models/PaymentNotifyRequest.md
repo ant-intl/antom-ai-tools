@@ -4,7 +4,11 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.PaymentNotifyRequest`
 
-Standard payment notification carrying the final card authorization result on the connected notifyPayment entry. Reserved notification methods also use this DTO.
+Payment result for card authorization (notifyPayment) or non-card redirect payment (notifyOnlineBankPayment). The browser return is a separate platform operation.
+
+Extends: `BaseIpayRequest` → [BaseIpayRequest](BaseIpayRequest.md).
+
+Implements: `com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource`.
 
 ## Fields (including inherited fields)
 

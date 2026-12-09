@@ -6,6 +6,10 @@
 
 Result of a 2D card authorization or instructions for a 3DS step-up.
 
+Extends: `BaseResponse` → [BaseResponse](BaseResponse.md).
+
+Implements: `com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse`.
+
 ## Fields (including inherited fields)
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |

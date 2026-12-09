@@ -13,7 +13,7 @@ Transaction object representing a subsequent action (capture/cancel) result.
 | `transactionId` | `String` | Transaction | Not specified by the SDK; confirm the applicable contract | Unique transaction ID assigned by Channels. |
 | `transactionRequestId` | `String` | Transaction | Not specified by the SDK; confirm the applicable contract | Unique transaction request ID assigned by merchant. |
 | `transactionAmount` | `Amount` → [Amount](Amount.md) | Transaction | Not specified by the SDK; confirm the applicable contract | Transaction amount. |
-| `transactionType` | `String` | Transaction | Not specified by the SDK; confirm the applicable contract | Transaction type. |
+| `transactionType` | `String` | Transaction | Not specified by the SDK; confirm the applicable contract | Transaction type. See TransactionType for the SDK codes. PAY identifies a non-card payment. |
 | `transactionResult` | `Result` → [Result](Result.md) | Transaction | Not specified by the SDK; confirm the applicable contract | Transaction result. |
 
 Java declarations do not establish business requiredness or a default value. Validate the confirmed interface and institution contract.

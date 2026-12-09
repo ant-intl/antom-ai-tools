@@ -4,6 +4,8 @@ package [=packageName];
 import com.alipay.iacqintegrationhub.channel.sdk.api.error.ResultCodeService;
 import com.alipay.iacqintegrationhub.channel.sdk.api.http.PlatformChannelHttpService;
 import com.alipay.iacqintegrationhub.channel.sdk.api.security.PlatformChannelSecurityService;
+import com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyMaterial;
+import com.alipay.iacqintegrationhub.channel.sdk.api.security.SecuritySignRequest;
 import com.alipay.iacqintegrationhub.channel.sdk.context.ChannelRequestContext;
 import com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest;
 import com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.PaymentNotifyRequest;
@@ -14,6 +16,7 @@ import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -21,6 +24,37 @@ import static org.mockito.Mockito.mock;
 
 /** Wiring-only tests: passing these does not establish institution protocol correctness. */
 class GeneratedStructureTest {
+    // The Maven cache can contain an older JAR with the same common-sdk coordinates.
+    @Test
+    void resolvedSdkProvidesTheCurrentContract() {
+        requireSdkProperty(SecurityKeyMaterial.class, "CodeType", String.class);
+        requireSdkProperty(SecuritySignRequest.class, "KeyBase64", String.class);
+<#list capabilities as cap>
+<#if cap.method == "initPayment">
+        requireSdkProperty([=cap.responseType].class, "RedirectMethod", String.class);
+        requireSdkProperty([=cap.responseType].class, "RedirectParams", java.util.Map.class);
+<#elseif cap.method == "capture">
+        requireSdkProperty([=cap.requestType].class, "CaptureMode", String.class);
+<#elseif cap.method == "inquiryPayment">
+        org.junit.jupiter.api.Assertions.assertNotNull(
+                com.alipay.iacqintegrationhub.channel.sdk.enums.TransactionType.getByCode("PAY"),
+                "The resolved common-sdk lacks non-card PAY. Check the bundled SDK and Maven cache.");
+<#elseif cap.method == "inquiryRefund">
+        requireSdkProperty([=cap.requestType].class, "TransparentInfo", String.class);
+<#elseif cap.method == "cancel" || cap.method == "refund">
+        requireSdkProperty([=cap.responseType].class, "TransparentInfo", String.class);
+</#if>
+</#list>
+    }
+
+    private static void requireSdkProperty(Class<?> type, String name, Class<?> expected) {
+        assertDoesNotThrow(() -> {
+            assertEquals(expected, type.getMethod("get" + name).getReturnType());
+            type.getMethod("set" + name, expected);
+        }, "Missing " + type.getSimpleName() + "." + name
+                + ". Check the bundled common-sdk and Maven cache for a stale build of the same version.");
+    }
+
     @Test
     void currentSdkFieldsAndContextAreAvailable() {
         BaseChannelRequest request = new BaseChannelRequest();

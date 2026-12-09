@@ -2,7 +2,7 @@
 
 ## 1. Who selects the destination
 
-The platform configures and selects the institution domain/path. Adapters map business fields and may read the selected address when needed for signing.
+The platform configures and selects the institution domain/path. Browser redirect URLs, webhook URLs and institution API routes are independent. Use `prepareRoute` only for calls to the institution API. Adapters map business fields and may read the selected address when needed for signing.
 HttpRequest in `PlatformChannelHttpService` has no URL, timeout or connection-pool fields. Do not bypass the platform with HttpClient/OkHttp/URLConnection or replace Host through a header.
 
 The default and configurable iPay domain use the same `DomainControlConfig.ipayDomain`. Notification paths combine platform code templates with channel-module identity. Adapters do not select iPay destinations.
@@ -36,7 +36,7 @@ sequenceDiagram
     H-->>A: HttpResponse, including non-2xx
 ```
 
-Use the same request and invocation thread for preparation and HTTP execution. Do not replace domain/path, construct another identity or bypass the platform with an independent client. The current platform scaffold provides the selected key through `ChannelInvocationContext.getRouteKey()` for an outbound call and `ChannelNotificationMessage.getRouteKey()` for a notification. Read the actual template types in the target project.
+Use the same request and invocation thread for preparation and HTTP execution. Do not replace domain/path, construct another identity or bypass the platform with an independent client. In the ACI full template, read the selected key from `ChannelOutboundRequest.getRouteKey()` for outbound calls and `InboundChannelMessage.getRouteKey()` for notifications. Check the actual types when adapting a different scaffold.
 
 `ChannelRoutes.register` rejects duplicate keys. At invocation, a unique named match takes precedence. If no named protocol matches, the template checks the DEFAULT implementation's own `matches(request)`. Multiple named matches or no eligible implementation stop the call before transport. DEFAULT accepts by default. Named implementations must supply their own match. Override the DEFAULT match when unknown versions must be rejected. A failure after selection stops the invocation.
 
@@ -58,7 +58,7 @@ public class InitPaymentV2ApiCustomization extends InitPaymentApiCustomization {
 }
 ```
 
-If V2 changes only its URL, inherit the default mappings, security and transport and configure its two full URLs under V2. If it also changes its response mapping or security component, override only those parts in the V2 implementation. Keep branch matching and protocol overrides in the source project even when both use the same institution interface. Use this example only with a confirmed request marker. Match methods read the request without modifying it. For notifications, a match selects the security implementation; authentication still happens before body validation and mapping. To vary components, override `security(ChannelMessageSecurity defaults)` for transactions or `security(ChannelNotificationSecurity defaults)` for notifications and `transport(ChannelTransport defaults)` for transactions. Inject the chosen components into the protocol implementation and return them from the overrides. The same security component handles request protection and response verification for a transaction.
+If V2 changes only its URL, inherit the default mappings, security and transport and configure its two full URLs under V2. If it also changes its response mapping or security component, override only those parts in the V2 implementation. Keep branch matching and protocol overrides in the source project even when both use the same institution interface. Use this example only with a confirmed request marker. Match methods read the request without modifying it. On dedicated notifications a match selects the security implementation. Shared notifications reuse verified plaintext from `UnifiedNotificationHandler`. Both paths authenticate before validation and mapping. Override `security(ChannelMessageSecurity defaults)` and, for outbound calls, `transport(ChannelTransport defaults)` to customize the protocol. Inject the chosen components into the protocol implementation and return them from the overrides. The same security component handles request protection and response verification for a transaction.
 
 ## 3. Platform-owned destination configuration
 
@@ -80,7 +80,7 @@ The following behavior is defined by the current platform source described in [b
 | Stage | Behavior |
 | --- | --- |
 | ShadowTagInboundFilter: transactions | Inbound loadMode=2 marks the request as shadow; other values mean normal traffic. It does not infer shadow state from an existing Tracer |
-| ShadowTagInboundFilter: notifications and ACS | The dedicated and shared notification paths and ACS callback use isSandbox from request parameters, normally carried in the callback URL. Missing, empty or false means normal traffic even when loadMode=2 is received; an invalid Boolean produces HTTP 400 |
+| ShadowTagInboundFilter on callbacks | Dedicated and shared notifications, `acsUrlCallback` and `urlCallback` use only the first `isSandbox` in the URL query. Form fields, JSON and headers cannot override it. Missing, empty or false means normal traffic. An invalid Boolean yields HTTP 400 |
 | Platform request context | Retains shadow state and trusted routing channel identity; logging context distinguishes traffic |
 | ChannelRouteService.resolve | Looks up the explicit channel/operation/route key and selects the normal or sandbox address from platform context |
 | Platform HTTP | Checks destination consistency with the selected route and sandbox identity |

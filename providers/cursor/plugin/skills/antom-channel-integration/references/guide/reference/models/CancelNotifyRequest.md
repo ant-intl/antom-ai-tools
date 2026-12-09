@@ -6,6 +6,8 @@
 
 Cancellation result forwarded to iPay.
 
+Extends: `BaseIpayRequest` → [BaseIpayRequest](BaseIpayRequest.md).
+
 ## Fields (including inherited fields)
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |

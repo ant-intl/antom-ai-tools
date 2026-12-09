@@ -6,6 +6,10 @@
 
 Query result for the specified redirect payment, card authorization, capture or cancellation.
 
+Extends: `BaseResponse` → [BaseResponse](BaseResponse.md).
+
+Implements: `com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse`.
+
 ## Fields (including inherited fields)
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |

@@ -2,6 +2,8 @@
   "schemaVersion": 1,
   "scope": "Payment SPI field definitions and business constraints.",
   "sdkVersion": "1.5.5",
+  "platformRevision": "645c9e547eaa9a2b7cff94d10783c96b927579b8",
+  "scaffoldRevision": "bac2f21c35ba10bb3a3bede2da60fd0978eb84f7",
   "precedence": "SDK source defines fields, types and runtime behavior. requirement/format describe business constraints that adapters must validate for each scenario.",
   "currentContract": "contracts.json",
   "sourcesPolicy": "Field definitions come from the listed API materials. Nested objects and inheritance follow contracts.json.",
@@ -164,7 +166,7 @@
           "requirement": "Required",
           "format": "String(64)",
           "description": "Business type targeted by this payment-status inquiry.",
-          "note": "Use PAYMENT for the original redirect payment or card authorization, CAPTURE for a capture, and CANCEL for a cancellation. Query a refund through inquiryRefund."
+          "note": "Use PAY for a non-card payment, PAYMENT for a card authorization, CAPTURE for a capture and CANCEL for a cancellation. Query a refund through inquiryRefund."
         },
         "transparentInfo": {
           "requirement": "As agreed in the integration contract",
@@ -242,7 +244,7 @@
         }
       },
       "notes": [
-        "Use PAYMENT for the original redirect payment or card authorization, CAPTURE for a capture, and CANCEL for a cancellation. Query a refund through inquiryRefund.",
+        "Use PAY for a non-card payment, PAYMENT for a card authorization, CAPTURE for a capture and CANCEL for a cancellation. Query a refund through inquiryRefund.",
         "paymentId is optional. Implement validate and path parameters in InquiryPaymentApiCustomization according to institution inquiry requirements; do not impose a universal required constraint."
       ],
       "source": {
@@ -413,6 +415,12 @@
           "format": "Result",
           "description": "Standard result of this business call or notification, including status, error code and message; not an HTTP status.",
           "note": "Specific error codes are determined by platform result-code mapping configuration."
+        },
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
         }
       },
       "notes": [
@@ -437,7 +445,8 @@
       "output": {},
       "notes": [
         "AcsUrlCallbackResponse contains result, businessId and iopengwSystemInnerRedirectionUrl. The Java return object and browser HTTP redirect are results at different layers.",
-        "The platform forwards the browser ACS entry point directly to iPay and then returns a 302; no adapter SPI is invoked. ACS DTOs belong to sdk.api.gateway.request/response."
+        "The platform forwards the browser ACS entry point directly to iPay and then returns a 302; no adapter SPI is invoked. ACS DTOs belong to sdk.api.gateway.request/response.",
+        "GET uses query parameters. POST keeps query parameters separate and passes JSON or converted form fields as the transparentInfo argument. This argument is not a field on AcsUrlCallbackRequest."
       ],
       "source": {
         "title": "alipay.ais.payments.acsUrlCallback",
@@ -616,6 +625,18 @@
           "format": "JSON-object String; no field-level length or requiredness validation declared",
           "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
           "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        },
+        "redirectMethod": {
+          "requirement": "Optional",
+          "format": "GET or POST. Defaults to GET when omitted.",
+          "description": "HTTP method for opening normalUrl.",
+          "note": ""
+        },
+        "redirectParams": {
+          "requirement": "Optional",
+          "format": "Map of string names to string values",
+          "description": "Parameters sent with the redirect to normalUrl.",
+          "note": ""
         }
       },
       "notes": [
@@ -663,5 +684,6 @@
     "field": "responseText",
     "description": "Notification acknowledgment text parsed by the platform from the actual iPay response; not a NotificationService SPI return field and not a guaranteed fixed value."
   },
-  "source": "The bundled SDK 1.5.5 contract snapshot in contracts.json identifies the types and fields covered by these notes."
+  "sourceRevision": "645c9e547eaa9a2b7cff94d10783c96b927579b8",
+  "source": "Reviewed against the local SDK 1.5.5 source snapshot in contracts.json. sourceRevision identifies the platform base commit. Individual API source entries identify field-level evidence."
 }

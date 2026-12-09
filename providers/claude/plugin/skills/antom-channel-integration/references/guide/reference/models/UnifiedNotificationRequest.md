@@ -6,6 +6,8 @@
 
 Original shared webhook message and authenticated body.
 
+Extends: `BaseChannelRequest` → [BaseChannelRequest](BaseChannelRequest.md).
+
 ## Fields (including inherited fields)
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |

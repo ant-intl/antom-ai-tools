@@ -1,6 +1,6 @@
 {
   "sdkVersion": "1.5.5",
-  "source": "The bundled SDK 1.5.5 contract snapshot in contracts.json identifies the types and fields covered by these notes.",
+  "source": "Reviewed against the local SDK 1.5.5 source snapshot in contracts.json. sourceRevision identifies the platform base commit. Individual API source entries identify field-level evidence.",
   "methods": {
     "consult": {
       "input": {
@@ -91,5 +91,6 @@
         "The platform returns NotifyResponse directly; it does not forward this notification to iPay."
       ]
     }
-  }
+  },
+  "sourceRevision": "645c9e547eaa9a2b7cff94d10783c96b927579b8"
 }

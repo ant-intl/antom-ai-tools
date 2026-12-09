@@ -4,7 +4,7 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.api.gateway.response.AcsUrlCallbackResponse`
 
-ACS URL callback response object.
+Gateway result and redirect address for an ACS or online-bank browser return.
 
 Extends: `BaseResponse` → [BaseResponse](BaseResponse.md).
 

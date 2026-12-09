@@ -2,6 +2,8 @@
   "schemaVersion": 1,
   "scope": "Refund SPI field definitions and business constraints.",
   "sdkVersion": "1.5.5",
+  "platformRevision": "645c9e547eaa9a2b7cff94d10783c96b927579b8",
+  "scaffoldRevision": "bac2f21c35ba10bb3a3bede2da60fd0978eb84f7",
   "precedence": "SDK source defines fields, types and runtime behavior. requirement/format describe business constraints that adapters must validate for each scenario.",
   "currentContract": "contracts.json",
   "methods": {
@@ -98,6 +100,12 @@
           "format": "String(64)",
           "description": "Acquirer Reference Number supplied by the acquiring bank.",
           "note": "Used to correlate the acquiring bank's refund reference record."
+        },
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
         }
       },
       "notes": [
@@ -154,6 +162,12 @@
         "path": {
           "requirement": "Provided by the platform during route preparation",
           "description": "Platform-selected operation/protocol path after prepareRoute; dynamic placeholders require raw business substitutions."
+        },
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "The request may carry context from the original payment or refund. InquiryRefundResponse has no transparentInfo field."
         }
       },
       "output": {
@@ -301,5 +315,6 @@
     "field": "responseText",
     "description": "Notification acknowledgment text parsed by the platform from the actual iPay response; not a NotificationService SPI return field and not a guaranteed fixed value."
   },
-  "source": "The bundled SDK 1.5.5 contract snapshot in contracts.json identifies the types and fields covered by these notes."
+  "sourceRevision": "645c9e547eaa9a2b7cff94d10783c96b927579b8",
+  "source": "Reviewed against the local SDK 1.5.5 source snapshot in contracts.json. sourceRevision identifies the platform base commit. Individual API source entries identify field-level evidence."
 }

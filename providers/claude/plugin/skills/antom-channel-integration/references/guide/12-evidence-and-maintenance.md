@@ -2,13 +2,13 @@
 
 ## Current baseline
 
-- The contract review on 2026-11-26 covered the bundled AIS SDK 1.5.5 and the adapter scaffold shipped with this Skill.
-- The SDK catalog covers 131 types and 20 business notification or transaction methods. Nineteen have dedicated POST entries. The shared webhook has a separate verified-event dispatch contract. The six business interfaces and UnifiedNotificationHandler have distinct roles.
+- Platform base commit: `iacqintegrationhub/kicc-channel-integration@645c9e547eaa9a2b7cff94d10783c96b927579b8`. Scaffold base commit: `iacqhubscaffolds/kicc-channel-integration@bac2f21c35ba10bb3a3bede2da60fd0978eb84f7`. Platform and SDK reviewed 2026-12-09 from a clean platform revision. The scaffold reference remains the 2026-11-26 snapshot with local changes.
+- The SDK catalog covers 132 types and 20 business notification or transaction methods. Nineteen have dedicated POST entries. The shared webhook has a separate verified-event dispatch contract. The six business interfaces and UnifiedNotificationHandler have distinct roles.
 - The bundled common-sdk 1.5.5 uses a provided dependency in generated projects. The platform owns per-branch URL and sandbox selection. The adapter owns message conversion, signature verification and institution acknowledgments.
 
-Bundled SDK SHA-256: `7685f8e399588b514ac69007e84f61c02dc6fa6d89b362742c9007178135a8de`. Consumer POM: `edf1c5dc825e96d014c5a2752b49f5621a4354da9e94d9f9d8889a5c3e2fc794`. These identify the verified artifacts, not a permanent allowlist for future valid builds. Both files are included with the source Skill and CLI distributions.
+Bundled SDK SHA-256: `70896c060a868157e38825084720c1940f32d7638719f08b11fee81f8ff09115`. Consumer POM: `edf1c5dc825e96d014c5a2752b49f5621a4354da9e94d9f9d8889a5c3e2fc794`. These identify the verified artifacts, not a permanent allowlist for future valid builds. Both files are included with the source Skill and CLI distributions.
 
-The `artifactBaseline` section of [contracts.json](reference/contracts.json) records the JAR and consumer POM checksums, plus an aggregate of the source-file hashes in the catalog. Compare the artifact checksums when updating the Skill and refresh the catalog and field notes together.
+`contracts.json.artifactBaseline` records the delivered artifact hashes and an aggregate hash of the source paths and their SHA-256 values. `sourceRevisions.platform` and `sourceRevisions.branch` identify the platform base commit and branch. The source-file hashes identify the reviewed local snapshot; `sourceRevisions.historical` retains earlier evidence. Do not present those historical revisions as the current reproducible source. For future updates, record the exact source revision, artifact hashes and actual Skill release revision; disclose uncommitted changes rather than inventing a revision.
 
 Earlier SDK releases removed the dispute transaction service, added the separate initialization/authorization methods and explicit protocol routing, and replaced obsolete extension fields with declared `transparentInfo` capabilities. Existing workbench flows retain historical material but must regenerate when their SDK artifact checksum differs, including a different artifact still labeled 1.5.5, and reconfirm delivery/UAT readiness. SDK 1.5.5 also supports the online-bank notification through its dedicated and shared webhook paths. Non-card pay is optional. Existing classes that override pay keep that implementation. Java sources that assigned lambdas to PaymentService need an explicit implementation when recompiled because the interface now has no abstract methods. Recompile old adapters; a matching package name or an old generation record does not establish compatibility.
 
@@ -16,7 +16,7 @@ Earlier artifacts labeled 1.5.2 may lack the added APIs. The CLI first checks fo
 
 Earlier 1.5.2 artifacts may also retain the removed callback SPI and its former DTO packages. The current ACS DTOs are platform gateway types, not adapter callback contracts. Do not generate callback implementations from an older local snapshot.
 
-Adding PaymentNotifyRequest fields also changes its Lombok all-arguments constructor signature. Examples use builders or setters. Recompile and validate existing adapters; replacing a same-version JAR alone does not prove binary compatibility. Future platform deliveries should use distinct version numbers to avoid overwriting artifacts at identical coordinates.
+This 1.5.5 revision adds redirect method/parameters, refund and cancellation passthrough fields, key type selection and a signing-only key override. Many previous all-arguments constructors are absent. Use the actual declared setters or builders. Recompile and validate existing adapters; replacing a same-version JAR alone does not prove binary compatibility. Future platform deliveries should use distinct version numbers to avoid overwriting artifacts at identical coordinates.
 
 ## Content organization
 

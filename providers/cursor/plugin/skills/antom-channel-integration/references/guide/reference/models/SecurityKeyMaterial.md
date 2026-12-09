@@ -15,8 +15,9 @@ Implements: `java.io.Serializable`.
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |
 | --- | --- | --- | --- | --- |
 | `value` | `String` | SecurityKeyMaterial | Not specified by the SDK; confirm the applicable contract | Actual material string in the managed store's format, for in-process computation only; never write it to logs or business payloads. |
+| `codeType` | `String` | SecurityKeyMaterial | May be null | Encoding metadata returned by IBCM. The value retains its stored format. |
 | `keyVersion` | `String` | SecurityKeyMaterial | Not specified by the SDK; confirm the applicable contract | Actual matched key version, retaining the provider's string representation; the SDK does not force integer conversion. |
-| `keyType` | `SecurityKeyType` → [SecurityKeyType](SecurityKeyType.md) | SecurityKeyMaterial | Not specified by the SDK; confirm the applicable contract | Actual returned public/private/symmetric key type, selected by the platform according to purpose and algorithm. |
+| `keyType` | `SecurityKeyType` → [SecurityKeyType](SecurityKeyType.md) | SecurityKeyMaterial | Not specified by the SDK; confirm the applicable contract | Explicitly requested material type or the type inferred by the platform. |
 | `keyAlgorithm` | `SecurityKeyAlgorithm` → [SecurityKeyAlgorithm](SecurityKeyAlgorithm.md) | SecurityKeyMaterial | Not specified by the SDK; confirm the applicable contract | Key category selected for this lookup, allowing adapters to verify the material type required by a custom algorithm. |
 
 Java declarations do not establish business requiredness or a default value. Validate the confirmed interface and institution contract.

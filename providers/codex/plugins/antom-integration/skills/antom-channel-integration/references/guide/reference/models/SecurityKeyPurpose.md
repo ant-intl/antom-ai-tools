@@ -4,7 +4,7 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyPurpose`
 
-Operation the adapter will perform after lookup; the platform converts it to a key scene and public/private key type.
+IBCM lookup scene. VERIFY uses SIGN and DECRYPT uses ENCRYPT. All other purposes use the scene of the same name.
 
 ## Fields (including inherited fields)
 
@@ -17,10 +17,14 @@ Java declarations do not establish business requiredness or a default value. Val
 
 | Name | Constructor arguments | Description |
 | --- | --- | --- |
-| `SIGN` |  | Not specified. |
-| `VERIFY` |  | Not specified. |
-| `ENCRYPT` |  | Not specified. |
-| `DECRYPT` |  | Not specified. |
+| `SIGN` |  | Signing material. |
+| `VERIFY` |  | Verification material in the SIGN scene. |
+| `ENCRYPT` |  | Encryption material. |
+| `DECRYPT` |  | Decryption material in the ENCRYPT scene. |
+| `AUTH` |  | One authentication credential per lookup. |
+| `COMMON` |  | General-purpose material. |
+| `PGP` |  | PGP material. |
+| `SIGNANDENCRYPT` |  | Combined signing and encryption. |
 
 ## Artifact reference
 

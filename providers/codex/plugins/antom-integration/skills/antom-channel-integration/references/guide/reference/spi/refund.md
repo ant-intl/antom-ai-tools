@@ -43,6 +43,7 @@ Type: `com.alipay.iacqintegrationhub.channel.sdk.spi.refund.response.RefundRespo
 | `refundId` | `String` | RefundResponse | Required; String(64) | Unique refund acceptance ID returned after the institution accepts the refund.<br>Maintain separately from refundRequestId; requiredness varies by method. |
 | `refundAmount` | `Amount` → [Amount](../models/Amount.md) | RefundResponse | Optional; Amount | Amount to refund to the buyer for this request, from the institution's perspective.<br>Use Amount for currency and the amount in the smallest currency unit. |
 | `arn` | `String` | RefundResponse | Optional; String(64) | Acquirer Reference Number supplied by the acquiring bank.<br>Used to correlate the acquiring bank's refund reference record. |
+| `transparentInfo` | `String` | RefundResponse | As agreed in the integration contract; JSON-object String; no field-level length or requiredness validation declared | Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.<br>Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history. |
 
 ## Usage constraints
 

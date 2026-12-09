@@ -1,108 +1,56 @@
-# Institution Security: Adapter-Defined Protocol, Platform-Owned Key Queries
+# Implement institution security
 
-## 1. Keep the two security boundaries separate
+[Guide index](README.md) · [SDK requests and examples](reference/security.md) · [Invocation context](reference/context.md)
 
-The platform entry layer and gateway integration handle iPay-to-platform signatures and verification. Adapters implement signing, verification, encryption and decryption for the platform-to-institution protocol. Do not change `DefaultSecurityProcessor` to adapt an institution, depend directly on the IBCM client or assemble key-query conditions yourself.
+The adapter protects messages exchanged with the institution. The host handles the iPay gateway boundary, binds the merchant and provides `PlatformChannelSecurityService`. Keep key lookup inside that service.
 
-The SDK exposes six methods through `PlatformChannelSecurityService`: sign, verify, encrypt, decrypt, digest and queryKey.
-See the [security API reference](reference/security.md) for each method's request/response tables.
+## 1. Derive the protocol from the institution contract
 
-## 2. Two integration modes
+For each SPI and protocol variant, extract the rules for the outbound request, inbound response, inbound notification and outbound acknowledgment (ACK) that apply. Reuse rules only when the contract agrees. Generate the implementation and tests from the supplied documents and sanitized examples. Ask only for missing facts that change the wire format, trust decision or key registration. Never request live credentials.
 
-```mermaid
-flowchart LR
-    A[Platform context supplies merchant; adapter selects algorithm, fields and input] --> B{Computation mode}
-    B --> C[Mode 1: sign / verify / encrypt / decrypt]
-    C --> D[Platform queries keys and invokes crypto library]
-    D --> E[Return signature, verification result, ciphertext or plaintext]
-    B --> F[Mode 2: queryKey]
-    F --> G[Platform returns one current key material]
-    G --> H[Adapter uses a library for custom computation]
-```
-
-| Responsibility | Mode 1: platform computation | Mode 2: adapter computation |
-| --- | --- | --- |
-| Field selection, ordering, concatenation and character encoding | Adapter | Adapter |
-| merchantId source | Platform invocation context | Platform invocation context |
-| IBCM lookup, subject construction and current-key selection | Platform | Platform |
-| Algorithm execution | Platform-integrated crypto library | Mature library selected by the adapter |
-| Key material enters adapter code | Not required | Returned for computation within the adapter process |
-| Place results in headers/body | Adapter | Adapter |
-| Stop processing on verification failure | Required in adapter | Required in adapter |
-
-Both modes are available. Mode 2 does not transfer key-query ownership to the adapter; queries still use the platform API.
-`queryKey` returns one actual key material, not an opaque key handle.
-
-## 3. Merchant identity and key lookup
-
-Business calls supply merchantId only, not subjectId, issuer, holder, tenant or version. The platform constructs `AIS_ALIPAY_ + merchantId` and queries the currently valid key.
-The returned keyVersion identifies the material used; it does not allow callers to select a historical version. There is no automatic retry with historical keys.
-
-Read the value with `ChannelRequestContext.current().getMerchantId()`. The platform Facade binds channel, merchant and runtime environment before invocation and clears them afterward. The adapter must not select key identity from business JSON, `Order.merchant` or institution Client-Id. Generated security wrappers populate merchantId; developers supply protocol input, signatures and runtime cipher parameters.
-
-Missing context or merchant fails immediately; there is no default-merchant fallback. Isolated unit tests simulate platform context with synthetic values. Do not call `bind/clear` in production adapter code. See [invocation context](reference/context.md).
-
-| Operation/material | issuer | holder |
-| --- | --- | --- |
-| Platform private key: asymmetric signing/decryption | DEFAULT | DEFAULT |
-| Institution public key: asymmetric verification/encryption | AIS_ALIPAY_ + merchantId | DEFAULT |
-| Symmetric key | Empty | Empty |
-| Internal platform-public-key query rule | DEFAULT | AIS_ALIPAY_ + merchantId |
-
-The final row documents an internal lookup convention; **queryKey does not expose an additional platform-public-key selection parameter**. The public API determines material type from purpose and keyAlgorithm.
-The security service still receives explicit merchantId and checks that it is nonblank; this does not add merchant-ownership authorization. The platform binds context, and the institution Client-Id-to-merchant relationship still requires integration confirmation.
-
-## 4. Signing and verification protocol rules
-
-Convert institution signing specifications into explicit byte/text rules:
-
-- Included headers, fields and paths; case, ordering, separators and trailing newline.
-- Whether serialized JSON exactly matches the content sent.
-- Whether GET includes a body digest and whether dynamic paths are signed before or after substitution.
-- Where Base64, Hex and URL encoding occur; do not encode twice.
-- Signature prefix, placement and extraction of verification input.
-
-For example, Base64 HMAC and HEX HMAC used in institution protocols are different string representations. `HMAC_SHA256` preserves IBCM's native HEX output; `HMAC_SHA256_BASE64` returns Base64. Do not substitute one merely because the names are similar.
-
-Platform signing and verification delegate to IBCM SignatureUtil sign/check. The SDK exposes 16 signing algorithms; see the security reference for the complete list. Availability does not guarantee compatibility with every institution protocol.
-IBCM check may return false for either a signature mismatch or an internal computation error; parameter and key-query errors may still throw.
-
-Verify notifications and responses against original text, not JSON.parse followed by toJSONString. The inbound carrier is String; protocols requiring strict raw-byte verification must confirm the decoding boundary with the platform.
-
-## 5. Encryption and decryption scope
-
-| Capability | Implementation | Integration constraints |
-| --- | --- | --- |
-| AES, DES, DESede, SM4, SM4_BOCSZ | IBCM EncryptHelper | Explicit mode/padding; IV where required; GCM also needs tagBitLength and optional AAD |
-| RSA2 | IBCM EncryptHelper | ECB and explicit padding; RSA2 key registration does not mean encryption performs SHA256 signing |
-| PGP | IBCM encryptPlus/decryptPlus | Supply pgp parameters; platform retrieves keys and private-key passphrases |
-| CMS_DESded, CMS_BASE64_DESded | IBCM CMS envelope | Institution certificate and algorithm-native encoding requirements |
-| SM2, SM2_CBMC, SM2_CITICSH | Corresponding IBCM protocols | Check certificate/material and ciphertext-format differences individually |
-| digest | SHA256/SHA384/SHA512; BASE64/HEX | Unkeyed digest, not identity authentication |
-
-See [security APIs](reference/security.md) for encodings and parameter applicability. Do not assume ciphertext embeds an IV or that decryption always returns business plaintext.
-The adapter prepares the IV per protocol. Never reuse a nonce under the same GCM/CTR key; the platform does not automatically prepend it to ciphertext. Do not pass irrelevant algorithm parameters.
-Use mode 2 for other institution protocols when appropriate. Key-query, signing and cipher algorithm catalogs are independent.
-
-## 6. Scaffold integration points
-
-| Extension point | Required implementation |
+| Decision | Evidence to capture |
 | --- | --- |
-| protectRequestToChannel | Encrypt/digest/sign the final payload; place results in institution headers or body |
-| unprotectResponseFromChannel | Extract signature, verify and decrypt per protocol; return mappable text |
-| unprotectNotificationFromChannel | Verify/decrypt before trusting notification business fields; stop on failure |
-| Typed operation requests and result-placement hooks | Implement the selected platform-computation or queryKey branch; populate cipher parameters, runtime IV/AAD/PGP as applicable |
+| Signed bytes | HTTP method, final encoded path and query, signed headers and their case, selected fields or exact raw body, order, separators, charset and trailing newline |
+| Canonicalization | Missing vs. empty fields, repeated keys, array order, escaping, decimal scale, date format, timestamp units and nonce rules |
+| Protection order | Signed plaintext or ciphertext, envelope fields, digest input, signature location, prefix and encoding |
+| Keys and parameters | Purpose and registered algorithm, cipher mode, padding, IV, tag length, AAD and any certificate or packet requirements |
+| Acceptance | Required verification for success and error paths, replay checks, ACK format, failure behavior and independent expected vectors |
 
-Scaffold creation asks only two global yes/no questions, recorded in `securityFeatures.signature` and `securityFeatures.encryption`. Signature generates request-signing and response/notification-verification examples; encryption generates request-encryption and response/notification-decryption examples. Enabled examples call platform APIs through typed protocol hooks that initially throw. Disabled features perform no computation. The booleans are not an algorithm, operation-order or institution-rule declaration.
+Keep the original headers and body available until the protocol has authenticated them. For a signature over the raw body, serializing parsed JSON again can change the signature. Finalize timestamps, request IDs, URLs and signed fields once. Send those exact values through the [HTTP adapter](06-routing-and-http.md).
 
-Complete actual inputs, algorithms, parameters, result placement and order during implementation, choosing platform or custom adapter computation then. Do not treat demonstration defaults or generated tests as protocol evidence. Advanced per-method `security` JSON remains an alternative for already specified rules; its explicit none choice must not conceal missing implementation requirements.
+## 2. Choose the narrowest matching SDK call
 
-## 7. Key and sensitive-data rules
+| Institution requirement | Implementation |
+| --- | --- |
+| Supported signature or MAC with a managed key | Call [sign](reference/security.md#sign) or [verify](reference/security.md#verify). Leave `keyBase64` unset. The platform selects the current key. |
+| Supported cipher or PGP packet | Call [encrypt](reference/security.md#encrypt) or [decrypt](reference/security.md#decrypt) with the exact [cipher parameters](reference/security.md#securitycipherparameters). Carry the IV and envelope as specified. |
+| Plain SHA digest | Call [digest](reference/security.md#digest) on the specified text. A digest alone cannot authenticate a sender. |
+| A supported signing algorithm explicitly requires an invocation-specific derived signing key | Derive it using an approved library and a confirmed secure source. Supply the raw key bytes in standard Base64 through `SecuritySignRequest.keyBase64` for that call only. Reject missing derivation input before calling `sign`. |
+| Separate authentication materials or a computation outside the platform API | Use [queryKey](reference/security.md#querykey) for each required material, then a compatible, established library for the documented computation. Confirm the registration, storage encoding and supported runtime dependency first. |
 
-`SecurityKeyMaterial.value` preserves the managed system's storage format; the response has no codeType field. Confirm the actual PEM/DER/Base64 representation with the platform. Do not guess or decode repeatedly.
-Excluding value from toString does not prevent leakage through a getter or JSON serialization.
+For every keyed operation, obtain `merchantId` from `ChannelRequestContext.current().getMerchantId()` on the bound thread. This also applies to explicit-key signing. Missing context or merchant must stop the operation. Never take the merchant from JSON, order data or a client ID. The host owns context lifecycle. Do not bind, clear or propagate it to background workers in production.
 
-Do not put keys, complete card credentials or sensitive signing-input fields in logs, exception messages, mapping documents or test snapshots. Use synthetic data and test keys.
-SDK-provided Tink/Hutool does not allow arbitrary packaged versions: the host shares a classpath, so versions must match the platform. Confirm notification verification during key rotation in integration testing; do not try historical keys or skip verification on your own.
+Asymmetric signing and decryption use the platform private key. Verification and encryption use the institution public key. Symmetric operations use shared material. The platform selects the current version. Never retry with another merchant, an older key, a weaker algorithm or an unsigned request.
 
-Evidence: PlatformChannelSecurityService, DefaultPlatformChannelSecurityService, IbcmSignatureOperations, ChannelSecurityCustomization, platform adapter/keyquery and cipher implementations.
+## 3. Implement the actual message path
+
+Inspect the generated project first. For a minimal SPI-only project, inject `PlatformChannelSecurityService` into the adapter's protocol component and call it on the actual SPI path. For a full scaffold, reuse the existing security customization and its context-aware wrappers. Replace the selected examples and throwing hooks. A feature flag alone cannot determine the protocol.
+
+| Integration point, when present | Work to generate |
+| --- | --- |
+| `protectRequestToChannel` | Build the final input, run protection steps in contract order, add signature headers or envelope fields and send the protected body exactly once. |
+| `unprotectResponseFromChannel` | Extract required headers and raw body for both success and error responses. Authenticate and decrypt before mapping any business result. |
+| `unprotectNotificationFromChannel` | Authenticate the original notification before applying business state. Generate the documented ACK and protect it when required. |
+
+For **signed ciphertext**, encrypt first and sign the specified envelope. On receipt, verify the covered bytes before decryption. For **signed plaintext**, sign first and encrypt the signed content. On receipt, decrypt into temporary data and verify before exposing it to business code. Keep direction-specific rules independent. See [Java examples](reference/security.md#minimal-example).
+
+Treat a missing signature, invalid envelope, `verify == false`, failed tag check or SDK exception as a security failure. Stop the affected path. Never issue the outbound HTTP call after a protection failure, mark an untrusted payment as failed or successful, or return a success ACK for an unauthenticated notification. Use the project's [result handling](04-mapping-and-results.md) and [notification contract](07-notifications-and-callbacks.md) for the documented error or retry path.
+
+## 4. Test the security boundary
+
+- Assert exact canonical bytes and the final HTTP headers, path, query and body against independent, sanitized vectors. Include whitespace, non-ASCII, empty fields and reordered JSON where applicable.
+- Test the inbound response and notification separately. Tamper with a covered byte, signature, IV, AAD or tag. Assert that no trusted result or success ACK escapes. Cover both `false` and thrown verification failures.
+- Test missing context, missing or mismatched material, incorrect encoding, nonce freshness and key rotation where applicable. Isolated tests may bind synthetic context and must clear it in `finally`.
+- Mock only platform boundaries for adapter unit tests. Record separately whether institution vectors and the managed-key runtime have been verified. A stubbed success cannot establish cryptographic interoperability.
+
+Keep raw keys, credentials, full card data, canonical messages and sensitive payloads out of logs, exceptions, reports, prompts, fixtures and delivery artifacts. Use synthetic test material. See [test guidance](../TESTING.md).

@@ -17,52 +17,44 @@ The dedicated dispute endpoint and `commonNotify` both invoke `DisputeNotificati
 
 ## Verify, identify and map the event
 
-1. On the shared endpoint, implement `verify(request)` for plaintext. Verify the original body and institution protocol headers. The default `verifyAndDecrypt` calls this method and returns that body. For encrypted webhooks, override `verifyAndDecrypt(request)`, verify the original message and return authenticated plaintext. Throw on failure.
-2. In `identifyNotifyType(request)`, read `request.getVerifiedBody()` and return the matching `NotifyType` from the table above. The platform requires `IDENTIFY_NOTIFY_TYPE` and the corresponding business capability. An unknown event, failed verification or unregistered business capability stops processing before iPay.
-3. The selected notification SPI selects its local protocol implementation, validates and maps the authenticated data. Reuse the shared handler's verified plaintext. A dedicated entry runs the business protocol's own header/body verification. The notification input preserves `rawBody`, protocol headers and the path merchant in `merchantaccount`; for key lookup use `ChannelRequestContext.current().getMerchantId()`. The SDK supplies the body and single-valued headers for verification. A protocol requiring exact raw bytes, a raw request target or repeated headers needs a separately verified platform capability.
-4. For dispute, return the local `NotifyResponse` through the dispute SPI. For card authorization, online-bank payment, capture, refund and cancellation, return the standard request to the platform for a single iPay delivery. The iPay base URL comes from the platform DRM; online-bank results use `/api/open/ais/{aisGroup}/{channelId}/onlinebank/notifyPayment.htm`. Card notifications retain their existing `/card/{method}.htm` routes. Domain registration for outgoing institution services is independent of webhook event dispatch.
+1. On `commonNotify` implement `verify(request)` against the original body and protocol headers. The default `verifyAndDecrypt` calls it and returns the original text. For encrypted webhooks override `verifyAndDecrypt` and return authenticated plaintext. Throw on failure.
+2. Read `request.getVerifiedBody()` in `identifyNotifyType`. This method receives a fresh copy. Return the event type without passing state through mutable fields. Register `IDENTIFY_NOTIFY_TYPE` and each selected business capability. Unknown or unregistered events stop before iPay delivery.
+3. Reuse the shared handler's verified body in the selected SPI. Dedicated endpoints must perform their own verification and any decryption. Preserve `rawBody` for signature checks. The platform reads `commonNotify`, `notifyOnlineBankPayment` and `notifyCancel` directly as text, so form order, repeated names and escape sequences can matter. Never reconstruct signing input from parsed fields unless the protocol requires it.
+4. Map the authenticated event into the declared SPI return type. For shared disputes the platform parses the verified JSON into `DisputeNotifyRequest`. For the five trading methods return a standard notification request and let the platform forward it once. Vaulting and dispute SPIs return their own `NotifyResponse`.
 
-When both `notifyPayment` and `notifyOnlineBankPayment` are generated in the full template, they have the same request and response types. Keep each protocol implementation in its SPI’s Spring qualifier group (`notifyPayment` or `notifyOnlineBankPayment`) when adding a version. Each group has its own DEFAULT mapping.
+The path merchant replaces the inbound `merchantaccount` header. Use `ChannelRequestContext.current().getMerchantId()` for key lookup. The SPI receives text and single-valued headers. Confirm host support before promising byte-exact signatures, a raw request target or repeated headers.
 
-For example, an authenticated refund event on `commonNotify` selects `notifyRefund`, then `buildRefundAck`. It can share a signing protocol with payment while mapping different fields and returning a different receipt. The workbench specification should identify the distinguishing event field, its authenticated value, the selected SPI and its acknowledgment requirements.
+In the full template, `notifyPayment` and `notifyOnlineBankPayment` have identical Java types. Keep their Spring qualifier groups separate, each with its own DEFAULT mapping.
 
 ## Acknowledgment, retries and idempotency
 
-A successful iPay response contains a string `responseText` in its JSON body. The platform gives the original request and that exact string, including an empty string or whitespace, to the business SPI's acknowledgment method. Override only the methods the institution needs. Return `NotificationAck` with `statusCode`, `contentType`, `headers` and `body`. Returning null keeps the standard platform JSON. A custom acknowledgment with null body produces an empty HTTP body.
+For trading notifications iPay must return a string `responseText`. For vaulting and disputes use the local receipt. The platform passes the original request and the exact receipt string, even empty or whitespace, to the corresponding `build...Ack` method. A missing receipt skips this hook. A null hook result keeps the platform JSON.
 
-For example, `buildPaymentAck` may wrap the receipt in JSON while `buildRefundAck` returns it as plain text. A response-building exception produces HTTP 500. Verification failure, failed iPay transport or an invalid iPay receipt skips custom acknowledgment construction. Test dedicated and shared entries, duplicate events, empty receipts, unexpected events and failure behavior using the agreed redelivery policy.
+Return `NotificationAck` for a custom reply. Set `statusCode` (200–599), `contentType`, optional headers and `body`. The default body type is UTF-8 plain text. Empty bodies and statuses 204, 205 and 304 suppress the body. Use the dedicated media type field and leave transport framing to the platform. Invalid acknowledgments and hook exceptions can yield HTTP 500.
+
+Test one authenticated fixture per event through each enabled entry. Assert the mapped IDs, amount, status, forwarding count and exact receipt. Include tampering, unknown events, duplicate delivery, missing or empty receipts, and forwarding failure. Confirm the institution's redelivery policy before choosing an ACK.
 
 <a id="callback-sandbox-contract"></a>
 
 ### Callback sandbox contract
 
-Sandbox callbacks use the same entry-point paths with `isSandbox=true` in the URL:
+Preserve the entire supplied or registered URL, including `?isSandbox=true` or `&isSandbox=true`. For every dedicated notification, `commonNotify`, `acsUrlCallback` and `urlCallback` the platform uses only the first URL query value. Missing, empty or false means ordinary traffic. An invalid Boolean yields HTTP 400. Body fields and headers cannot override the query.
 
-```text
-/{channelCode}/channel/notifyPayment/{merchantId}?isSandbox=true
-/{channelCode}/channel/notifyCapture/{merchantId}?isSandbox=true
-/{channelCode}/channel/notifyRefund/{merchantId}?isSandbox=true
-/{channelCode}/channel/notifyCancel/{merchantId}?isSandbox=true
-/{channelCode}/channel/commonNotify/{merchantId}?isSandbox=true
-/{channelCode}/channel/notifyVaulting/{merchantId}?isSandbox=true
-/{channelCode}/channel/notifyDispute/{merchantId}?isSandbox=true
-/{channelCode}/channel/acsUrlCallback?isSandbox=true
-```
-
-Use `&isSandbox=true` when the confirmed URL already has query parameters. A missing, empty or false value means ordinary traffic; an invalid Boolean is rejected with HTTP 400. On these notification paths and the ACS callback, the query decision takes precedence over inbound `loadMode` and `markuid` headers. Other business entry points still use `loadMode=2`. Sandbox recognition is not restricted to prod.
-
-The platform sets its request context, log marker and Tracer attributes before business execution. It removes conflicting inbound sandbox headers and rebuilds `loadmode=2` plus `markuid=0A` when forwarding a sandbox callback to iPay. The iPay domain remains the configured base address. ACS forwards only its business query parameters to iPay; `isSandbox` is consumed by the platform and represented by these headers downstream.
-
-**Adapter responsibility is URL preservation, not sandbox recognition.** Map the complete callback URL supplied under the confirmed integration contract into the institution field, including existing query parameters. If it is registered in the institution console instead, verify that the registered sandbox URL contains the parameter. The platform does not currently generate these public callback URLs or append the parameter automatically. Do not add an `isSandbox` DTO field, callback SPI, scaffold question or sandbox branch to the adapter. Do not infer sandbox from `runtimeEnv`.
-
+The platform forwards sandbox traffic to the configured iPay domain with `loadmode=2` and `markuid=0A`. It consumes the URL sandbox flag locally. It does not append the flag to callback URLs automatically. Never infer sandbox state from `runtimeEnv` or add adapter routing logic for it.
 
 ## 6. ACS browser callback
 
-The platform directly forwards `GET /{channelCode}/channel/acsUrlCallback` to iPay, reads `iopengwSystemInnerRedirectionUrl` and returns 302 Location. The optional `isSandbox` query parameter follows the [callback contract](#callback-sandbox-contract); it does not create adapter logic or change the three business parameters forwarded to iPay.
-This entry point is platform-owned and does not invoke an adapter SPI. The SDK no longer declares a callback SPI; `AcsUrlCallbackRequest` and `AcsUrlCallbackResponse` belong to `sdk.api.gateway.request/response`. The CLI does not generate callback implementations or operation constants.
+The platform owns both browser returns under `/{channelCode}/channel/`. They require no adapter SPI. The outward `InitPaymentResponse.redirectMethod` describes navigation to `normalUrl` and is independent of the return method.
 
-Location must be a valid absolute HTTP/HTTPS URL with a host and without userinfo; missing/invalid values produce 502. This is a browser redirect, not a server-side fetch by the platform.
-`onlineBankUrlCallback` has been removed from the SDK and has no connected platform entry point. Do not generate an implementation or reuse the ACS URL for it.
-For encoded parameters such as signData, verify encoding counts with end-to-end examples; logged string representations do not establish identical original values.
+| Return | Query forwarded to iPay | Body forwarded to iPay |
+| --- | --- | --- |
+| GET `acsUrlCallback` | First `inSerialNo`, `signData` and `outOrderNo` | None |
+| POST `acsUrlCallback`, `application/json` | Same three URL parameters | Original body text as a string in `transparentInfo` |
+| POST `acsUrlCallback`, `application/x-www-form-urlencoded` | Same three URL parameters | Decoded form fields serialized to JSON text in `transparentInfo`. Single values are strings and repeated values are arrays |
+| GET `urlCallback` for online banking | All values, including repeated parameters, except `isSandbox` | None |
 
-Evidence: ChannelController, NotifyFacadeSupport, IopengwClient, IpayGatewayRoutes, IpayChannelIdentity, NotificationService and CLI notification-extension templates.
+For a form POST with `?inSerialNo=A` and body `inSerialNo=B&item=x&item=y`, assert that the query keeps `A` and the decoded `transparentInfo` contains `{"inSerialNo":"B","item":["x","y"]}`. Assert HTTP 400 for empty forms and malformed query encoding on form POSTs in host tests. Keep browser callback body text separate from the adapter's cross-operation transparent information.
+
+The platform returns HTTP 302 with iPay's `iopengwSystemInnerRedirectionUrl` as `Location`. A missing or invalid target yields HTTP 502. The URL must be absolute HTTP(S), include a host and exclude user information. The browser follows this redirect. For an asynchronous non-card payment result use `notifyOnlineBankPayment`, independently of the return URL.
+
+Evidence includes `ChannelController`, `AcsCallbackQuery`, `ShadowTagInboundFilter`, `NotifyFacadeSupport`, `IopengwClient` and the SDK acknowledgment interfaces.

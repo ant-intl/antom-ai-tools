@@ -6,6 +6,8 @@
 
 Order details for creation of a non-card payment.
 
+Extends: `BaseChannelRequest` → [BaseChannelRequest](BaseChannelRequest.md).
+
 ## Fields (including inherited fields)
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |

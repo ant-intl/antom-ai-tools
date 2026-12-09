@@ -6,6 +6,10 @@
 
 Financial authorization result after successful cardholder 3DS authentication.
 
+Extends: `BaseResponse` → [BaseResponse](BaseResponse.md).
+
+Implements: `com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse`.
+
 ## Fields (including inherited fields)
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |

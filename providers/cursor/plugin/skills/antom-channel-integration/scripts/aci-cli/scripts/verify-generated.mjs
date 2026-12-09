@@ -328,7 +328,12 @@ delivery.security.pay.response[0] = {operation: 'verify', implementation: 'platf
 const deliveryConfig = path.join(root, 'delivery.json');
 fs.writeFileSync(deliveryConfig, JSON.stringify(delivery, null, 2));
 const deliveryProject = path.join(root, 'delivery');
-aci('delivery-generate', ['init', '--config', deliveryConfig, '--output', deliveryProject, '--json']);
+aci('delivery-generate', ['init', '--spi-only', '--config', deliveryConfig, '--output', deliveryProject, '--json']);
+const changes = JSON.parse(aci('delivery-implement', ['implement', '--project', deliveryProject, '--json']).stdout);
+assert.equal(changes.status, 'sources-written');
+assert.equal(changes.deliveryVerified, false);
+assert.equal(changes.project, fs.realpathSync(deliveryProject));
+assert(!fs.existsSync(path.join(deliveryProject, 'target/aci-reference')));
 const fixtures = path.join(cliRoot, 'src/test/fixtures');
 const generatedDeliveryTest = path.join(deliveryProject, 'src/test/java/com/example/adapter/PayDeliveryTest.java');
 const generatedDeliverySource = fs.readFileSync(generatedDeliveryTest, 'utf8');

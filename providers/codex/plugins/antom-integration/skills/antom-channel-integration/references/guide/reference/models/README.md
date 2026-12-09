@@ -1,6 +1,6 @@
 # SDK Model and Type Index
 
-AIS SDK 1.5.5 contains 131 maintained types. Follow the [SPI index](../spi/README.md) for interface-specific fields and business constraints.
+AIS SDK 1.5.5 contains 132 maintained types. Follow the [SPI index](../spi/README.md) for interface-specific fields and business constraints.
 
 - [AcquirerInfo](AcquirerInfo.md)
 - [AcsUrlCallbackRequest](AcsUrlCallbackRequest.md)
@@ -66,6 +66,7 @@ AIS SDK 1.5.5 contains 131 maintained types. Follow the [SPI index](../spi/READM
 - [NotifyResponse](NotifyResponse.md)
 - [NotifyRouteOperation](NotifyRouteOperation.md)
 - [NotifyType](NotifyType.md)
+- [OnlineBankUrlCallbackRequest](OnlineBankUrlCallbackRequest.md)
 - [Order](Order.md)
 - [OrderCodeForm](OrderCodeForm.md)
 - [PayRequest](PayRequest.md)

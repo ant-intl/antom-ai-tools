@@ -109,8 +109,13 @@ class [=capability.title]SecurityContractTest {
 <#list security[capability.method][direction] as step><#if step.implementation != "none">
 <#assign id=direction+step.operation?cap_first>
 <#if step.implementation == "adapter">
-        SecurityKeyRequest [=id] = new SecurityKeyRequest(MERCHANT,
-                SecurityKeyPurpose.[=step.operation?upper_case], SecurityKeyAlgorithm.[=step.keyAlgorithm]);
+        SecurityKeyRequest [=id] = new SecurityKeyRequest();
+        [=id].setMerchantId(MERCHANT);
+        [=id].setPurpose(SecurityKeyPurpose.[=step.operation?upper_case]);
+        [=id].setKeyAlgorithm(SecurityKeyAlgorithm.[=step.keyAlgorithm]);
+<#if step.keyType??>
+        [=id].setKeyType(SecurityKeyType.[=step.keyType]);
+</#if>
         calls.verify(fixture.platform).queryKey(eq([=id]));
 <#else>
 <#assign type="Security"+step.operation?cap_first+"Request">

@@ -16,6 +16,10 @@ Every selected method has structure, security-flow and delivery coverage. Genera
 
 For other supplied scaffolds, inspect [baseline differences](baseline-scaffold.md). Additional platform dependencies used by the real SPI must have matching test-context mocks.
 
+### Exercise the bundled payment example
+
+In a separate synthetic workspace, use [non-card.json](../scripts/aci-cli/examples/non-card.json) with `spi` restricted to `["pay"]`. Generate it with `init --spi-only`, then run [aci implement](implementation-workflow.md#agent-execution) with [pay-rules.json](../scripts/aci-cli/examples/pay-rules.json). Copy [PayProtocolExampleTest.java](../scripts/aci-cli/examples/PayProtocolExampleTest.java) into the same synthetic adapter's `src/test/java/com/example/channel/adapter/`. Run `mvn -Dtest=PayProtocolExampleTest test` there. The example checks the generated payment path, amount and list conversion, exact envelope and ordering, a tampered response and a missing item field. Its host services are mocks. Never install these fictitious protocol hooks in an institution project.
+
 ## 2. Run tests
 
 From the generated adapter root using Java 8:
