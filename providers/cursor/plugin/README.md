@@ -1,4 +1,4 @@
-# Antom Integration (Cursor)
+# Antom (Cursor)
 
 Antom payment integration guidance for Cursor — product selection, integration
 mode, code generation, and security validation.
@@ -60,7 +60,7 @@ Generate Antom checkout integration code.
 
 ## Local Test
 
-Copy this directory into `~/.cursor/plugins/local/antom-integration` and
+Copy this directory into `~/.cursor/plugins/local/antom` and
 restart Cursor (>= 2.6). Symlinks are not currently supported by the local
 plugin loader.
 

@@ -189,9 +189,9 @@ See the [official Antom AI Tools documentation](https://docs.antom.com/ac/ref/ai
 
 | Platform | What you can use | Get started |
 |----------|------------------|-------------|
-| Cursor | The official **Antom** plugin provides payment integration, settlement reconciliation, and access to Antom APIs via Antom MCP with OAuth. | [Cursor Marketplace](https://cursor.com/marketplace/antom) or `/add-plugin antom-integration` · [Community directory](https://cursor.directory/plugins/antom-2) |
+| Cursor | The official **Antom** plugin provides payment integration, settlement reconciliation, and access to Antom APIs via Antom MCP with OAuth. | [Cursor Marketplace](https://cursor.com/marketplace/antom) or `/add-plugin antom` · [Community directory](https://cursor.directory/plugins/antom-2) |
 | ChatGPT (Codex) | Antom Integration and Antom Reconciliation Expert are available as separate plugins. | [Antom Integration](https://chatgpt.com/plugins/plugins_6a96e1a333088191a3d94d8e5d379c10) · [Antom Reconciliation Expert](https://chatgpt.com/plugins/plugins_6a979109d2ac8191b059c526f9303693) |
-| Claude Code | The `antom-integration` plugin provides payment integration guidance and sandbox test commands. | [Install from GitHub](#install-from-github) |
+| Claude Code | The `antom` plugin provides payment integration guidance and sandbox test commands. | [Install from GitHub](#install-from-github) |
 | Gemini CLI | The `antom-ai-tools` extension includes Skills for Antom payment integration and settlement reconciliation. | [Gemini CLI Extensions](https://geminicli.com/extensions/) (search `antom-ai-tools`) · [Install from GitHub](#install-from-github) |
 | Qoder | Separate Skills for Antom CLI, payment integration, and settlement reconciliation. | [Antom CLI](https://qoder.com/marketplace/skill?id=abafa126-8fde-4bde-a2bd-419bd297fe31) · [Payment Integration](https://qoder.com/marketplace/skill?id=b6f6c385-abb1-4be9-b8aa-d0d7a3c78488) · [Reconciliation Expert](https://qoder.com/marketplace/skill?id=cfa3c2f8-5b38-4665-831d-0a3ca8fdac8e) |
 | Agent Plugins 1.0 clients | The portable `antom-ai-tools` plugin includes the shared Skills and an optional Antom MCP connection. | [Portable plugin setup](#portable-agent-plugin) |
@@ -202,7 +202,14 @@ In **Claude Code**, add the repository marketplace and install the plugin.
 
 ```text
 /plugin marketplace add ant-intl/antom-ai-tools
-/plugin install antom-integration@antom
+/plugin install antom@antom
+```
+
+In **Codex**, install the plugin from the marketplace defined in `.agents/plugins/marketplace.json`:
+
+```bash
+codex plugin marketplace add ant-intl/antom-ai-tools
+codex plugin add antom@antom-ai-tools
 ```
 
 For **Gemini CLI**, copy the install command from the `antom-ai-tools` listing in the extension gallery or run it directly below.
@@ -217,7 +224,7 @@ gemini extensions install https://github.com/ant-intl/antom-ai-tools
 For **Cursor**, copy the plugin from the working copy and restart Cursor (2.6 or later). The repository marketplace configuration is [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json).
 
 ```bash
-cp -R providers/cursor/plugin ~/.cursor/plugins/local/antom-integration
+cp -R providers/cursor/plugin ~/.cursor/plugins/local/antom
 ```
 
 For **Claude Code**, point the marketplace at the working copy and validate the plugin. The marketplace configuration is [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).

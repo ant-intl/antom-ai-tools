@@ -1,5 +1,5 @@
 {
-  "name": "antom-integration",
+  "name": "antom",
   "version": "0.1.0",
   "description": "Antom payment integration guidance for Codex.",
   "author": {
@@ -19,7 +19,7 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Antom Integration",
+    "displayName": "Antom",
     "shortDescription": "Guide Antom payment product selection and integration.",
     "longDescription": "Helps Codex choose Antom payment products and integration modes, read the latest online Antom documentation, generate integration code, and validate payment, notification, signature, and security requirements.",
     "developerName": "Antom",

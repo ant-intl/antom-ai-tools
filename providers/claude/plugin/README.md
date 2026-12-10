@@ -1,4 +1,4 @@
-# Antom Integration (Claude Code)
+# Antom (Claude Code)
 
 Antom payment integration guidance for Claude Code — product selection,
 integration mode, code generation, and security validation.
@@ -42,7 +42,7 @@ install the plugin:
 
 ```text
 /plugin marketplace add /absolute/path/to/ai-antom
-/plugin install antom-integration@antom
+/plugin install antom@antom
 ```
 
 Validate the marketplace metadata with the official CLI:

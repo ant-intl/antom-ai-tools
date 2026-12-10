@@ -189,9 +189,9 @@ Antom 的 AI 工具可以帮你生成支付接入代码、在沙箱测试支付�
 
 | 平台 | 可用能力 | 安装入口 |
 |------|----------|----------|
-| Cursor | 官方 **Antom** 插件支持支付接入、结算对账，以及通过 Antom MCP 调用 Antom API（需 OAuth 授权）。 | [Cursor 官方市场](https://cursor.com/marketplace/antom)，或运行 `/add-plugin antom-integration` · [社区目录](https://cursor.directory/plugins/antom-2) |
+| Cursor | 官方 **Antom** 插件支持支付接入、结算对账，以及通过 Antom MCP 调用 Antom API（需 OAuth 授权）。 | [Cursor 官方市场](https://cursor.com/marketplace/antom)，或运行 `/add-plugin antom` · [社区目录](https://cursor.directory/plugins/antom-2) |
 | ChatGPT（Codex） | Antom Integration 和 Antom Reconciliation Expert 可分别安装。 | [支付接入插件](https://chatgpt.com/plugins/plugins_6a96e1a333088191a3d94d8e5d379c10) · [对账专家插件](https://chatgpt.com/plugins/plugins_6a979109d2ac8191b059c526f9303693) |
-| Claude Code | `antom-integration` 插件提供支付接入指导和沙箱测试命令。 | [从 GitHub 安装](#从-github-安装) |
+| Claude Code | `antom` 插件提供支付接入指导和沙箱测试命令。 | [从 GitHub 安装](#从-github-安装) |
 | Gemini CLI | `antom-ai-tools` 扩展提供 Antom 支付接入和结算对账技能。 | [Gemini CLI 官方扩展目录](https://geminicli.com/extensions/)（搜索 `antom-ai-tools`） · [从 GitHub 安装](#从-github-安装) |
 | Qoder | 可分别安装 Antom CLI、支付接入和结算对账技能。 | [Antom CLI](https://qoder.cn/marketplace/skill?id=26d12b83-481d-4988-a7fc-0e9e6c442384) · [支付接入](https://qoder.cn/marketplace/skill?id=82012ef1-e8ac-4ded-965a-95f9dd4ee5e7) · [对账专家](https://qoder.cn/marketplace/skill?id=83b8dd88-6ccf-4d02-87bf-27664242e62d) |
 | 兼容 Agent Plugins 1.0 的客户端 | `antom-ai-tools` 可移植插件提供共享技能，可按需连接 Antom MCP。 | [可移植插件安装说明](#可移植-agent-插件) |
@@ -202,7 +202,14 @@ Antom 的 AI 工具可以帮你生成支付接入代码、在沙箱测试支付�
 
 ```text
 /plugin marketplace add ant-intl/antom-ai-tools
-/plugin install antom-integration@antom
+/plugin install antom@antom
+```
+
+在 **Codex** 中，通过 `.agents/plugins/marketplace.json` 对应的市场安装插件：
+
+```bash
+codex plugin marketplace add ant-intl/antom-ai-tools
+codex plugin add antom@antom-ai-tools
 ```
 
 在 **Gemini CLI** 官方扩展目录中搜索 `antom-ai-tools`，打开条目即可复制安装命令，也可以直接运行下面的命令。
@@ -217,7 +224,7 @@ gemini extensions install https://github.com/ant-intl/antom-ai-tools
 在 **Cursor** 中调试插件时，从工作副本复制插件，再重启 Cursor（2.6 或更高版本）。仓库的市场配置见 [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json)。
 
 ```bash
-cp -R providers/cursor/plugin ~/.cursor/plugins/local/antom-integration
+cp -R providers/cursor/plugin ~/.cursor/plugins/local/antom
 ```
 
 在 **Claude Code** 中将插件市场指向本地工作副本，再验证插件。市场配置见 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)。

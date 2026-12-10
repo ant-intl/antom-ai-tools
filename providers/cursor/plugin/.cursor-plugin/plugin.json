@@ -1,6 +1,6 @@
 {
-  "name": "antom-integration",
-  "displayName": "Antom Integration",
+  "name": "antom",
+  "displayName": "Antom",
   "version": "0.1.0",
   "description": "Antom payment integration guidance for Cursor: product selection, integration mode (Payment Element / Checkout / API-only), and security validation.",
   "author": {

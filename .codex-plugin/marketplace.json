@@ -6,7 +6,7 @@
   },
   "plugins": [
     {
-      "name": "antom-integration",
+      "name": "antom",
       "source": "./providers/codex/plugins/antom-integration/",
       "description": "Antom payment integration guidance for Codex",
       "version": "0.1.0",

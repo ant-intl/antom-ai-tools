@@ -1,5 +1,5 @@
 {
-  "name": "antom-integration",
+  "name": "antom",
   "description": "Antom payment integration guidance: product selection, integration mode (Payment Element / Checkout / API-only), and security validation.",
   "version": "0.1.0",
   "author": {
