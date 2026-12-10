@@ -38,6 +38,7 @@ Type: `com.alipay.iacqintegrationhub.channel.sdk.spi.payment.response.CancelResp
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |
 | --- | --- | --- | --- | --- |
 | `result` | `Result` → [Result](../models/Result.md) | BaseResponse | Required; Result | Standard result of this business call or notification, including status, error code and message; not an HTTP status.<br>Specific error codes are determined by platform result-code mapping configuration. |
+| `transparentInfo` | `String` | CancelResponse | As agreed in the integration contract; JSON-object String; no field-level length or requiredness validation declared | Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.<br>Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history. |
 
 ## Usage constraints
 

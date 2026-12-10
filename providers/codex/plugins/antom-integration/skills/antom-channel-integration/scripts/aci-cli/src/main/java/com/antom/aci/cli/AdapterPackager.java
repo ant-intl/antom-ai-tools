@@ -84,12 +84,7 @@ final class AdapterPackager {
         if (mavenHome != null && !mavenHome.trim().isEmpty()) {
             executable = Paths.get(mavenHome, "bin", "mvn").toString();
         }
-        List<String> command = new ArrayList<>(Arrays.asList(executable, "-B", "--no-transfer-progress",
-                "-DskipTests=false", "-Dmaven.test.skip=false", "-Dmdep.skip=false", "-Dstyle.color=never"));
-        command.addAll(goals);
-        if (offline) {
-            command.add(1, "-o");
-        }
+        List<String> command = mavenCommand(executable, offline, System.getProperty("maven.repo.local"), goals);
         // This is not a shell command. The caller explicitly chose to build this trusted local project.
         Process process;
         try {
@@ -115,6 +110,23 @@ final class AdapterPackager {
         }
     }
 
+    /** Preserve the same explicit repository across dependency inspection and verification. */
+    static List<String> mavenCommand(String executable, boolean offline, String repository, List<String> goals) {
+        List<String> command = new ArrayList<>(Arrays.asList(executable, "-B", "--no-transfer-progress",
+                "-DskipTests=false", "-Dmaven.test.skip=false", "-Dmdep.skip=false", "-Dstyle.color=never"));
+        if (offline) {
+            command.add(1, "-o");
+        }
+        if (repository != null) {
+            if (!Paths.get(repository).isAbsolute()) {
+                throw new GenerationException(2, "maven.repo.local must be an absolute directory path");
+            }
+            command.add("-Dmaven.repo.local=" + repository);
+        }
+        command.addAll(goals);
+        return command;
+    }
+
     Map<String, Set<String>> checkTests(Path root, String packageName, List<Capability> capabilities) throws Exception {
         Path reports = root.resolve("target/surefire-reports");
         if (!Files.isDirectory(reports)) {
@@ -132,10 +144,12 @@ final class AdapterPackager {
             required.add(packageName + "." + capability.getTitle() + "DeliveryTest");
             required.add(packageName + "." + capability.getTitle() + "SecurityContractTest");
         }
-        for (String testClass : required) {
-            if (!passed.containsKey(testClass)) {
-                throw new GenerationException(6, "Missing executed, non-skipped required test class: " + testClass);
-            }
+        required.removeAll(passed.keySet());
+        if (!required.isEmpty()) {
+            throw new GenerationException(6, "Missing executed, non-skipped required test classes: "
+                    + String.join(", ", required)
+                    + ". Structure tests alone cannot verify an adapter. Implement the selected SPI methods in this "
+                    + "project and run their delivery and security tests with confirmed src/test/resources/scenarios/<method>/ fixtures.");
         }
         return passed;
     }

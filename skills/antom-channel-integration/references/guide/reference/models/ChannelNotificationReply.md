@@ -6,6 +6,8 @@
 
 Facade reply carrying the rendered acknowledgment and standard notification receipt.
 
+Extends: `NotifyResponse` → [NotifyResponse](NotifyResponse.md).
+
 ## Fields (including inherited fields)
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |

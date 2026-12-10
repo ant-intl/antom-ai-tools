@@ -6,6 +6,10 @@
 
 Request for financial authorization after successful cardholder 3DS authentication.
 
+Extends: `BaseChannelRequest` → [BaseChannelRequest](BaseChannelRequest.md).
+
+Implements: `com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource`.
+
 ## Fields (including inherited fields)
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |

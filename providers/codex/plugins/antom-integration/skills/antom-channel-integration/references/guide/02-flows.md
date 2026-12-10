@@ -37,7 +37,7 @@ sequenceDiagram
 The platform entry point is `IpayController`. `PlatformSecurityFilter` handles platform-protocol security when enabled by configuration and `integrationmethod=byMiddleman`. Security processing before the SPI describes responsibility and the normal platform path; it does not imply that disabling security or omitting validation is safe.
 `NonIpayRequestFilter` restricts non-iPay traffic at transaction entry points; a marker field alone is not authentication.
 
-The adapter template executes:
+In the full protocol template, after route selection, the adapter runs
 `validate → mapRequestBody → [mapUrlParameters] → transport.customize → protectRequestToChannel → HTTP → unprotectResponseFromChannel → mapResponse`.
 Signing must use **the payload representation actually sent**. Check Form, Query and path parameters separately; see [HTTP](06-routing-and-http.md).
 
@@ -63,7 +63,10 @@ sequenceDiagram
     P->>P: Set iPay domain and fixed path; apply platform security policy
     P->>I: Forward notification; sandbox uses loadmode=2 and markuid=0A
     I-->>P: Forwarding response
-    P-->>W: NotifyResponse
+    P-->>F: NotifyResponse with string responseText
+    F->>A: buildPaymentAck(original request, responseText)
+    A-->>F: NotificationAck or null
+    F-->>W: Custom acknowledgment or platform response
     F->>F: Clear ChannelRequestContext in finally
     W-->>C: Platform JSON or event-specific HTTP acknowledgment
 ```
@@ -74,12 +77,13 @@ Sandbox notification URLs carry `isSandbox=true`; missing/empty/false means norm
 
 ## 3. Browser ACS redirect
 
-The implemented path is:
-`Browser GET /{channelCode}/channel/acsUrlCallback → ChannelController → NotifyFacadeSupport.acsUrlCallback → IpayGatewayService → iPay → Controller 302 Location`.
+| Scenario | Adapter work | Platform work |
+| --- | --- | --- |
+| Card authorization starting in 2D | `authorize` returns the authorization result or the next authentication step on a 3DS upgrade | Orchestrate any next step |
+| Staged 3DS | `initPayment` maps the challenge destination and parameters. After successful authentication, `authenticateAuthorize` handles the separate authorization request | Receive the browser return on `acsUrlCallback` and forward it to iPay |
+| Non-card redirect payment | `pay` creates the institution order. Map an asynchronous result with `notifyOnlineBankPayment` when applicable | Receive the browser return on `urlCallback` and forward it to iPay |
 
-The platform extracts `inSerialNo / signData / outOrderNo` and redirects to `iopengwSystemInnerRedirectionUrl`. An unparseable URL, missing host, userInfo component or scheme other than HTTP/HTTPS produces a 502 response. This path is platform-owned and does not invoke an adapter SPI. The SDK callback SPI has been removed; the CLI does not generate a callback service. ACS request/response DTOs now belong to `sdk.api.gateway.request/response`.
-
-An ACS callback URL may also contain `isSandbox=true`. The entry consumes it and the gateway service rebuilds sandbox headers; it does not forward this parameter as an iPay business parameter.
+For `InitPaymentResponse`, map `normalUrl`, `redirectMethod` (defaults to GET) and `redirectParams` (string map) from the challenge instructions. The return leg has its own [callback contract](07-notifications-and-callbacks.md#6-acs-browser-callback). A browser redirect alone gives no transaction result. Never call a second SPI from the first one to simulate platform orchestration.
 
 ## 4. Where context is consumed
 

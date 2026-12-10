@@ -11,6 +11,7 @@ import com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyRequest
 import com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyMaterial;
 import com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyPurpose;
 import com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyAlgorithm;
+import com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyType;
 import com.alipay.iacqintegrationhub.channel.sdk.api.security.SecuritySignAlgorithm;
 import com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityCipherAlgorithm;
 import com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityCipherType;
@@ -104,6 +105,9 @@ public class ChannelSecurityCustomization implements ChannelMessageSecurity {
         request.setMerchantId(merchantId);
         request.setPurpose(SecurityKeyPurpose.[=step.operation?upper_case]);
         request.setKeyAlgorithm(SecurityKeyAlgorithm.[=step.keyAlgorithm]);
+<#if step.keyType??>
+        request.setKeyType(SecurityKeyType.[=step.keyType]);
+</#if>
         return request;
     }
 

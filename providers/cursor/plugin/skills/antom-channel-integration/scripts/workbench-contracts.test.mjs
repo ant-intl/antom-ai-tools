@@ -8,7 +8,7 @@ test('bundled catalog retains SDK method, model and enum identity with complete 
   assert.equal(catalog.sdkVersion, '1.5.5');
   assert.equal(catalog.methods.length, 20);
   assert.equal(catalog.methods.filter(method => method.availability === 'active').length, 19);
-  assert.equal(catalog.models.length, 131);
+  assert.equal(catalog.models.length, 132);
   assert.equal(catalog.unifiedWebhook.httpPath, '/{channelCode}/channel/commonNotify/{merchantId}');
   assert.deepEqual(catalog.unifiedWebhook.events, {
     PAYMENT_RESULT: 'notifyPayment', ONLINE_BANK_PAYMENT_RESULT: 'notifyOnlineBankPayment', CAPTURE_RESULT: 'notifyCapture', REFUND_RESULT: 'notifyRefund', CANCEL_RESULT: 'notifyCancel',
@@ -113,6 +113,53 @@ test('SDK 1.5.5 payment contracts include token, 3DS and transparent fields with
     assert.ok(field('BaseIpayRequest', name).annotations.some(annotation => /JSONField.*serialize\s*=\s*false/.test(annotation)));
   }
   assert.ok(catalog.models.every(item => item.fields.every(value => !['extendInfo', 'extendInfoMap', 'lifecycleTransparentInfo'].includes(value.name))));
+});
+
+test('SDK redirect and transaction fields reach their own SPI and mapping direction', async () => {
+  const catalog = await loadContracts();
+  const method = id => catalog.methods.find(item => item.id === id);
+  const redirect = method('initPayment').responseFields;
+  const redirectMethod = redirect.find(field => field.name === 'redirectMethod');
+  assert.equal(redirectMethod.requirement, 'optional');
+  assert.match(redirectMethod.format, /Defaults to GET/);
+  assert.equal(redirect.find(field => field.name === 'redirectParams').type, 'Map<String, String>');
+  const inquiry = method('inquiryPayment').requestFields.find(field => field.name === 'transactionType');
+  assert.match(inquiry.note, /PAY for a non-card payment/);
+  assert.deepEqual(catalog.enums.find(type => type.name === 'TransactionType').values
+    .find(value => value.name === 'PAY').arguments, ['"PAY"']);
+  for (const [id, side, path] of [
+    ['initPayment', 'response', 'redirectMethod'], ['cancel', 'request', 'cancelNotifyUrl'],
+    ['cancel', 'response', 'transparentInfo'], ['refund', 'response', 'transparentInfo'],
+    ['inquiryRefund', 'request', 'transparentInfo'],
+  ]) {
+    const operation = method(id);
+    assert.equal(operation[side + 'Fields'].find(field => field.path === path)?.type, 'String');
+    assert.equal(operation.mappingFields[side].find(field => field.path === path)?.type, 'String');
+  }
+  assert.ok(!method('inquiryRefund').responseFields.some(field => field.name === 'transparentInfo'));
+  const callback = catalog.models.find(type => type.name === 'OnlineBankUrlCallbackRequest');
+  assert.equal(callback.fields.find(field => field.name === 'queryParameters').type, 'Map<String, String[]>');
+  assert.ok(!catalog.methods.some(item => item.requestType === callback.name));
+});
+
+test('security contracts distinguish explicit key lookup from optional signing material', async () => {
+  const { models } = await loadContracts();
+  const model = name => models.find(item => item.name === name);
+  const field = (name, key) => model(name).fields.find(item => item.name === key);
+  const signingKey = field('SecuritySignRequest', 'keyBase64');
+  assert.equal(signingKey.requirement, 'optional');
+  assert.ok(signingKey.annotations.includes('@ToString.Exclude'));
+  assert.equal(field('SecurityVerifyRequest', 'keyBase64'), undefined);
+  assert.equal(field('SecurityKeyRequest', 'keyType').type, 'SecurityKeyType');
+  assert.equal(field('SecurityKeyMaterial', 'codeType').type, 'String');
+  for (const [name, required] of [
+    ['SecurityKeyType', ['USER_NAME', 'PASSWORD', 'PRIVATE', 'PUBLIC', 'SALT', 'SecretKey', 'PRIVATE_PWD', 'KEY_ID']],
+    ['SecurityKeyPurpose', ['AUTH', 'COMMON', 'PGP', 'SIGNANDENCRYPT']],
+    ['SecurityKeyAlgorithm', ['RSA2Base64', 'RSA512', 'PGPSHA256', 'ECC_P384v1', 'SHA256withRSA_PSS']],
+  ]) {
+    const values = new Set(model(name).values.map(value => value.name));
+    for (const value of required) assert.ok(values.has(value), name + '.' + value);
+  }
 });
 
 test('interface result catalogs retain API scope, source order and distinct status-code combinations', async () => {

@@ -4,8 +4,7 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyRequest`
 
-Latest-key lookup for custom adapter calculation, without plaintext, internal subject or tenant fields.
-The platform adds the AIS_ALIPAY_ prefix to the business merchant identifier.
+Look up one item for the merchant bound to the current adapter invocation. Use ChannelRequestContext.current().getMerchantId() without a subject prefix. The platform adds AIS_ALIPAY_.
 
 Implements: `java.io.Serializable`.
 
@@ -13,9 +12,10 @@ Implements: `java.io.Serializable`.
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |
 | --- | --- | --- | --- | --- |
-| `merchantId` | `String` | SecurityKeyRequest | Not specified by the SDK; confirm the applicable contract | Business merchant identifier without the platform subject prefix. |
-| `purpose` | `SecurityKeyPurpose` → [SecurityKeyPurpose](SecurityKeyPurpose.md) | SecurityKeyRequest | Not specified by the SDK; confirm the applicable contract | Computation purpose used by the platform to select the key scene, type and owner. |
-| `keyAlgorithm` | `SecurityKeyAlgorithm` → [SecurityKeyAlgorithm](SecurityKeyAlgorithm.md) | SecurityKeyRequest | Not specified by the SDK; confirm the applicable contract | Key storage algorithm classification. |
+| `merchantId` | `String` | SecurityKeyRequest | Required by the platform | Must match ChannelRequestContext.current().getMerchantId(). Supply the business identifier without a subject prefix. |
+| `purpose` | `SecurityKeyPurpose` → [SecurityKeyPurpose](SecurityKeyPurpose.md) | SecurityKeyRequest | Required by the platform | Purpose of the lookup. VERIFY uses the SIGN scene and DECRYPT uses ENCRYPT. |
+| `keyAlgorithm` | `SecurityKeyAlgorithm` → [SecurityKeyAlgorithm](SecurityKeyAlgorithm.md) | SecurityKeyRequest | Required by the platform | Algorithm name registered with IBCM for this material. |
+| `keyType` | `SecurityKeyType` → [SecurityKeyType](SecurityKeyType.md) | SecurityKeyRequest | Optional | Select the registered material type. Omit to infer it from the purpose and algorithm. For AUTH credentials request USER_NAME and PASSWORD separately. |
 
 Java declarations do not establish business requiredness or a default value. Validate the confirmed interface and institution contract.
 

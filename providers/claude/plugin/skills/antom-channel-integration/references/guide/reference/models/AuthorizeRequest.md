@@ -6,6 +6,10 @@
 
 Request to start card authorization in 2D.
 
+Extends: `BaseChannelRequest` → [BaseChannelRequest](BaseChannelRequest.md).
+
+Implements: `com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource`.
+
 ## Fields (including inherited fields)
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |

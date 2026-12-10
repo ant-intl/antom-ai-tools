@@ -25,6 +25,7 @@ Java declarations do not establish business requiredness or a default value. Val
 | `CHARGEBACK` | "CHARGEBACK" | Chargeback |
 | `CREDIT_ADJUSTMENT` | "CREDIT_ADJUSTMENT" | Credit adjustment |
 | `DEBIT_ADJUSTMENT` | "DEBIT_ADJUSTMENT" | Debit adjustment |
+| `PAY` | "PAY" | Non-card payment |
 
 ## Declared methods
 

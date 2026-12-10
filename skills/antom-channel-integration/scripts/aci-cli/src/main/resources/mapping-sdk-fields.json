@@ -137,6 +137,7 @@
   "CancelRequest": {
     "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.request.CancelRequest",
     "fields": {
+      "cancelNotifyUrl": "String",
       "cancelRequestId": "String",
       "paymentId": "String",
       "paymentRequestId": "String",
@@ -145,7 +146,9 @@
   },
   "CancelResponse": {
     "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.response.CancelResponse",
-    "fields": {}
+    "fields": {
+      "transparentInfo": "String"
+    }
   },
   "CaptureNotifyRequest": {
     "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.CaptureNotifyRequest",
@@ -253,6 +256,8 @@
       "paymentCreateTime": "String",
       "paymentId": "String",
       "paymentResultInfo": "PaymentResultInfo",
+      "redirectMethod": "String",
+      "redirectParams": "Map<String, String>",
       "transparentInfo": "String"
     }
   },
@@ -293,7 +298,8 @@
     "fields": {
       "paymentRequestId": "String",
       "refundId": "String",
-      "refundRequestId": "String"
+      "refundRequestId": "String",
+      "transparentInfo": "String"
     }
   },
   "InquiryRefundResponse": {
@@ -485,7 +491,8 @@
     "fields": {
       "arn": "String",
       "refundAmount": "Amount",
-      "refundId": "String"
+      "refundId": "String",
+      "transparentInfo": "String"
     }
   },
   "RevokeRequest": {

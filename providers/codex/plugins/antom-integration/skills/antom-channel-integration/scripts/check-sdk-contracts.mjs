@@ -104,7 +104,7 @@ export function readBytecode(output) {
             // Java 8 javap omits "default"; public non-abstract, non-static interface methods are defaults.
             const defaultMethod = current.interfaceType && !line.startsWith('private ')
                 && !/\b(?:abstract|static)\b/.test(method[1]);
-            current.methods.push({name: method[2], defaultMethod,
+            current.methods.push({name: method[2], defaultMethod, ...(line.startsWith('private ') ? {privateMethod: true} : {}),
                 signature: `${method[2]}(${parameters(method[3]).join(',')}):${typeName(returnType)}`});
         }
     }
@@ -201,14 +201,22 @@ export function compareSnapshots(contracts, actual, referenceRoot) {
         compareSet(`${type.name} interfaces`, (type.implements || []).map(parent => qualifiedParent(parent, type, byName)), found.implements, errors);
         compareSet(`${type.name} fields`, type.fields.map(field => `${field.name}:${typeName(field.type)}`), found.fields, errors);
         compareSet(`${type.name} enum constants`, type.enumValues.map(value => value.name), found.enums, errors);
+        const declaredCalls = new Set();
         for (const method of type.methods) {
             const signature = `${method.name}(${method.parameters.map(item => typeName(item.type)).join(',')}):${typeName(method.returnType)}`;
+            declaredCalls.add(signature.split(':')[0]);
             const match = found.methods.find(item => item.signature === signature);
             if (!match) errors.push(`${type.name} method missing: ${signature}`);
             else if (Boolean(method.defaultMethod) !== match.defaultMethod) errors.push(`${type.name}.${method.name}: default-method mismatch`);
         }
-        if (/\.spi\.(?:payment|refund|notify|vault|dispute)\.[^.]+Service$/.test(type.qualifiedName)) {
-            compareSet(`${type.name} SPI methods`, type.methods.map(method => method.name), found.methods.map(method => method.name), errors);
+        if (found.interfaceType) {
+            // A covariant return can add a compiler bridge with the same name and parameters.
+            // Match overloads by their parameters here. The exact return type is checked above.
+            for (const method of found.methods) {
+                if (!method.privateMethod && !declaredCalls.has(method.signature.split(':')[0])) {
+                    errors.push(`${type.name} unexpected interface method: ${method.signature}`);
+                }
+            }
         }
         const modelFile = path.join(referenceRoot, 'models', `${type.name}.md`);
         if (fs.existsSync(modelFile) && allFields(type, byName).length) {

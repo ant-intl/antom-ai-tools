@@ -2,16 +2,16 @@
 
 ## 1. The problem the system solves
 
-The AIS platform receives standard payment requests from iPay and routes them to the designated channel adapter, which converts them to the institution protocol. Institution notifications are converted into standard iPay notifications. The integration deliverable is a JAR implementing the AIS SDK common-sdk SPIs. The platform owns service entry points, channel module assembly, domain control, network transport, foundational security services and runtime observability.
+The AIS platform receives standard payment requests from iPay and routes them to the designated channel adapter, which converts them to the institution protocol. The platform forwards trading notifications to iPay. Vaulting and dispute notifications return a local receipt. Browser returns go directly through the platform to iPay. The integration deliverable is a JAR implementing the AIS SDK common-sdk SPIs. The platform owns service entry points, channel module assembly, domain control, network transport, foundational security services and runtime observability.
 
-Integrators do not need to copy platform controllers, implement a service registry or maintain another institution HTTP client. They must accurately implement institution fields, payloads, signing input and transaction-result semantics.
+Start with the [SPI index](reference/spi/README.md) and the institution protocol. For each selected operation, implement the [field and result mappings](04-mapping-and-results.md), [security rules](05-security.md) and fixture tests in the adapter. Reuse platform routing, HTTP and key services.
 
 ## 2. Layers and code ownership
 
 | Layer | Code/module | Owner | Responsibilities | Out of scope |
 | --- | --- | --- | --- | --- |
 | AIS standard contracts | `app/common/common-sdk` | Platform | SPI request/response models; platform HTTP, security and result-code interfaces | Spring containers, institution address configuration, platform service implementations |
-| HTTP entry points | `app/web` | Platform | iPay/institution entry points, SOFA Facade references selected by channelCode, ACS 302 redirects | Institution field mapping |
+| HTTP entry points | `app/web` | Platform | iPay/institution entry points, SOFA Facade references selected by channelCode, ACS and online-bank browser redirects | Institution field mapping |
 | Channel modules | `app/channel-modules/channel-integrations/*` | Platform | Module identity, Facade instances, capability registration, platform routing integration, adapter assembly | Scanning all channel beans into the main application |
 | Shared processing | `channel-framework` | Platform | Facade templates, SPI capability gates, exception fallback, module-local platform service bridges | Institution-specific fields |
 | Institution adapters | Adapter `src/main/java/<unique-package>` | Integrator | Validation, mapping, channel signature/encryption orchestration, response/notification conversion | Replacing egress destinations, accessing IBCM directly, controlling connection pools |
@@ -22,7 +22,7 @@ Here, Facade means a channel module entry class, not an additional public HTTP f
 
 ## 3. Two directions and two contracts
 
-- **Institution capability SPIs:** the platform calls the adapter. common-sdk defines `PaymentService / RefundService / VaultService / NotificationService / VaultNotificationService / DisputeNotificationService`; `UnifiedNotificationHandler` verifies and identifies events on a shared webhook. Browser ACS callbacks are handled by the platform, not an adapter SPI.
+- **Institution capability SPIs:** the platform calls the adapter. common-sdk defines `PaymentService / RefundService / VaultService / NotificationService / VaultNotificationService / DisputeNotificationService`; `UnifiedNotificationHandler` verifies and identifies events on a shared webhook. The platform handles both `acsUrlCallback` and `urlCallback` without an adapter SPI.
 - **Platform service APIs:** the adapter calls the platform. The most commonly used interfaces are `PlatformChannelHttpService / PlatformChannelSecurityService / ResultCodeService`.
 
 Being defined in the same SDK JAR does not mean every interface is implemented by external developers. The host supplies the latter three interfaces, and adapters consume them through Spring injection.

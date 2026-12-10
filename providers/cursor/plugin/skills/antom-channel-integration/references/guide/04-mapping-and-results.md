@@ -2,14 +2,11 @@
 
 ## 1. Where mapping belongs
 
-`spi/*Service` is the SDK entry point. The selected `customize/api/*ApiCustomization` converts between standard and institution fields through `ChannelApiExtension` for transactions or `ChannelNotificationExtension` for notifications. `ChannelInvocationTemplate` orchestrates validation, security, platform HTTP and response conversion. Do not put institution-specific field rules in controllers, platform routing classes or SDK DTOs.
+Start at the [selected SPI](reference/spi/README.md). For an SPI-only project, implement the method using typed mappers, injected platform services and tests. In a full template use the selected `customize/api/*ApiCustomization`, `ChannelApiExtension` or `ChannelNotificationExtension` and reuse `ChannelInvocationTemplate`. Keep institution logic out of controllers, route selection and SDK DTOs.
 
-Maintain four verifiable artifacts per operation: standard-request-to-institution-request mapping, institution-response-to-standard-response mapping, success/failure/processing result-code rules, and positive/negative test fixtures.
-Maintain a separate institution-notification-to-standard-notification-request mapping; do not infer it from synchronous response fields.
+## 2. Extract rules from the institution contract
 
-## 2. Document mappings before implementation
-
-Keep channel mappings in an independent `docs/channel-mapping/` directory, one file per method.
+Build a working map from the selected method, the institution's protocol version and sanitized fixtures. Use the table below as a checklist while implementing. No separate mapping file or user-entered spreadsheet is required. Cover outbound requests, inbound responses and authenticated notifications independently. Ask only for unresolved rules that affect business behavior or security.
 
 | Standard field path | Institution field path | Direction | Condition/default | Conversion | Validation/error policy | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -18,18 +15,18 @@ Keep channel mappings in an independent `docs/channel-mapping/` directory, one f
 | result.resultStatus | Institution status field | Response | Success/failure/processing | Agreed result-code mapping | Unknown must not become success | Platform result-code configuration |
 | paymentId | Institution transaction ID | Response | Actual response | Do not substitute request ID | Contract-specific missing-value handling | Institution example |
 
-This is a table structure, not invented institution fields or requiredness rules. If SDK JavaDoc, institution protocol and confirmed business contracts conflict, ask the platform; do not silently reconcile them into different semantics.
+Verify paths and types against the bundled JAR. Prefer no-argument construction with setters or a supported builder. Avoid positional constructors from older SDK builds. If two sources conflict, report the exact field and conflicting rules.
 
 ## 3. Outbound request implementation order
 
-1. In `validate`, check fields actually required by the operation. Distinguish null objects, empty strings and absent values. Errors should identify the field without including complete card data.
-2. In `mapRequestBody`, construct the institution payload while preserving amount, time and identifier semantics. Do not serialize the entire SDK request directly to the institution.
+1. Select the confirmed protocol, validate operation-specific requirements and call `prepareRoute` before mapping. Distinguish null objects, empty strings and absent values. Errors should identify the field without including complete card data.
+2. Map only contracted fields into the institution payload. For `order.goods[]` create one target element per source element and populate all of its fields together. Preserve order and distinguish an absent array from an empty one when required.
 3. Return dynamic-path business values from `mapUrlParameters`; the platform still owns the domain and path template.
 4. Use transport customization for institution-approved headers, Query, Form and HTTP method.
 5. Compute security values from the exact content that will be sent. Recompute digests/signatures after changing the body.
 6. After platform transport, verify/decrypt according to the protocol before mapping the readable body into a standard response.
 
-The template calls `mapUrlParameters` only when the prepared path contains placeholders. `mapRequestBody` can return null for bodyless requests. For exact text, use `ChannelOutboundRequest.setRawBody` as described in the [HTTP guide](06-routing-and-http.md).
+The full template calls `mapUrlParameters` only when the prepared path contains placeholders. `mapRequestBody` can return null for bodyless requests. For exact text, use `ChannelOutboundRequest.setRawBody` as described in the [HTTP guide](06-routing-and-http.md).
 
 ## 4. Key field rules
 
@@ -39,6 +36,9 @@ The template calls `mapUrlParameters` only when the prepared path contains place
 | Identifiers | paymentRequestId is distinct from paymentId; refundRequestId from refundId | Request identifiers and transaction identifiers are not interchangeable |
 | Time | Most fields are String | Java types do not establish format or timezone; confirm the contract before conversion |
 | Boolean/mode | PaymentMethodMetadata.is3DSAuthentication is Boolean; PaymentFactor.isAuthorization is String | Do not infer types from names or conflate authentication and authorization |
+| Payment inquiry | `InquiryPaymentRequest.transactionType` is a string. `TransactionType.PAY` identifies non-card payments and is distinct from `PAYMENT` | Use the actual operation and original identifier. Test capture and cancellation queries separately |
+| Capture | `CaptureRequest.captureMode` is a string, `MANUAL` or `AUTOMATIC` | Map the agreed mode and this capture’s amount. Keep the original authorization reference separate |
+| 3DS challenge | `InitPaymentResponse.normalUrl`, `redirectMethod` and `redirectParams` | Preserve POST fields as a string map. An omitted method defaults to GET. See [browser returns](07-notifications-and-callbacks.md#6-acs-browser-callback) |
 | Transparent information | Most declared transparentInfo fields are JSON-object Strings; AuthorizeRequest uses Map<String,String>; PayRequest and InitPaymentRequest have no such field | Use declared capabilities only; putTransparentInfo preserves other members. Upstream owns cross-operation persistence |
 | Merchant | Merchant under Order.merchant has no merchantId field | Security requests use ChannelRequestContext.current().getMerchantId(); do not invent business DTO getters |
 | Routing fields | Platform populates BaseChannelRequest.domain/path/channelCode | Do not emit them as institution business body fields or overwrite them |
@@ -55,7 +55,7 @@ Transaction lifecycle information also appears in `InquiryRefundResponse.refundS
 Determine institution success codes and result mappings in the selected customization. Implement response mapping per API:
 
 - Only confirmed institution success criteria may produce the corresponding standard success combination.
-- When platform mapping is needed, select the SDK [ResultCodeApi](reference/models/ResultCodeApi.md) constant directly in that SPI. For example, the `initPayment` customization calls `resultMapper.map(code, message, ResultCodeApi.INIT_PAYMENT)`. If it calls the service directly, use `resultCodes.mapping(channelCode, code, message, ResultCodeApi.INIT_PAYMENT.getCode())`. Mock the same key in tests.
+- When platform mapping is needed, select the SDK [ResultCodeApi](reference/models/ResultCodeApi.md) constant directly in that SPI. For `initPayment` call the injected `resultCodes.mapping(channelCode, code, message, ResultCodeApi.INIT_PAYMENT.getCode())`. Where the SDK delegate is already registered, `ResultCodeHelper.mapping(channelCode, code, message, ResultCodeApi.INIT_PAYMENT)` accepts the enum. Assert the exact operation key in tests.
 - Handle null, unknown institution codes and platform query failures explicitly; do not fabricate success.
 - The platform fallback for a missing mapping is unknown, not an institution success code.
 
@@ -75,13 +75,12 @@ Do not hide problems by:
 
 `ChannelHttpResult.rawBody` is the original response text; `body` is text after security processing. Use the appropriate version for mapping and the protocol-required original content for verification.
 
-## 7. Example validation is not standard requiredness
+## 7. Same-call transparent information
 
-CLI validate hooks provide only null-request protection and unfinished implementation hooks; they do not implement business-required field checks automatically. Implement these checks from each method page and the confirmed institution contract. Do not reuse one operation's query criteria for another.
-Field references distinguish source types from business rules; template examples are not universal protocols.
+`InquiryRefundRequest` can carry an upstream JSON object string. `RefundResponse` and `CancelResponse` can return one. Use `putTransparentInfo` for individual approved values. `AuthorizeRequest` uses a string map. Avoid wholesale copies of institution payloads.
 
-Evidence: CLI SPI templates and protocol extension hooks, ChannelInvocationTemplate, SDK Result/Amount and request/response classes.
+The full invocation template already runs both SDK helpers. In SPI-only implementations call `TransparentInfoSupport.capture(request)` before any network side effect and `TransparentInfoSupport.mergeInto(snapshot, response)` after response mapping. Invalid request JSON fails before transport. With a snapshot, explicit response keys win, including null, and malformed response JSON falls back to the snapshot. This is a shallow merge. Upstream owns persistence across operations.
 
-## Same-call transparent information
+## 8. Verify the generated implementation
 
-The invocation template validates and snapshots a declared request value with `TransparentInfoSupport.capture` before the institution call, then calls `mergeInto` after response mapping. This is a shallow merge: explicit response keys, including null, take precedence over the request snapshot. Models without the capability are unchanged. Invalid request JSON fails before the call; invalid response JSON falls back to the request snapshot without changing the business result. It neither stores cross-request state nor recovers historical payment context for an asynchronous notification.
+Use synthetic fixtures and mocked platform services. Assert the final outbound body, query, path and headers, then compare the returned DTO with expected values. Check missing mandatory fields, exact amount conversion, two different array elements, unknown and pending statuses, malformed or unsigned responses where verification is required, and confirmed non-2xx handling. For transparent data test key collisions, unrelated keys, invalid input before HTTP and calls without a snapshot. Check [notification acknowledgment](07-notifications-and-callbacks.md) separately.

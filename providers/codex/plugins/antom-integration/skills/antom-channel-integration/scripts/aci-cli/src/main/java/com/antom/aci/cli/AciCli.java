@@ -17,7 +17,7 @@ import picocli.CommandLine.Model.CommandSpec;
 
 /** ACI project generation and local delivery commands. */
 @Command(name = "aci", mixinStandardHelpOptions = true, version = "aci 0.1.0 (AIS SDK 1.5.5)",
-        subcommands = {AciCli.Init.class, AciCli.Package.class})
+        subcommands = {AciCli.Init.class, AciCli.Implement.class, AciCli.Prepare.class, AciCli.Package.class})
 public final class AciCli implements Runnable {
     @Spec
     private CommandSpec command;
@@ -109,6 +109,42 @@ public final class AciCli implements Runnable {
             Map<String, Object> result = new ProjectGenerator().generate(spec, base, output, dryRun, spiOnly);
             print(command.commandLine().getOut(), result, json);
             return 0;
+        }
+    }
+
+    /** Apply validated template code to untouched SPI stubs, then let the agent finish the wire protocol. */
+    @Command(name = "implement", mixinStandardHelpOptions = true,
+            description = "Write mapping, security and test sources into the current SPI-only project")
+    static class Implement implements Callable<Integer> {
+        @Option(names = "--project", defaultValue = ".", description = "Existing generated project")
+        Path project;
+        @Option(names = "--rules", description = "Non-secret fieldMappings and/or security rules")
+        Path rules;
+        @Option(names = "--dry-run", description = "Validate and show edits without writing")
+        boolean dryRun;
+        @Option(names = "--json", description = "Write one result object to stdout")
+        private boolean json;
+        @Spec
+        private CommandSpec command;
+
+        Map<String, Object> execute() throws Exception {
+            return AdapterImplementation.apply(project, rules, dryRun);
+        }
+
+        @Override
+        public Integer call() throws Exception {
+            print(command.commandLine().getOut(), execute(), json);
+            return 0;
+        }
+    }
+
+    /** Preserve the old, isolated preview for callers that explicitly request it. */
+    @Command(name = "prepare", mixinStandardHelpOptions = true, hidden = true,
+            description = "Generate isolated reference sources only")
+    static final class Prepare extends Implement {
+        @Override
+        Map<String, Object> execute() throws Exception {
+            return ImplementationReference.prepare(project, rules, dryRun);
         }
     }
 

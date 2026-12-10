@@ -23,15 +23,27 @@
     "version": "1.5.5",
     "javaVersion": "8"
   },
+  "sourceRevisions": {
+    "platform": "645c9e547eaa9a2b7cff94d10783c96b927579b8",
+    "branch": "kicc-channel-integration",
+    "historical": {
+      "platform": "ff3fafe",
+      "scaffolds": "c2fc32546378773d0646643d6614920091cfd5e0",
+      "scaffoldsBranch": "expand_route_key"
+    },
+    "scaffolds": "bac2f21c35ba10bb3a3bede2da60fd0978eb84f7",
+    "scaffoldsBranch": "kicc-channel-integration"
+  },
   "artifactBaseline": {
-    "sdkJarSha256": "7685f8e399588b514ac69007e84f61c02dc6fa6d89b362742c9007178135a8de",
+    "sdkJarSha256": "70896c060a868157e38825084720c1940f32d7638719f08b11fee81f8ff09115",
     "consumerPomSha256": "edf1c5dc825e96d014c5a2752b49f5621a4354da9e94d9f9d8889a5c3e2fc794",
+    "sourceRevisionStatus": "The SDK source matches the recorded platform revision. The scaffold revision identifies the base of the adapter template.",
     "sourceRoot": "app/common/common-sdk/src/main/java",
-    "sourceTreeSha256": "3b9788f829303d717c089e0ae7b6564b5c7df91e116af8d1e78b3a69ffff1985",
+    "sourceTreeSha256": "117742a9c6a915d328d6dae4c0f613e47f8f916ce1e9ae4ef4a06ace32a7d2a4",
     "sourceTreeHashFormat": "SHA-256 of sorted UTF-8 records: source path + NUL + source SHA-256 + LF."
   },
-  "generatedFrom": "SDK 1.5.5 declarations and reviewed integration contracts. The artifactBaseline section identifies the bundled JAR and consumer POM.",
-  "asOf": "2026-11-27",
+  "generatedFrom": "Local platform and scaffold working trees based on the recorded sourceRevisions. The bundled 1.5.5 JAR and the catalogued source files are identified by artifactBaseline.",
+  "asOf": "2026-12-09",
   "requirednessPolicy": "No automatic requiredness is inferred for business DTOs. Consult source, runtime validators and confirmed channel contract.",
   "availabilityDefinitions": {
     "active": "Platform POST entry exists; each channel must register the capability and provide a matching implementation. Transaction entries are platform-facing, not public checkout APIs.",
@@ -383,7 +395,8 @@
       "sign": {
         "merchantId": "Required; business merchant ID only",
         "algorithm": "Required and included in the enabled algorithm allowlist",
-        "content": "Nonblank; no automatic trimming or reordering; RSA2Base64 requires Base64 input"
+        "content": "Nonblank; no automatic trimming or reordering; RSA2Base64 requires Base64 input",
+        "keyBase64": "Optional standard Base64 of the raw signing key bytes. Null selects the managed key. Blank or malformed input fails. merchantId remains required."
       },
       "verify": {
         "merchantId": "Required",
@@ -411,9 +424,10 @@
         "encoding": "HEX produces hexadecimal output; otherwise use Base64"
       },
       "queryKey": {
-        "merchantId": "Required",
-        "purpose": "Required; SIGN / VERIFY / ENCRYPT / DECRYPT",
-        "keyAlgorithm": "Required; see the key-category enumeration on this page"
+        "merchantId": "Required. Must match ChannelRequestContext.current().getMerchantId().",
+        "purpose": "Required. VERIFY uses SIGN and DECRYPT uses ENCRYPT. SIGN, ENCRYPT, AUTH, COMMON, PGP and SIGNANDENCRYPT use their own scenes.",
+        "keyAlgorithm": "Required. Use the IBCM registration algorithm, independent of the enabled signing algorithms.",
+        "keyType": "Optional. Omit to infer from purpose and algorithm. Query USER_NAME and PASSWORD separately using AUTH. Match the registered material type."
       }
     }
   },
@@ -516,11 +530,10 @@
       "documentation": "models/ChannelRoute.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.NoArgsConstructor"
       ],
-      "sourceSha256": "f903dda59610d7089c41b81e2d6ea672343d8d549a3a60a61dff9471715e5b0b"
+      "sourceSha256": "96f3fa0cfe51477b090db8fb056f5eac34e287051ca86cd95519f2e1e8bed407"
     },
     {
       "name": "ChannelRouteKey",
@@ -662,7 +675,7 @@
     {
       "name": "NotifyRouteOperation",
       "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.api.config.NotifyRouteOperation",
-      "description": "Standard notification and URL callback operation types used by the platform to select fixed iPay path templates.\n\n<p>Covers NotificationService notification types and the platform-owned ACS browser-return type.\nEach notification constant documents the mapping between route keys and SPI methods; ACS is not implemented by an adapter SPI. Types are not inferred from the message notifyType field.\niPay domains are platform-configured; path templates are maintained in platform code.\nA declared type does not mean that its notification endpoint is exposed or its SPI is registered for a channel.</p>",
+      "description": "The platform selects fixed iPay paths for notifications and browser returns using these operation names. The online-bank browser return uses OPERATION_ONLINE_BANK_URL_CALLBACK (onlineBankUrlCallback). Both ACS and online-bank browser returns bypass adapter SPIs. Notification routes still require explicit platform registration.",
       "extends": [],
       "fields": [],
       "methods": [],
@@ -672,7 +685,7 @@
       "documentation": "models/NotifyRouteOperation.md",
       "implements": [],
       "imports": [],
-      "sourceSha256": "5babd01e7d66218a21579637124be70c00bb7a55f7c2744ed9d573113191226b"
+      "sourceSha256": "378eb90946d694c4e06b41c88dd55dcaeba9ed520e63d11a628dbb04a62db245"
     },
     {
       "name": "ResultCodeApi",
@@ -1145,7 +1158,7 @@
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Result"
       ],
-      "sourceSha256": "c93af4462dce5b88d32d3948f3d6e6db2ad1f765f63d68bfc44a99d874842fc5"
+      "sourceSha256": "396da771b03aa7ddb6807c0d8e27df7e70d9e3b3b5a728d4ad0fcbddb5f11588"
     },
     {
       "name": "ChannelFacade",
@@ -1366,7 +1379,7 @@
     {
       "name": "NotifyFacade",
       "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.api.facade.NotifyFacade",
-      "description": "Channel notification entry points, shared webhook and ACS browser return.",
+      "description": "Channel notification entry points, shared webhook, ACS and online-bank browser returns.",
       "extends": [],
       "fields": [],
       "methods": [
@@ -1513,6 +1526,42 @@
               "type": "Map<String, String>"
             }
           ]
+        },
+        {
+          "name": "acsUrlCallback",
+          "returnType": "AcsUrlCallbackResponse",
+          "defaultMethod": false,
+          "description": "Forward the ACS query parameters and JSON body to iPay. For a form submission, the platform serializes the form fields as JSON.",
+          "parameters": [
+            {
+              "name": "parameters",
+              "type": "Map<String, String[]>"
+            },
+            {
+              "name": "headers",
+              "type": "Map<String, String>"
+            },
+            {
+              "name": "transparentInfo",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "urlCallback",
+          "returnType": "AcsUrlCallbackResponse",
+          "defaultMethod": false,
+          "description": "Forward online-bank browser query parameters and return the iPay redirect information.",
+          "parameters": [
+            {
+              "name": "parameters",
+              "type": "Map<String, String[]>"
+            },
+            {
+              "name": "headers",
+              "type": "Map<String, String>"
+            }
+          ]
         }
       ],
       "enumValues": [],
@@ -1525,7 +1574,7 @@
         "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.response.NotifyResponse",
         "java.util.Map"
       ],
-      "sourceSha256": "3dc8b98d1c36b4f8a69527340f5055c42f90e61c6ed89e0fc1d6c20a2ce7c50a"
+      "sourceSha256": "f09bcb6e451b7f90a57ff2d53504b0c7dbdd8130f66bc06541d082bbac78265b"
     },
     {
       "name": "ChannelNotificationReply",
@@ -1613,7 +1662,7 @@
     {
       "name": "IpayGatewayService",
       "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.api.gateway.IpayGatewayService",
-      "description": "Forwards trading notifications to iPay and returns the string responseText from a successful gateway response.",
+      "description": "Forward notifications to iPay for acknowledgment or obtain the redirect address for an ACS or online-bank browser return.",
       "extends": [],
       "fields": [],
       "methods": [
@@ -1712,6 +1761,42 @@
               "type": "AcsUrlCallbackRequest"
             }
           ]
+        },
+        {
+          "name": "invokeAcsCallBackUrlPost",
+          "returnType": "AcsUrlCallbackResponse",
+          "defaultMethod": false,
+          "description": "POST the channel JSON as a transparentInfo string in the iPay request body.",
+          "parameters": [
+            {
+              "name": "identity",
+              "type": "IpayChannelIdentity"
+            },
+            {
+              "name": "request",
+              "type": "AcsUrlCallbackRequest"
+            },
+            {
+              "name": "transparentInfo",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "invokeOnlineBankUrlCallback",
+          "returnType": "AcsUrlCallbackResponse",
+          "defaultMethod": false,
+          "description": "Send the online-bank business query parameters to iPay using GET and return the redirect information.",
+          "parameters": [
+            {
+              "name": "identity",
+              "type": "IpayChannelIdentity"
+            },
+            {
+              "name": "request",
+              "type": "OnlineBankUrlCallbackRequest"
+            }
+          ]
         }
       ],
       "enumValues": [],
@@ -1721,6 +1806,7 @@
       "implements": [],
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.api.gateway.request.AcsUrlCallbackRequest",
+        "com.alipay.iacqintegrationhub.channel.sdk.api.gateway.request.OnlineBankUrlCallbackRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.api.gateway.response.AcsUrlCallbackResponse",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.CancelNotifyRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.CaptureNotifyRequest",
@@ -1728,7 +1814,7 @@
         "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.RefundNotifyRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.response.NotifyResponse"
       ],
-      "sourceSha256": "810925bde457730a4424f4a3c9b68e76722557ad8659bed5b0a8f2dcc89818d1"
+      "sourceSha256": "a3bfaf5f709b9398bcb0e0f14b4cdf3a2df2911b3535d5654c5395e920940c40"
     },
     {
       "name": "AcsUrlCallbackRequest",
@@ -1765,18 +1851,48 @@
       "implements": [],
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseIpayRequest",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "4e535eb64f7c90d095f1c2e167c8560861c64be38aac65135e8e87b590b9b839"
+      "sourceSha256": "ab712e9f50925caa16156801af83fd13234afc0341332497bed1adb099f1ee06"
+    },
+    {
+      "name": "OnlineBankUrlCallbackRequest",
+      "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.api.gateway.request.OnlineBankUrlCallbackRequest",
+      "description": "Browser return from an online bank. The platform sends the business query parameters to iPay and uses the returned redirect URL.",
+      "extends": [
+        "BaseIpayRequest"
+      ],
+      "fields": [
+        {
+          "name": "queryParameters",
+          "type": "Map<String, String[]>",
+          "description": "Preserve all values for repeated business query parameters.",
+          "annotations": [],
+          "initializer": "Collections.emptyMap()"
+        }
+      ],
+      "methods": [],
+      "enumValues": [],
+      "kind": "class",
+      "source": "app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/api/gateway/request/OnlineBankUrlCallbackRequest.java",
+      "documentation": "models/OnlineBankUrlCallbackRequest.md",
+      "implements": [],
+      "imports": [
+        "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseIpayRequest",
+        "lombok.Getter",
+        "lombok.Setter",
+        "java.util.Collections",
+        "java.util.Map"
+      ],
+      "sourceSha256": "7d343dc995ee41adebcf565414e9636fe10f36f32a3be0de655439fa9e2c573b"
     },
     {
       "name": "AcsUrlCallbackResponse",
       "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.api.gateway.response.AcsUrlCallbackResponse",
-      "description": "ACS URL callback response object.",
+      "description": "Gateway result and redirect address for an ACS or online-bank browser return.",
       "extends": [
         "BaseResponse"
       ],
@@ -1802,13 +1918,12 @@
       "implements": [],
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "cb2c1814df4fcc969200a24921f944498523b484660b5e6bbda4496fc87ab6c0"
+      "sourceSha256": "6bda2b919b8bcb776d558c0f43f5fba7cb3ef97bc3123b9015510ff5f8f8acea"
     },
     {
       "name": "ContentType",
@@ -1918,13 +2033,12 @@
       "documentation": "models/HttpRequest.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
         "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder",
         "java.util.Map"
       ],
-      "sourceSha256": "403e3a675b667050a46603c75911cb1c79332330ea6377e6a48cdec342f99a88"
+      "sourceSha256": "0bd4fbd185d769b84df70bb5dcb171fcbfda1d79107147296820fe20104cd479"
     },
     {
       "name": "HttpResponse",
@@ -1978,13 +2092,12 @@
       "documentation": "models/HttpResponse.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
         "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder",
         "java.util.Map"
       ],
-      "sourceSha256": "66a91e69771d5b5a1c8a8ec9a1e76a1505398939892fe9eb52021d84bbb8d462"
+      "sourceSha256": "e8f8d2682d503026ec728d1bc376aa8054bd7eb21eab3ba5a7296e66ddf09ea5"
     },
     {
       "name": "PlatformChannelHttpService",
@@ -2507,12 +2620,11 @@
       "documentation": "models/ServiceDigest.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "4cae9b5f50836f4731f6128599424501d64de179870b5487bf5dfaec7bc9e54f"
+      "sourceSha256": "fba3c35324ee467387d63c42218563725aeb923fabaa099cd52df9043dfbc4a0"
     },
     {
       "name": "MessageService",
@@ -2577,7 +2689,7 @@
     {
       "name": "PlatformChannelSecurityService",
       "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.api.security.PlatformChannelSecurityService",
-      "description": "Platform security operations using the latest active merchant key.\nAdapters compose canonical text; the platform owns subject construction and key lookup.\nEach operation has a dedicated request and does not accept historical key versions.",
+      "description": "Adapters compose canonical text. The platform manages key lookup for the active merchant. Only sign accepts an optional caller-supplied key. Historical key versions cannot be selected.",
       "extends": [],
       "fields": [],
       "methods": [
@@ -2585,7 +2697,7 @@
           "name": "sign",
           "returnType": "String",
           "defaultMethod": false,
-          "description": "Select the latest signing key and delegate signature calculation to IBCM.\n\n@param request merchant, signing algorithm and exact canonical text\n@return unchanged IBCM signature: HMAC_SHA256 uses lowercase HEX;\n        current other enabled algorithms use Base64",
+          "description": "Sign the exact canonical text with the supplied Base64 key or the latest managed signing key. The merchant is required in both cases. Keep the signature in its native algorithm format.",
           "parameters": [
             {
               "name": "request",
@@ -2645,7 +2757,7 @@
           "name": "queryKey",
           "returnType": "SecurityKeyMaterial",
           "defaultMethod": false,
-          "description": "Obtain one latest active key for custom in-process calculation, preserving the platform request context.\nMissing material throws instead of returning null. Returned version is metadata, not a selector.\nMaterial retains its stored format and must never be logged, persisted by the adapter or sent in a message.\n@param request merchant, computation purpose and key classification\n@return one key material for local custom calculation",
+          "description": "Look up one latest active item for the current merchant. An explicit keyType selects the registration. Otherwise the platform infers the type from purpose and algorithm. For AUTH credentials, query USER_NAME and PASSWORD separately. Missing material throws. Never log, persist or transmit the returned value as part of a business payload.",
           "parameters": [
             {
               "name": "request",
@@ -2660,7 +2772,7 @@
       "documentation": "models/PlatformChannelSecurityService.md",
       "implements": [],
       "imports": [],
-      "sourceSha256": "c25eb28e2e98493066c7afe68e9aa1082bc0a83092dccab12b68216e9e38a1a1"
+      "sourceSha256": "362d83111ca5b63ca486bbef906bf261c2b4b1cc71f26170bba402080bf886a3"
     },
     {
       "name": "SecurityCipherAlgorithm",
@@ -2903,9 +3015,10 @@
       ],
       "imports": [
         "lombok.*",
+        "lombok.experimental.SuperBuilder",
         "java.io.Serializable"
       ],
-      "sourceSha256": "faea5c52525cdf2949970cfd91d56666637c1bf238750d874f1d8ee9e0da7230"
+      "sourceSha256": "5edccde0a6cf90dd67a9121ef82bd40cbf639a51744e38860743de5e141975f8"
     },
     {
       "name": "SecurityCipherType",
@@ -2982,9 +3095,10 @@
       ],
       "imports": [
         "lombok.*",
+        "lombok.experimental.SuperBuilder",
         "java.io.Serializable"
       ],
-      "sourceSha256": "9ba88ed9007776dd1e3aa987853a07aa9ae29576e1d19a8da3d26e6c92fea5d5"
+      "sourceSha256": "d973d96cb4c64bc7113a6b30b046d9e3c2dc4eb142dd92c0ff0cf2270bc9a514"
     },
     {
       "name": "SecurityDigestAlgorithm",
@@ -3057,9 +3171,10 @@
       ],
       "imports": [
         "lombok.*",
+        "lombok.experimental.SuperBuilder",
         "java.io.Serializable"
       ],
-      "sourceSha256": "6f8c2af0985ba8a5438cdf380166a1377e5c36af32cadf02013c2ac77871e87e"
+      "sourceSha256": "40e093264cd45e9f64669a800571a3485fbabcbee89f0996c3d565586b01a80b"
     },
     {
       "name": "SecurityEncoding",
@@ -3136,14 +3251,15 @@
       ],
       "imports": [
         "lombok.*",
+        "lombok.experimental.SuperBuilder",
         "java.io.Serializable"
       ],
-      "sourceSha256": "3e6532d4858520455d2599f4e81e6104234735d4465af3339051251556708402"
+      "sourceSha256": "1df4426a1f6b3f6b6dfcd8c007bfacf492eaa2075a9acdabbab93db822a89030"
     },
     {
       "name": "SecurityKeyAlgorithm",
       "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyAlgorithm",
-      "description": "IBCM registration names supported by the platform's single-key lookup API.\nThis catalog does not enable the corresponding signing or encryption operation.\nDigest registrations query salt material; authentication registrations query a\nshared secret, not a username/password pair. The purpose selects SIGN or ENCRYPT.",
+      "description": "IBCM registration names for a single key lookup. A registration does not enable a signing or encryption operation. For AUTH credentials, query USER_NAME and PASSWORD separately using the registered algorithm.",
       "extends": [],
       "fields": [],
       "methods": [],
@@ -3393,6 +3509,66 @@
           "name": "ED25519",
           "arguments": [],
           "description": ""
+        },
+        {
+          "name": "RSA2Base64",
+          "arguments": [],
+          "description": ""
+        },
+        {
+          "name": "RSA512",
+          "arguments": [],
+          "description": ""
+        },
+        {
+          "name": "PGPSHA256",
+          "arguments": [],
+          "description": ""
+        },
+        {
+          "name": "ECC_P384v1",
+          "arguments": [],
+          "description": ""
+        },
+        {
+          "name": "ECC_P192v1",
+          "arguments": [],
+          "description": ""
+        },
+        {
+          "name": "PGP",
+          "arguments": [],
+          "description": ""
+        },
+        {
+          "name": "CMS_DESded",
+          "arguments": [],
+          "description": ""
+        },
+        {
+          "name": "CMS_RSA1",
+          "arguments": [],
+          "description": ""
+        },
+        {
+          "name": "CMS_RSA2",
+          "arguments": [],
+          "description": ""
+        },
+        {
+          "name": "CMS_RSA512",
+          "arguments": [],
+          "description": ""
+        },
+        {
+          "name": "RSA1_HEX",
+          "arguments": [],
+          "description": ""
+        },
+        {
+          "name": "SHA256withRSA_PSS",
+          "arguments": [],
+          "description": ""
         }
       ],
       "kind": "enum",
@@ -3400,7 +3576,7 @@
       "documentation": "models/SecurityKeyAlgorithm.md",
       "implements": [],
       "imports": [],
-      "sourceSha256": "0503e498c6d305f308162b8451afbfb6fe4624e9ebdaf2df30531094e29c0b20"
+      "sourceSha256": "f7e90a40b3c7c9fd93a63dd8c8eb1040b9721fad3133362cb1fd27956bd0866c"
     },
     {
       "name": "SecurityKeyMaterial",
@@ -3415,6 +3591,12 @@
           "annotations": []
         },
         {
+          "name": "codeType",
+          "type": "String",
+          "description": "Encoding metadata returned by IBCM. The value retains its stored format.",
+          "annotations": []
+        },
+        {
           "name": "keyVersion",
           "type": "String",
           "description": "Actual matched key version, retaining the provider's string representation; the SDK does not force integer conversion.",
@@ -3423,7 +3605,7 @@
         {
           "name": "keyType",
           "type": "SecurityKeyType",
-          "description": "Actual returned public/private/symmetric key type, selected by the platform according to purpose and algorithm.",
+          "description": "Explicitly requested material type or the type inferred by the platform.",
           "annotations": []
         },
         {
@@ -3443,14 +3625,15 @@
       ],
       "imports": [
         "lombok.*",
+        "lombok.experimental.SuperBuilder",
         "java.io.Serializable"
       ],
-      "sourceSha256": "872102979cbfa21a15e5b60dc32094ed70ec624812ea90762c9b3f15e2b5a833"
+      "sourceSha256": "2f5975ed358d533ef0bed48a186dd673565a3b0d0f4f86c28fb7c8992cf0191c"
     },
     {
       "name": "SecurityKeyPurpose",
       "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyPurpose",
-      "description": "Operation the adapter will perform after lookup; the platform converts it to a key scene and public/private key type.",
+      "description": "IBCM lookup scene. VERIFY uses SIGN and DECRYPT uses ENCRYPT. All other purposes use the scene of the same name.",
       "extends": [],
       "fields": [],
       "methods": [],
@@ -3458,22 +3641,42 @@
         {
           "name": "SIGN",
           "arguments": [],
-          "description": ""
+          "description": "Signing material."
         },
         {
           "name": "VERIFY",
           "arguments": [],
-          "description": ""
+          "description": "Verification material in the SIGN scene."
         },
         {
           "name": "ENCRYPT",
           "arguments": [],
-          "description": ""
+          "description": "Encryption material."
         },
         {
           "name": "DECRYPT",
           "arguments": [],
-          "description": ""
+          "description": "Decryption material in the ENCRYPT scene."
+        },
+        {
+          "name": "AUTH",
+          "arguments": [],
+          "description": "One authentication credential per lookup."
+        },
+        {
+          "name": "COMMON",
+          "arguments": [],
+          "description": "General-purpose material."
+        },
+        {
+          "name": "PGP",
+          "arguments": [],
+          "description": "PGP material."
+        },
+        {
+          "name": "SIGNANDENCRYPT",
+          "arguments": [],
+          "description": "Combined signing and encryption."
         }
       ],
       "kind": "enum",
@@ -3481,12 +3684,12 @@
       "documentation": "models/SecurityKeyPurpose.md",
       "implements": [],
       "imports": [],
-      "sourceSha256": "c6f41b2be8474f372ecd94c1606235ed1adae623ee89eaf2d8ef0c0bc2720d3a"
+      "sourceSha256": "1f0a3b7a26e32df3c6a47371a892c0a2a8ee96f00c5536c4efac1e2192980341"
     },
     {
       "name": "SecurityKeyRequest",
       "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyRequest",
-      "description": "Latest-key lookup for custom adapter calculation, without plaintext, internal subject or tenant fields.\nThe platform adds the AIS_ALIPAY_ prefix to the business merchant identifier.",
+      "description": "Look up one item for the merchant bound to the current adapter invocation. Use ChannelRequestContext.current().getMerchantId() without a subject prefix. The platform adds AIS_ALIPAY_.",
       "extends": [],
       "fields": [
         {
@@ -3498,13 +3701,19 @@
         {
           "name": "purpose",
           "type": "SecurityKeyPurpose",
-          "description": "Computation purpose used by the platform to select the key scene, type and owner.",
+          "description": "Purpose of the lookup. VERIFY uses the SIGN scene and DECRYPT uses ENCRYPT.",
           "annotations": []
         },
         {
           "name": "keyAlgorithm",
           "type": "SecurityKeyAlgorithm",
-          "description": "Key storage algorithm classification.",
+          "description": "Algorithm name registered with IBCM for this material.",
+          "annotations": []
+        },
+        {
+          "name": "keyType",
+          "type": "SecurityKeyType",
+          "description": "Select the registered material type. Omit to infer it from the purpose and algorithm. For AUTH credentials request USER_NAME and PASSWORD separately.",
           "annotations": []
         }
       ],
@@ -3517,18 +3726,17 @@
         "java.io.Serializable"
       ],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
         "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder",
         "java.io.Serializable"
       ],
-      "sourceSha256": "5725fe3064154e88b32bae17e3f37ae7df45d8463d099c0c71db1341a093326a"
+      "sourceSha256": "4095f8d1459c9df5239ac00d41f0056369c81892b1c6235c35f6836e9186de79"
     },
     {
       "name": "SecurityKeyType",
       "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyType",
-      "description": "Actual key type returned by the platform; adapters do not supply IBCM type codes.",
+      "description": "Material selected by one queryKey call. Use the exact registered type, including its case.",
       "extends": [],
       "fields": [],
       "methods": [],
@@ -3536,17 +3744,57 @@
         {
           "name": "PUBLIC_KEY",
           "arguments": [],
-          "description": ""
+          "description": "Compatibility alias for PUBLIC."
         },
         {
           "name": "PRIVATE_KEY",
           "arguments": [],
-          "description": ""
+          "description": "Compatibility alias for PRIVATE."
         },
         {
           "name": "SYMMETRIC_KEY",
           "arguments": [],
-          "description": ""
+          "description": "Symmetric material registered as SYMMETRIC_KEY."
+        },
+        {
+          "name": "USER_NAME",
+          "arguments": [],
+          "description": "Username for AUTH."
+        },
+        {
+          "name": "PASSWORD",
+          "arguments": [],
+          "description": "Password for AUTH."
+        },
+        {
+          "name": "PUBLIC",
+          "arguments": [],
+          "description": "Public key."
+        },
+        {
+          "name": "PRIVATE",
+          "arguments": [],
+          "description": "Private key."
+        },
+        {
+          "name": "SALT",
+          "arguments": [],
+          "description": "Salt."
+        },
+        {
+          "name": "SecretKey",
+          "arguments": [],
+          "description": "Symmetric material registered as SecretKey."
+        },
+        {
+          "name": "PRIVATE_PWD",
+          "arguments": [],
+          "description": "Private key password."
+        },
+        {
+          "name": "KEY_ID",
+          "arguments": [],
+          "description": "Key identifier."
         }
       ],
       "kind": "enum",
@@ -3554,7 +3802,7 @@
       "documentation": "models/SecurityKeyType.md",
       "implements": [],
       "imports": [],
-      "sourceSha256": "0bf65e4e1ebff2acb887804456869d952ccfaa7da5bbef8e4c9ed8bddd36c83b"
+      "sourceSha256": "74a9a8f75134445d733f08c935aaa65e1db6fe79a7bbd9e161e3c5ccbecac6b8"
     },
     {
       "name": "SecurityPgpCipherAlgorithm",
@@ -3748,13 +3996,12 @@
         "java.io.Serializable"
       ],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
         "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder",
         "java.io.Serializable"
       ],
-      "sourceSha256": "726633c24c76b7c95122265d08415626e6a370e2f33fd7b031eb93245ac56ee4"
+      "sourceSha256": "1a74cc13ad24937ba6298a5eba2afd233f276be0835809dec399d8fd84ff2feb"
     },
     {
       "name": "SecuritySignAlgorithm",
@@ -3855,7 +4102,7 @@
     {
       "name": "SecuritySignRequest",
       "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.api.security.SecuritySignRequest",
-      "description": "Signing input; the platform selects the latest merchant key.",
+      "description": "Signing input. Omit keyBase64 to use the latest managed signing key. A supplied key applies only to this signing call.",
       "extends": [],
       "fields": [
         {
@@ -3877,6 +4124,14 @@
           "annotations": [
             "@ToString.Exclude"
           ]
+        },
+        {
+          "name": "keyBase64",
+          "type": "String",
+          "description": "Standard Base64 of the raw signing key bytes. A null value selects the managed key. Never log or persist this field.",
+          "annotations": [
+            "@ToString.Exclude"
+          ]
         }
       ],
       "methods": [],
@@ -3891,7 +4146,7 @@
         "lombok.*",
         "java.io.Serializable"
       ],
-      "sourceSha256": "f24e275d82fc791ff2a4ae6971df0101a69e64aad58ce426fe8881765aef9624"
+      "sourceSha256": "ef615ac014670b7a083545f1b08fb4ce38f51100200af39b19c683b4870b11b2"
     },
     {
       "name": "SecurityVerifyRequest",
@@ -3938,9 +4193,10 @@
       ],
       "imports": [
         "lombok.*",
+        "lombok.experimental.SuperBuilder",
         "java.io.Serializable"
       ],
-      "sourceSha256": "cc6e7bbe2a67d03e4de1b85748031ebf2b4b0d2c2f26cd94d522adaa8b4a8d6c"
+      "sourceSha256": "07adb2b03b1a1f6d24cf5c9a6f44c009b691fb0c138bd6fcbded710586c78c05"
     },
     {
       "name": "CommonConstant",
@@ -4117,10 +4373,10 @@
       "documentation": "models/ActionFormType.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Getter"
+        "lombok.Getter",
+        "lombok.RequiredArgsConstructor"
       ],
-      "sourceSha256": "95e2d4c57087d57ad9d3fac61cbe5972f11ebcabc5de0cdfcbfd402bdbac354f"
+      "sourceSha256": "82266dfa6a72813b2ad1faca7da373e2f4c9774b18cb7346104d78f413118eb6"
     },
     {
       "name": "CaptureMode",
@@ -4170,10 +4426,10 @@
       "documentation": "models/CaptureMode.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Getter"
+        "lombok.Getter",
+        "lombok.RequiredArgsConstructor"
       ],
-      "sourceSha256": "728ac7476381a6524751a9505bd13eaa3653129cf9d6ab2d0f15e4d063e7021e"
+      "sourceSha256": "e920b26a530a7ec0aa581d0cf0d32b4caacc3de891831fa25bc46ffbc0e2538f"
     },
     {
       "name": "GrantType",
@@ -4223,10 +4479,10 @@
       "documentation": "models/GrantType.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Getter"
+        "lombok.Getter",
+        "lombok.RequiredArgsConstructor"
       ],
-      "sourceSha256": "065b1d70eb0c8ba58f2a6d61d02d382a61ee515841c818bca7540bdf5150f39e"
+      "sourceSha256": "c36814256bbab26bc052df96ede74d08b55024187ed1d590b5e35fb3437e716d"
     },
     {
       "name": "NotifyType",
@@ -4304,10 +4560,10 @@
       "documentation": "models/NotifyType.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Getter"
+        "lombok.Getter",
+        "lombok.RequiredArgsConstructor"
       ],
-      "sourceSha256": "9be01d3c4ecd0832951058e0e46d0e13d9e2d0638c2abaf5c09d68d248b8cf31"
+      "sourceSha256": "49f4e4d53b217ec24218eb9d82efbc99fdcd345eeaf50b6eae1c3bf2f4c6198f"
     },
     {
       "name": "PaymentMethodType",
@@ -4490,10 +4746,10 @@
       "documentation": "models/PaymentMethodType.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Getter"
+        "lombok.Getter",
+        "lombok.RequiredArgsConstructor"
       ],
-      "sourceSha256": "ab5aa38e121ba195215997fa91336ce4f71be9cef83e26e08d2a18749f7d2215"
+      "sourceSha256": "9c0c58c9708a4ccd188d75dbff6b901f217d2de587c2509586b5a3c6d13a2520"
     },
     {
       "name": "ResultStatusType",
@@ -4550,10 +4806,10 @@
       "documentation": "models/ResultStatusType.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Getter"
+        "lombok.Getter",
+        "lombok.RequiredArgsConstructor"
       ],
-      "sourceSha256": "437b9769fd9f061b3381157bd746dfd4726da214c5b48af41cb4a3b8c097fdd9"
+      "sourceSha256": "39c847b32d11d0a1228ef378c5c2c3fc8ab544f4a2597fb47aa87c90be29d428"
     },
     {
       "name": "TerminalType",
@@ -4610,10 +4866,10 @@
       "documentation": "models/TerminalType.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Getter"
+        "lombok.Getter",
+        "lombok.RequiredArgsConstructor"
       ],
-      "sourceSha256": "6ef7af3594db38e661c21d7a5209bb572e3a036484a40bc5542699777025732b"
+      "sourceSha256": "617b9df39a9dcf4ad92d21f2bd435fb3cb4ac5f8d97963ad23086db9f7f53ba9"
     },
     {
       "name": "TransactionStatusType",
@@ -4670,10 +4926,10 @@
       "documentation": "models/TransactionStatusType.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Getter"
+        "lombok.Getter",
+        "lombok.RequiredArgsConstructor"
       ],
-      "sourceSha256": "25b5f8c9b94ec1a26812a5c95000958ba368937c26b710f63ac04bc9477da91b"
+      "sourceSha256": "d704cff49d5732d5296eee98fc549270392c619740491747ce30ad83a40d0a25"
     },
     {
       "name": "TransactionType",
@@ -4751,6 +5007,13 @@
             "\"DEBIT_ADJUSTMENT\""
           ],
           "description": "Debit adjustment"
+        },
+        {
+          "name": "PAY",
+          "arguments": [
+            "\"PAY\""
+          ],
+          "description": "Non-card payment"
         }
       ],
       "kind": "enum",
@@ -4758,10 +5021,10 @@
       "documentation": "models/TransactionType.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Getter"
+        "lombok.Getter",
+        "lombok.RequiredArgsConstructor"
       ],
-      "sourceSha256": "f00dc6305bb9f44dd3dfa5c44ce5a6fb51e988465834ca4b37d3be7939753e24"
+      "sourceSha256": "262f0188005db3c947f54d298be4c2cd38d0801642b92ee21f47610a2f7ccbcd"
     },
     {
       "name": "ActionForm",
@@ -4783,12 +5046,11 @@
       "documentation": "models/ActionForm.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "c658e4bf1db08acf638092c2c58be9d8855254e60fc5b8742790a15e0440077c"
+      "sourceSha256": "76a15c279013af8c8deec5e99e4b8140e5b5a49192a18c34e6b5587bfaf9bd63"
     },
     {
       "name": "ChallengeActionForm",
@@ -4824,13 +5086,12 @@
       "documentation": "models/ChallengeActionForm.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "ff08b51da012469bdc9d79d89c0570a5aca833f6eb8a42720ce5b164c1fe632f"
+      "sourceSha256": "dfb0ef88f08664ea90ac45ddeb9d6e92886c9e4918eae8272a7a1de1326a44ac"
     },
     {
       "name": "PaymentCodeForm",
@@ -4861,13 +5122,12 @@
       "implements": [],
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.model.code.CodeDetail",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "dbcc8e83a6c33eb22787c3de97370cd0535c8d66424820ccd59f706402e07669"
+      "sourceSha256": "b6f9591fca4f37a6c343c1d8012c8add8269979e60328c29c12c55c0c79f0868"
     },
     {
       "name": "RedirectActionForm",
@@ -4909,13 +5169,12 @@
       "documentation": "models/RedirectActionForm.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "a83019471c2d5be1d59484168e8e5c43aee4b95f597abb7e4320e24f257bdc65"
+      "sourceSha256": "ffd227e66e527770bd7420e34fd668879bef70b03d59b87ca48d5965acb1871d"
     },
     {
       "name": "Address",
@@ -4967,12 +5226,11 @@
       "documentation": "models/Address.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "1669cd9078d68006f5468d6159e4998c3390ace3846668f28b1285ab3693dc54"
+      "sourceSha256": "9670983be1df0234487f9b30162a3d1967da1dfe9006792d42d3ab45dfe03c5d"
     },
     {
       "name": "Amount",
@@ -5000,12 +5258,11 @@
       "documentation": "models/Amount.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "5c4b448a4d61c65b28c8a729dca6f021cbf16be0733f0b028aec677f8ba35e51"
+      "sourceSha256": "9920d77b0697a9996d45173c4f430253821c7ead04a3ec4bdc8ab0f0f52539cb"
     },
     {
       "name": "BrowserInfo",
@@ -5051,12 +5308,11 @@
       "documentation": "models/BrowserInfo.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "3f35e743f542ad920f885546006d0466918610219d8c294eb0fc36183e7dde8e"
+      "sourceSha256": "e24ad53dac5b244b8d9b12468020cfd2113446d59f65ead6649baa4b9a06e799"
     },
     {
       "name": "Env",
@@ -5138,12 +5394,11 @@
       "documentation": "models/Env.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "b2791b703a5e569871bac1ef70d7f06585952de7702a296c5e1d9dea07708417"
+      "sourceSha256": "b6203c455ccb70afc3e0086d3ccad5c164bec71028f6b6c95806f1310fa0aa7e"
     },
     {
       "name": "Result",
@@ -5217,12 +5472,11 @@
       "documentation": "models/Result.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "2d84341caadd1f06d35814a7be75b84e09e6a19901fa5ddd9279371a67cccfb4"
+      "sourceSha256": "61290d84be472066a6cd543b446d8bbd2326b1eff24c642207653ae5033c95e8"
     },
     {
       "name": "UserName",
@@ -5262,12 +5516,11 @@
       "documentation": "models/UserName.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "f055448cfe505e182a103e913a4340971317dc930a732cacc9e44774f0d600fa"
+      "sourceSha256": "7746c68d17d731ca46be031be62d353a9356ad1a52c7331d90968b493a492172"
     },
     {
       "name": "CodeDetail",
@@ -5295,12 +5548,11 @@
       "documentation": "models/CodeDetail.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "2911d27325ed6482f7e63be6b13e148f5df6b63d09591e8344dcc44652151699"
+      "sourceSha256": "dbc302bee545248bd1ca14caab5ca25003b1217cc4538ca3d60b8e5a2c6354bb"
     },
     {
       "name": "AcquirerInfo",
@@ -5346,12 +5598,11 @@
       "documentation": "models/AcquirerInfo.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "3117aa552a5e1a8cacc37eca302c24ab6b1bcb5864d08cc702b671449a85d9ab"
+      "sourceSha256": "43cac27e3473d461571fb13f72559086668d882611a066cb5d4b7ca689af5951"
     },
     {
       "name": "Buyer",
@@ -5398,12 +5649,11 @@
       "implements": [],
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.UserName",
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "4064d39e656c63ad7d663c0909538e030d0f06bdb77807bcbaa29498c769faa5"
+      "sourceSha256": "63bf75113c179c26bba4f605fcbf336fd08d7cb5d067c0fa53dd0917441b0f56"
     },
     {
       "name": "CreditPayPlan",
@@ -5449,12 +5699,11 @@
       "documentation": "models/CreditPayPlan.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "64782d342fd0e2caffafb31c7cb7da33640f666066ce9a84f20e61647ec3d5fd"
+      "sourceSha256": "be42e47fe0822e5b77a8385a6783bbb02a48e56873a360e1277584a291426aaf"
     },
     {
       "name": "Good",
@@ -5513,12 +5762,11 @@
       "implements": [],
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Amount",
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "fb2e01b86077abb7b0ccf8426e78e113cdc1781f399ee8fe07d4bcc034adb040"
+      "sourceSha256": "ec9e86ae42db28eaaa4ace4a4f393e04e7008f836b9f3df33b8ac88dfd22bf2b"
     },
     {
       "name": "Merchant",
@@ -5582,12 +5830,11 @@
       "documentation": "models/Merchant.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "f7605a28979402faf5e678725a402d930945ec7c2d6668812067a5c5fca83510"
+      "sourceSha256": "6e114f2ca8b85b307455b3230c4ea6eca9ff1f6d07784738da87cc9bfc3a7186"
     },
     {
       "name": "Order",
@@ -5646,13 +5893,12 @@
       "implements": [],
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Amount",
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
         "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder",
         "java.util.List"
       ],
-      "sourceSha256": "7c7565ca05c7326277c0497147773a94501e56c85f4e5e56bcafd0a516c48e48"
+      "sourceSha256": "73faa8a7dc78585911b9b925687ecd4b87d37e34b425a558a21a2cd1c36ee63c"
     },
     {
       "name": "OrderCodeForm",
@@ -5698,12 +5944,11 @@
       "documentation": "models/OrderCodeForm.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "8f13ae6bbf5419ac991bfcf03b42ffd060090a93cfe9593a31c625e684c9eb80"
+      "sourceSha256": "510d3b92f9d73d55b8fda3d03a2b13c5a977fe7fdb7721ad5eb09bd090c87b63"
     },
     {
       "name": "PaymentFactor",
@@ -5785,12 +6030,11 @@
       "documentation": "models/PaymentFactor.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "8c480cb7b693ea61ae6811dfd27b53a780dfbe60bf35fa739a71639dd975463d"
+      "sourceSha256": "6dfffab3d814e1eba021f5883aead18139d4a0e3cea6a5660f5c49e8f2ec1fb8"
     },
     {
       "name": "PaymentMethod",
@@ -5818,12 +6062,11 @@
       "documentation": "models/PaymentMethod.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "f407de0871a798fe393a2f8171675cc8fedb51b0b9d8848200607b368bc1757b"
+      "sourceSha256": "b1e1d239e0c027ef0492bad78af146e0b64f5bb010f439e6f17005d3dc25229f"
     },
     {
       "name": "PaymentMethodMetadata",
@@ -6015,12 +6258,11 @@
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Address",
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.UserName",
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "facdfe476e4774c6e99623fd4d4933cf3454987286aa9fc7db84ad1d91127dca"
+      "sourceSha256": "c7cbaf619c121bedc6c7b79c5934559327a22b45ea3699981768bc7e7c201128"
     },
     {
       "name": "PaymentResultInfo",
@@ -6066,12 +6308,11 @@
       "documentation": "models/PaymentResultInfo.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "a1ab6e89c9f43f9db51b91c470c3d8676a186bcd9676327409d47609342224e9"
+      "sourceSha256": "863da58080440932c7bd1d0d186e7fbb03f4cd243f5500304d8e1760b126bc0a"
     },
     {
       "name": "Shipping",
@@ -6117,12 +6358,11 @@
       "documentation": "models/Shipping.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "ad69a6d2e45eb5b1c902838be5fc6684a02f766b01bc561d9d22236a07ee61a3"
+      "sourceSha256": "9d5571d9d0b290a215c349aed3bdb8f661a7de90d61a3cd7e521793cc6f09c56"
     },
     {
       "name": "ShippingAddress",
@@ -6174,12 +6414,11 @@
       "documentation": "models/ShippingAddress.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "291ec723715a7f002881ecd3483bb51714368880793518e4e94393f00489861d"
+      "sourceSha256": "779bb4118d8bd23c4dd8336471615ea85913c5821e099203f16051e4f10b4fa1"
     },
     {
       "name": "ShippingName",
@@ -6219,12 +6458,11 @@
       "documentation": "models/ShippingName.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "8a4ed99dc87e209bca78e35ae35e1e8cf27d5c9aca8d9c03c8e3b0d8bc1a1882"
+      "sourceSha256": "e904422778723a655f2de287ad07ae72a3357761d579034e982ba781bbfeb229"
     },
     {
       "name": "ThreeDSResult",
@@ -6306,12 +6544,11 @@
       "documentation": "models/ThreeDSResult.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "4d338562ddacc31279301e34e7ca81afd68b25543e88e01e185062fedbba9374"
+      "sourceSha256": "3bcc8ec7b628ba2b55cee223964aea47c730cc631586ca032348a552f68c7b39"
     },
     {
       "name": "Transaction",
@@ -6340,7 +6577,7 @@
         {
           "name": "transactionType",
           "type": "String",
-          "description": "Transaction type.",
+          "description": "Transaction type. See TransactionType for the SDK codes. PAY identifies a non-card payment.",
           "annotations": []
         },
         {
@@ -6399,12 +6636,11 @@
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Amount",
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Result",
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "04660dff50195a6d6b61e06af598c995e5d6e1b31ea1ce30c8e9ac451885f718"
+      "sourceSha256": "a87229e2255041e9facfab4be933377441b0fb5e23649a2563ec94feffa173c6"
     },
     {
       "name": "PspCustomerInfo",
@@ -6438,12 +6674,11 @@
       "documentation": "models/PspCustomerInfo.md",
       "implements": [],
       "imports": [
-        "lombok.AllArgsConstructor",
-        "lombok.Builder",
         "lombok.Data",
-        "lombok.NoArgsConstructor"
+        "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "ebf71589f2e2dc3d1c84dc4fd3b6f1b15646914b648fd6210a97bef01efcf122"
+      "sourceSha256": "e12877b29e4093da6808158fce070aa05f97a3371b0a0d9cf27e18325329a5e4"
     },
     {
       "name": "BaseChannelRequest",
@@ -6569,12 +6804,11 @@
       "implements": [],
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Result",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "34a17710be0c3adda01bdec8f6509dbaf4eec01f0c7fa8f1b91fc008bc860f07"
+      "sourceSha256": "194df759967e1af6f128e46005cf095d7c289dfcdcadb2e18f597cc2996e94b0"
     },
     {
       "name": "TransparentInfoResponse",
@@ -7074,13 +7308,12 @@
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Result",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseIpayRequest",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "35699ba2983f77f96e395d42b7eacacb0f4f845883b7a2d111438d42eab735f6"
+      "sourceSha256": "cb98b1eea5078ff0bc0db15e95790fdd80c0f380f4035a96735ba7665d2eeebe"
     },
     {
       "name": "CaptureNotifyRequest",
@@ -7131,13 +7364,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Amount",
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Result",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseIpayRequest",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "fa55840caf2c0fb69b490ce40fb7e51d9aa6da66ab8427435feb01f1e431e05e"
+      "sourceSha256": "796fd6449f45cca1bb6e48c0c82a5352c9693a60c49bb32a681aacd84ac26628"
     },
     {
       "name": "DisputeNotifyRequest",
@@ -7212,7 +7444,7 @@
     {
       "name": "PaymentNotifyRequest",
       "qualifiedName": "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.PaymentNotifyRequest",
-      "description": "Standard payment notification carrying the final card authorization result on the connected notifyPayment entry. Reserved notification methods also use this DTO.",
+      "description": "Payment result for card authorization (notifyPayment) or non-card redirect payment (notifyOnlineBankPayment). The browser return is a separate platform operation.",
       "extends": [
         "BaseIpayRequest"
       ],
@@ -7292,13 +7524,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentResultInfo",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseIpayRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "20cc6201b1b6d81ddc49a7da1ca529245cfb83cc0ebf6ae6bd1d2a845f01fe18"
+      "sourceSha256": "e8c6eadb80584df9c9db717e25b3e84a11ddf8b826cd324316dfde62eea8022b"
     },
     {
       "name": "RefundNotifyRequest",
@@ -7361,13 +7592,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Amount",
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Result",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseIpayRequest",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "685bf310bdb82844d82c993e6093b7e13b81cf60da436e7bef2c7880d989072a"
+      "sourceSha256": "0f8f746961020fffa6712ce627beedafb414ebd0d34e88d882126542dd95e7bc"
     },
     {
       "name": "UnifiedNotificationRequest",
@@ -7448,13 +7678,12 @@
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Result",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "96864be141ae74af4714d4aec1ba8a8f0bce7088f8056b1b86c416c51355735c"
+      "sourceSha256": "5aed83eeea014f22e1c2eb76998481972170b1c85bde156300e763d3dc986244"
     },
     {
       "name": "NotificationAck",
@@ -7499,11 +7728,11 @@
       "imports": [
         "lombok.Builder",
         "lombok.Data",
-        "lombok.AllArgsConstructor",
         "lombok.NoArgsConstructor",
+        "lombok.experimental.SuperBuilder",
         "java.util.Map"
       ],
-      "sourceSha256": "14898aaa9e08a7625eeef7e67f92cc2fd191375da903dbe0109adbfeb5ab52ea"
+      "sourceSha256": "4aaafc1f147a13d6aa9b3c21b6ba6adec86eb9e3be4a0fdd76b68578f3537cc8"
     },
     {
       "name": "NotifyResponse",
@@ -7528,13 +7757,12 @@
       "implements": [],
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "c8610b30ef0cf12570cc7e3d3376bccdee4a174fe8e285697327de79ecd29d24"
+      "sourceSha256": "817a27e7200f6e69f35ef9ea5c9b284da69af27e2eeece6e7b189a2345bce73f"
     },
     {
       "name": "PaymentService",
@@ -7729,13 +7957,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentMethod",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "11056ac932d076e5d8126fa60ad147174d042e7aa1ad08d00dc2bc11926ef1ed"
+      "sourceSha256": "bbbd84216c288a38d9d58a1a3c4085381d289b87ce6794d05693dae22eecf064"
     },
     {
       "name": "AuthorizeRequest",
@@ -7839,7 +8066,6 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentMethod",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
@@ -7847,7 +8073,7 @@
         "java.util.LinkedHashMap",
         "java.util.Map"
       ],
-      "sourceSha256": "9d834820e46619b89cd0174e75fcfe85061d15dc09cb27f4c369889d72745a49"
+      "sourceSha256": "0c6bff16055e4b5a997630fe5097ffc0ba2e6047ed7e548ca6424f4a5c365d70"
     },
     {
       "name": "CancelRequest",
@@ -7917,13 +8143,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.api.json.JsonUtil",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "ebf3f6f4a0ad72ecf068e0e3a37fe76af05ca158cfffec0786d0a7d7b97d8e89"
+      "sourceSha256": "30b08d01cc41aedddfe0de27e8c6e36a548248e52137f046b69647e377b0033d"
     },
     {
       "name": "CaptureRequest",
@@ -8007,13 +8232,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Amount",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "604a63a0cda8be4dfff748782e5d2d33483b7e8735c2dba66b4529083ac9f2aa"
+      "sourceSha256": "aaff6a40a704271890332d476192d9dbae409a3cb397c7c5e448af567858da22"
     },
     {
       "name": "InitPaymentRequest",
@@ -8091,13 +8315,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentFactor",
         "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentMethod",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "f43eb6d30d517044c1b4d94830165d339290a7321d045cafff07a344f800c44d"
+      "sourceSha256": "83b728a13b5597060dd07c12585de18a4f2041b761812dac886e71a572c91988"
     },
     {
       "name": "InquiryPaymentRequest",
@@ -8122,7 +8345,7 @@
         {
           "name": "transactionType",
           "type": "String",
-          "description": "Transaction type.",
+          "description": "Transaction type. See TransactionType for the SDK codes. Use PAY for a non-card payment, PAYMENT for a card authorization, CAPTURE for a capture and CANCEL for a cancellation. Query a refund through inquiryRefund.",
           "annotations": []
         },
         {
@@ -8161,13 +8384,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.api.json.JsonUtil",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "987a17f7b2f22c64e26abdf46f87a76561c1fffbfce18fe54e6f03e6196a54d0"
+      "sourceSha256": "2c8b8596e746a1104bd6233896fa5ec4de7e22073f860fa252d8a9fde5802f16"
     },
     {
       "name": "PayRequest",
@@ -8245,13 +8467,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentFactor",
         "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentMethod",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "71c6b25eb49baeadd07879bfb62eb44899008be9e03039ea6f8709227ffd05aa"
+      "sourceSha256": "6e73915f6b7303e3b6197eea3a8d43546b6c9db1ee79b9e385715ce367eb90fe"
     },
     {
       "name": "AuthenticateAuthorizeResponse",
@@ -8323,13 +8544,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentResultInfo",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "fedfdc8b645d04f1129448a17bbfb35a6d2ee8d393b469071e5f17c1aef4258a"
+      "sourceSha256": "9a1e4948f1d368786be858897278a55f1a77af13239aedb3c5a837ef50af4671"
     },
     {
       "name": "AuthorizeResponse",
@@ -8428,21 +8648,49 @@
       "extends": [
         "BaseResponse"
       ],
-      "fields": [],
-      "methods": [],
+      "fields": [
+        {
+          "name": "transparentInfo",
+          "type": "String",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "annotations": []
+        }
+      ],
+      "methods": [
+        {
+          "name": "putTransparentInfo",
+          "returnType": "void",
+          "defaultMethod": false,
+          "description": "Add or replace one literal key while preserving other JSON-object members. Empty content is treated as an empty object; parsing or serialization failure preserves the original field and throws. The value may be null, an object or an array.",
+          "parameters": [
+            {
+              "name": "key",
+              "type": "String"
+            },
+            {
+              "name": "value",
+              "type": "Object"
+            }
+          ]
+        }
+      ],
       "enumValues": [],
       "kind": "class",
       "source": "app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/spi/payment/response/CancelResponse.java",
       "documentation": "models/CancelResponse.md",
-      "implements": [],
+      "implements": [
+        "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse"
+      ],
       "imports": [
+        "com.alipay.iacqintegrationhub.channel.sdk.api.json.JsonUtil",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
+        "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "526020dcca0d954ec20347b72028d7d57f4d62092a7083fc142c88d48057ac7d"
+      "sourceSha256": "effab279da89436190f947cbd163facf5ea6de37fdb6b31a777024f457118e89"
     },
     {
       "name": "CaptureResponse",
@@ -8501,13 +8749,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Amount",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "3d1e2e3ba8199b1f2d5ae8813db1489005258a473acb4fecd34ed36d04ac32e9"
+      "sourceSha256": "ffa26b0b74c60c299a016c07c8c564e7ab17a8e390f216c97d5dbcff588b254f"
     },
     {
       "name": "InitPaymentResponse",
@@ -8538,7 +8785,7 @@
         {
           "name": "normalUrl",
           "type": "String",
-          "description": "Normal URL.",
+          "description": "Destination URL for the browser redirect. Use redirectMethod and redirectParams to describe the request.",
           "annotations": []
         },
         {
@@ -8557,6 +8804,18 @@
           "name": "transparentInfo",
           "type": "String",
           "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "annotations": []
+        },
+        {
+          "name": "redirectMethod",
+          "type": "String",
+          "description": "HTTP method for opening normalUrl.",
+          "annotations": []
+        },
+        {
+          "name": "redirectParams",
+          "type": "Map<String, String>",
+          "description": "Parameters sent with the redirect to normalUrl.",
           "annotations": []
         }
       ],
@@ -8592,13 +8851,13 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentResultInfo",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
-        "lombok.experimental.SuperBuilder"
+        "lombok.experimental.SuperBuilder",
+        "java.util.Map"
       ],
-      "sourceSha256": "7213e734e178742d6ce8d312fc3db62cf9a84a4fb983a6e2a2f6ae324897c721"
+      "sourceSha256": "f6a71e5fdffec10075af9476129cd411a31c7fea48ad4421fdca51bd2e0dc6be"
     },
     {
       "name": "InquiryPaymentResponse",
@@ -8678,14 +8937,13 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.payment.Transaction",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder",
         "java.util.List"
       ],
-      "sourceSha256": "db3befc31a26fa1b9d5c6bfbedb34754e68986645391f02d0506ffa3d5a5c970"
+      "sourceSha256": "c906e189c113b2819201ccc2ede1813fd6a88b58fd68d03eebfb9eeb4fa7f2ab"
     },
     {
       "name": "PayResponse",
@@ -8770,13 +9028,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentResultInfo",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "0645ab6f63a1deddc6f1a1e8d409ab69f26036c61a959521f1d628f548a1a90e"
+      "sourceSha256": "c799aa85022a66f74063109bbdf7713468115f0dbdebbf7e5b5b04f2aef6cb33"
     },
     {
       "name": "RefundService",
@@ -8848,23 +9105,49 @@
           "type": "String",
           "description": "Unique payment request ID generated by APO, used for idempotency.",
           "annotations": []
+        },
+        {
+          "name": "transparentInfo",
+          "type": "String",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "annotations": []
         }
       ],
-      "methods": [],
+      "methods": [
+        {
+          "name": "putTransparentInfo",
+          "returnType": "void",
+          "defaultMethod": false,
+          "description": "Add or replace one literal key while preserving other JSON-object members. Empty content is treated as an empty object; parsing or serialization failure preserves the original field and throws. The value may be null, an object or an array.",
+          "parameters": [
+            {
+              "name": "key",
+              "type": "String"
+            },
+            {
+              "name": "value",
+              "type": "Object"
+            }
+          ]
+        }
+      ],
       "enumValues": [],
       "kind": "class",
       "source": "app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/spi/refund/request/InquiryRefundRequest.java",
       "documentation": "models/InquiryRefundRequest.md",
-      "implements": [],
+      "implements": [
+        "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource"
+      ],
       "imports": [
+        "com.alipay.iacqintegrationhub.channel.sdk.api.json.JsonUtil",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
-        "lombok.AllArgsConstructor",
+        "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "cd30b45d6d88903f3f42677d3f7480a9a5545f30df983ff56d21f1faf1798773"
+      "sourceSha256": "f061f796bd17e715d83efe29b4d316f4ecc9a9566d16a6abe2b3664d5e2361fb"
     },
     {
       "name": "RefundRequest",
@@ -8947,13 +9230,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Amount",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "056a688db7c0d522f86c653681db9182ee1cedd609045d9c1188f59b3fa157e6"
+      "sourceSha256": "564a6934f13270346f758ed5a84fb0f516beed1b0eaf9285c529c07f9c671684"
     },
     {
       "name": "InquiryRefundResponse",
@@ -9003,13 +9285,12 @@
       "imports": [
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Amount",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "6ed501497008156e28f63bbaf89800e5b4cccf0d9b9fba628087155876068b96"
+      "sourceSha256": "bf588d191b21799e79a77e547112bdaa695661bf3f648d806b032fddc6234eea"
     },
     {
       "name": "RefundResponse",
@@ -9036,24 +9317,50 @@
           "type": "String",
           "description": "Acquirer reference number.",
           "annotations": []
+        },
+        {
+          "name": "transparentInfo",
+          "type": "String",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "annotations": []
         }
       ],
-      "methods": [],
+      "methods": [
+        {
+          "name": "putTransparentInfo",
+          "returnType": "void",
+          "defaultMethod": false,
+          "description": "Add or replace one literal key while preserving other JSON-object members. Empty content is treated as an empty object; parsing or serialization failure preserves the original field and throws. The value may be null, an object or an array.",
+          "parameters": [
+            {
+              "name": "key",
+              "type": "String"
+            },
+            {
+              "name": "value",
+              "type": "Object"
+            }
+          ]
+        }
+      ],
       "enumValues": [],
       "kind": "class",
       "source": "app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/spi/refund/response/RefundResponse.java",
       "documentation": "models/RefundResponse.md",
-      "implements": [],
+      "implements": [
+        "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse"
+      ],
       "imports": [
+        "com.alipay.iacqintegrationhub.channel.sdk.api.json.JsonUtil",
         "com.alipay.iacqintegrationhub.channel.sdk.model.base.Amount",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
-        "lombok.AllArgsConstructor",
+        "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "52f81514d13601bcfffa45517f8a1a4b0da29216937e8878ad81011195ea4a47"
+      "sourceSha256": "cb25bbc279b2709951ea03c3e3567a8dbbf31d0808d2b6ed0b718750e2bb2287"
     },
     {
       "name": "VaultService",
@@ -9182,13 +9489,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.api.json.JsonUtil",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "d587f5306111ad5579d7f6c02176073fa080c4d1d00a3358f18b349c3bdfc790"
+      "sourceSha256": "1b62c5d836a4d7e66a0996892adb30a08b5787f4b2bc54f5f397c572b164da58"
     },
     {
       "name": "ConsultRequest",
@@ -9258,13 +9564,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.api.json.JsonUtil",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "3d91024fdd1358c4bb44a349d556f8c7e47e07a3cb58871b7a0d083bd042a3ed"
+      "sourceSha256": "947b1e13486ee5e3945176d1c2cbe03c3c448e6eda0db033667163f0d506c93f"
     },
     {
       "name": "RevokeRequest",
@@ -9316,13 +9621,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.api.json.JsonUtil",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoSource",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "1515e8aec5f7d89e2fce88acff4327c4399b82ecaf2dd4286abce416c03e7a93"
+      "sourceSha256": "8bac6e30006bb1eecd39d0a0a33e2b59c062acd974d6d9466edb3b830d018d29"
     },
     {
       "name": "ApplyTokenResponse",
@@ -9399,13 +9703,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.vault.PspCustomerInfo",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "5753c33ffabd91efdb2b15780802a2eb747b2bdf3a953d71ae1d813e0b900813"
+      "sourceSha256": "899fe5483d904226beb8bff87e7c473e58e63dbee660e772ed2297e1750e60be"
     },
     {
       "name": "ConsultResponse",
@@ -9458,13 +9761,12 @@
         "com.alipay.iacqintegrationhub.channel.sdk.model.action.ActionForm",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
         "com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse",
-        "lombok.AllArgsConstructor",
         "lombok.Data",
         "lombok.EqualsAndHashCode",
         "lombok.NoArgsConstructor",
         "lombok.experimental.SuperBuilder"
       ],
-      "sourceSha256": "7bd18d019277a06a34c617f74a6b09a0f47c95ef885803b995b36fb835cca9b1"
+      "sourceSha256": "375d3c345deacb5e4a24be91a65840624074e5aacd326a9bd63cd980cbb5e8df"
     },
     {
       "name": "RevokeResponse",

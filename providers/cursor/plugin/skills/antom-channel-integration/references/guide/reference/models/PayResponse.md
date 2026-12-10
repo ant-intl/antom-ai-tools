@@ -6,6 +6,10 @@
 
 Institution order result and any next action for the buyer to continue a non-card payment.
 
+Extends: `BaseResponse` → [BaseResponse](BaseResponse.md).
+
+Implements: `com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse`.
+
 ## Fields (including inherited fields)
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |

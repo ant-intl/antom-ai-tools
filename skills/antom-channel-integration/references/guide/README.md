@@ -4,10 +4,10 @@ This guide is for external adapter developers, platform engineers assembling cha
 
 ## Applicability
 
-- This guide covers `com.alipay.iacqintegrationhub:common-sdk:1.5.5`, including invocation context, route keys and declared `transparentInfo` fields. Compare the bundled JAR and consumer POM with the [SDK checksums](12-evidence-and-maintenance.md) when a project uses the same version.
+- AIS SDK: `com.alipay.iacqintegrationhub:common-sdk:1.5.5`; contract baseline: iacqintegrationhub kicc-channel-integration commit 645c9e5, reviewed 2026-12-09. Invocation context, route keys and declared transparentInfo follow this artifact. Identical versions do not guarantee identical artifacts; see [maintenance](12-evidence-and-maintenance.md) for source, review scope and checksums.
 - Implementation instructions default to ACI template 0.2.0. The Skill bundles AIS SDK 1.5.5 and its standalone consumer POM in scripts/aci-cli/sdk/; no separate SDK setup is needed.
 - The catalog lists 20 business SPI methods across six interfaces, including 19 with dedicated platform entries. UnifiedNotificationHandler also connects supported transaction and dispute events to one shared webhook. Confirm platform invocation, channel registration and adapter implementations separately.
-- The runnable CLI and matching SDK are bundled. Start the local workbench or run the installed CLI launcher. The two older optional notification methods without connected entry points remain excluded. Browser ACS callbacks are platform-owned, not adapter SPIs.
+- The runnable CLI and matching SDK are bundled. Start the local workbench or run the installed CLI launcher. The platform reserves notifyReceivePayment. It handles ACS and online-bank browser callbacks itself.
 - Implementation facts come from code. Integration rules are engineering requirements for delivery. Examples are not real institution protocols.
 - Field tables describe Java types, inheritance, original JavaDoc and defaults, not an approved business JSON Schema. Do not infer undeclared requiredness, lengths or enum conditions.
 

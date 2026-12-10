@@ -6,7 +6,7 @@ The browser workbench uses `init --spi-only`. It generates the selected SDK entr
 
 ## Build and usage
 
-Learning or asking the Skill questions requires no CLI, SDK or new project; see [Choose the task before acting](../../SKILL.md#choose-the-task-before-acting) and start with [system boundaries](../../references/guide/01-system-and-boundaries.md). Work directly in an existing adapter rather than running `init` over it.
+Learning or asking the Skill questions requires no CLI, SDK or new project; see [Start with the user’s outcome](../../SKILL.md#start-with-the-users-outcome) and start with [system boundaries](../../references/guide/01-system-and-boundaries.md). Work directly in an existing adapter rather than running `init` over it.
 
 The installed Skill includes a runnable CLI and the matching AIS SDK. Start the local workbench or run the installed launcher directly with Java 8+. From the Skill directory:
 
@@ -17,7 +17,20 @@ sh scripts/aci-cli/bin/aci init
 
 Use Maven 3.6.3+ with the template dependencies to compile and test the generated adapter. From the adapter directory, run `mvn -Dtest=GeneratedStructureTest test` for the first structure check. The workbench provides the delivery command with the installed launcher's absolute path.
 
-### Bundled SDK and standalone distribution
+### Implement in the current project
+
+In an untouched workbench adapter, run the installed launcher from the adapter root. The agent extracts the applicable rules from the supplied protocol or developer instructions. The [example](examples/pay-rules.json) uses fictitious values. Omit `--rules` to use the stored selections and implement custom rules directly in Java.
+
+```sh
+sh "<skill-root>/scripts/aci-cli/bin/aci" implement --project . --rules target/protocol-rules.json --dry-run --json
+sh "<skill-root>/scripts/aci-cli/bin/aci" implement --project . --rules target/protocol-rules.json --json
+```
+
+The optional overlay accepts only `fieldMappings` and `security`, by SPI and direction. The CLI checks the SDK and lock, validates all paths, compares the SPI and structure-test stubs with the original templates and writes under `src`. Project coordinates, scope, SDK, POM, Spring registrations and handoff notes stay intact. Existing files that conflict with the plan stop the entire operation. In an edited or older adapter, modify its current code and tests directly.
+
+`sources-written` is an intermediate result. The agent implements validations, conversions, protocol hooks, result codes, acknowledgments and independent scenarios in this project. Follow [agent execution](../../references/implementation-workflow.md#agent-execution). Run `mvn test` and `aci package --project . --json`, fix failures and verify the current artifact and SHA-256 before reporting delivery.
+
+## Bundled SDK and standalone distribution
 
 AIS SDK 1.5.5 and its standalone consumer POM are included in the Skill's `scripts/aci-cli/sdk/` directory. `init` and `package` discover them automatically: **no separate SDK download, interactive path entry or install-sdk command is needed**. The default location does not change with the working directory.
 
@@ -32,7 +45,7 @@ scripts/aci-cli/
 
 The bundled POM is the standalone common-sdk-consumer.pom under the filename above, rather than the platform source POM that inherits a platform parent. SDK files are included when distributing the Skill and CLI. Missing or mismatched artifacts cause an explicit error, not a silent download or version substitution.
 
-The bundled AIS SDK 1.5.5 includes `ChannelRequestContext`, `prepareRoute`, `ChannelRouteKey.DEFAULT` and `V1` through `V9`, and the declared transparent-info contracts. The CLI checks required APIs, generated tests compile the fields and routing calls, and packaging checks actual artifact digests. Follow the [SDK baseline](../../references/guide/12-evidence-and-maintenance.md) and platform delivery checksums; do not edit lock files to hide cache conflicts.
+The bundled AIS SDK 1.5.5 matches `iacqintegrationhub` branch `kicc-channel-integration`, commit `645c9e547eaa9a2b7cff94d10783c96b927579b8`. It includes `ChannelRequestContext`, `prepareRoute`, `ChannelRouteKey.DEFAULT` and `V1` through `V9`, and the declared transparent-info contracts. The CLI checks required APIs, generated tests compile the fields and routing calls, and packaging checks actual artifact digests. Follow the [SDK baseline](../../references/guide/12-evidence-and-maintenance.md) and platform delivery checksums; do not edit lock files to hide cache conflicts.
 
 `mvn package` or `mvn clean verify` produces `target/aci-cli-0.1.0.zip`. Extract it into a directory, then run `java -jar /absolute/path/to/aci-cli.jar init`; the executable reads the adjacent bundled `sdk/`. The ZIP contains `aci-cli.jar`, both SDK files, `README.md`, `DISTRIBUTION.md` and `THIRD-PARTY-NOTICES.md`. It has no parent directory or `bin/aci` launcher. For local testing of a freshly built executable, run `java -Daci.cli.home=/absolute/path/to/scripts/aci-cli -jar target/aci-cli.jar --help` from the CLI source directory. See [distribution maintenance](DISTRIBUTION.md) to refresh the installed executable.
 
@@ -118,7 +131,7 @@ When sdkJar/sdkPom are omitted, JSON mode reads the bundled files from the CLI's
 | security | Advanced alternative to securityFeatures; exactly covers selected methods/directions with both operations, including none where applicable |
 | security.*.*[].rule | Non-secret rule identifier/reference; ASCII, without control characters or code fragments |
 | platform | sign/verify use algorithm; encrypt/decrypt also require cipherType, and block algorithms require parameters.mode/padding |
-| adapter | Uses keyAlgorithm; implement other protocol details in customization hooks |
+| adapter | Use `keyAlgorithm` and optional `keyType` from the registry. Omit `keyType` for host inference. `SecretKey` and `SYMMETRIC_KEY` are distinct. Perform credential lookups separately with `AUTH`. Implement wire formatting in the hook. |
 
 Do not combine `securityFeatures` and detailed `security`. The advanced form selects `none`, `platform` or `adapter` and retains its operation order, non-secret rule references and algorithm/static-parameter validation. RSA2 accepts only ECB and RSA padding; symmetric algorithms reject RSA padding; DES/DESede reject GCM. The [algorithm catalogue](src/main/resources/catalogue.json) separates signing, encryption and key lookup; do not interchange them. These implementation details are not requested by the wizard, and no algorithm is presumed suitable for every institution.
 

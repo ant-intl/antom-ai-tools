@@ -36,22 +36,29 @@ const lookupMacHandler = `ObjC.import('AppKit');
 
 export const supportsImplementationDesktop = id => desktopTools.has(id);
 
+const implementationGoal = '依据机构接口文档或用户指定的规则，直接修改当前工程，完成实现、测试和打包，交付可用的 Adapter JAR。';
+
 export function implementationPrompt(scope, methods) {
   return [
-    '使用 antom-channel-integration skill，在当前工程根目录实现渠道 Adapter 并运行本地回归。',
-    '读取 adapter-spec.json 和 integration-scope.json。本次选择的 SPI 有 ' + methods.join('、') + '。',
-    '对照渠道开发文档、报文样例和 AIS SDK 的请求与响应类型，直接在 Java 源码中实现字段映射。核实字段含义、必填条件、格式、金额单位、枚举值和缺失处理，覆盖出站请求、渠道响应以及所选通知的解析与回执。缺少文档依据的规则请列为待确认项。',
-    ...(scope.paymentType === 'mixed' ? ['卡与非卡共用 SPI 时，根据渠道文档中的识别条件选择处理逻辑，在源码中分别实现各协议的字段转换。'] : []),
-    '在每个 SPI 的结果码映射中直接指定 common-sdk 的 ResultCodeApi 常量，例如 initPayment 使用 ResultCodeApi.INIT_PAYMENT，notifyPayment 使用 ResultCodeApi.PAYMENT_NOTIFY。调用 SDK 的 ResultCodeHelper.mapping 时直接传该枚举常量。Helper 按渠道原码层数提供单级、二级、三级重载，示例见 Skill 的 references/result-code-rules.md。直接调用底层 ResultCodeService.mapping 时传枚举的 getCode()。',
-    '依据渠道协议在源码中确定路由及签名、验签和加解密要求。出站调用选择相应的 ChannelRouteKey，由平台 prepareRoute 获取该路由的 URL。',
+    '使用 antom-channel-integration Skill。' + implementationGoal,
+    '读取 adapter-spec.json、integration-scope.json 和现有源码。所选 SPI 有 ' + methods.join('、') + '。下文用 ACI_SKILL_DIR 表示 SKILL.md 所在目录，按 references/implementation-workflow.md 执行。',
+    '用户已指定字段映射或安全处理逻辑时，按指定规则开发，无需另交机构文档。结合已有文档和脱敏样例补足其他规则。遇到关键缺失或冲突，只询问影响实现的部分，同时继续其他可完成的工作。',
+    '用 node "$ACI_SKILL_DIR/scripts/aci-contract.mjs" --project . --spi <方法名> 核对 AIS SDK 契约。直接在 Java 中实现请求、响应及通知的字段转换，处理必填条件、金额单位、枚举、数组、透传和异常。',
+    '若为未经修改的 SPI 骨架，可自行提取非敏感规则，先运行 sh "$ACI_SKILL_DIR/scripts/aci-cli/bin/aci" implement --project . --rules <规则文件> --dry-run --json，核对变更后去掉 --dry-run 执行，再补全协议逻辑。已有开发或无法自动生成时，直接在原源码中增量修改，保留已有工作。禁止用 init 覆盖工程。无需用户编写规则文件或代码。',
+    '逐方向落实签名原文、签名验签、加解密顺序、编码和密钥用途。优先使用 PlatformChannelSecurityService，商户取自 ChannelRequestContext。验签失败立即停止。禁止索取或保存真实密钥。',
+    ...(scope.paymentType === 'mixed' ? ['卡与非卡共用 SPI 时，按已确认的识别条件选择协议，分别实现字段转换。'] : []),
+    '结果码按 SPI 选择 ResultCodeApi 常量，例如 initPayment 用 ResultCodeApi.INIT_PAYMENT，notifyPayment 用 ResultCodeApi.PAYMENT_NOTIFY。ResultCodeHelper.mapping 直接传枚举，ResultCodeService.mapping 传 getCode()。按原码层级选择重载，见 references/result-code-rules.md。',
+    ...(methods.some(method => !method.startsWith('notify')) ? ['出站调用选择对应的 ChannelRouteKey，先由平台 prepareRoute 确定路由，再组装、保护报文，通过 PlatformChannelHttpService 发起请求。'] : []),
     scope.unifiedNotifications?.length
-      ? '同一 webhook 服务处理 ' + scope.unifiedNotifications.join('、') + '。按通知 SPI 名读取 integration-scope.json 中 unifiedEventRules 的可选识别依据。'
-        + '请将填写的内容与机构协议或已验签的报文样例核对，依据不足时列为待确认项。实现 UnifiedNotificationHandler 验签（密文时验签并解密），再按已核实的事件字段与取值返回对应 NotifyType。未知事件显式失败。平台负责分派业务通知。按事件协议需要覆盖该业务的回执方法。'
-      : methods.some(method => method.startsWith('notify')) ? '使用已选的专用通知 SPI，按事件协议需要覆盖对应回执方法。默认返回平台标准回执。' : '',
+      ? '同一 webhook 处理 ' + scope.unifiedNotifications.join('、') + '。核对 integration-scope.json 中 unifiedEventRules 的可选识别依据。实现 UnifiedNotificationHandler，按协议完成安全校验并识别 NotifyType。未知事件显式失败。业务通知复用 verifiedBody，按需实现回执。'
+      : '',
+    ...(methods.some(method => method.startsWith('notify') && !scope.unifiedNotifications?.includes(method))
+      ? ['专用通知在安全校验后映射业务字段，按协议需要覆盖对应回执方法。默认返回平台标准回执。'] : []),
     ...(scope.notifications?.includes('notifyOnlineBankPayment') ? ['非卡跳转支付结果用 notifyOnlineBankPayment 映射 PaymentNotifyRequest，按机构协议覆盖 buildOnlineBankPaymentAck 构造回执。'
       + (scope.unifiedNotifications?.includes('notifyOnlineBankPayment') ? '共用 webhook 在验签后识别该事件时返回 ONLINE_BANK_PAYMENT_RESULT。' : '')] : []),
-    '在所选 SPI 的占位方法中完成实现，保留其他本地工作。补充真实 SPI 路径的测试，覆盖路由、映射、验签失败及回执。不得编造签名规则、成功响应或测试结果。',
-    '在工程根目录运行 `mvn test` 验证实现。需要本地编译 JAR 时运行 `mvn -B -q compile jar:jar`。完成开发和验收后，将 ACI_SKILL_DIR 指向本机 Skill 安装目录，运行 `sh "$ACI_SKILL_DIR/scripts/aci-cli/bin/aci" package --project . --json` 生成交付包。',
+    '补齐所选 SPI 的真实调用路径测试，用独立预期覆盖成功、缺失字段、异常结果及适用的验签失败和回执。只模拟平台边界。禁止编造规则、跳过测试或保留未实现的业务占位逻辑。',
+    '在当前工程运行 `mvn test`，修复失败并复测。本地编译可用 `mvn -B -q compile jar:jar`。最终运行 `sh "$ACI_SKILL_DIR/scripts/aci-cli/bin/aci" package --project . --json`，修复可解决的失败后重试。',
+    '仅在打包成功且核实产物后，给出 artifact 路径、sha256、已实现的 SPI 和实际测试结果。若仍受阻，说明阻塞原因和缺少的最少信息。不得把编译产物当成交付验收结果或宣称已通过机构联调。',
   ].filter(Boolean).join('\n');
 }
 
@@ -131,7 +138,7 @@ export async function readImplementationPrompt(directory) {
     if (!info.isFile() || info.size > 32768) throw new DomainError('请重新生成当前设计的实现提示词。', 409);
     const portable = await file.readFile('utf8');
     const skill = fileURLToPath(new URL('../SKILL.md', import.meta.url));
-    return portable + '\n本次工作台使用的 Skill 入口：' + JSON.stringify(skill) + '。请读取该文件及其相对引用。';
+    return portable + '\n请读取本机 Skill ' + JSON.stringify(skill) + ' 及其相对引用。' + implementationGoal;
   } finally { await file.close(); }
 }
 
@@ -145,7 +152,7 @@ export async function launchImplementationDesktop(id, directory, runtime = nativ
   if (tool.url) {
     const url = new URL(tool.url);
     url.searchParams.set(tool.folderKey, directory);
-    url.searchParams.set(tool.promptKey, '请阅读工程根目录的 IMPLEMENTATION.md，按其中的说明实现渠道 Adapter。');
+    url.searchParams.set(tool.promptKey, '请阅读工程根目录的 IMPLEMENTATION.md 和 antom-channel-integration Skill。' + implementationGoal);
     target = url.href.replaceAll('+', '%20');
   } else {
     target = path.join(directory, 'IMPLEMENTATION.md');

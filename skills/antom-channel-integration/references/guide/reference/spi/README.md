@@ -1,6 +1,6 @@
 # AIS SDK SPI Contract Index
 
-SDK 1.5.5 exposes **20 business methods across six interfaces** and a separate UnifiedNotificationHandler for shared webhooks. Nineteen business methods have dedicated platform POST entries; each still requires explicit channel capability registration and an implemented SPI bean. Only the offline collection notification remains SDK-only. Transaction entries serve iPay/platform traffic, not public checkout calls. The [browser ACS flow](../../07-notifications-and-callbacks.md#6-acs-browser-callback) is platform-owned.
+SDK 1.5.5 exposes **20 business methods across six interfaces** and a separate UnifiedNotificationHandler for shared webhooks. Nineteen business methods have dedicated platform POST entries; each still requires explicit channel capability registration and an implemented SPI bean. Only the offline collection notification remains SDK-only. Transaction entries serve iPay/platform traffic, not public checkout calls. The platform handles ACS and online-bank browser returns directly. See [browser callbacks](../../07-notifications-and-callbacks.md) and [NotifyFacade](../models/NotifyFacade.md).
 
 See the [shared webhook entry and per-event HTTP replies](../../07-notifications-and-callbacks.md).
 
@@ -51,8 +51,8 @@ The Adapter must enforce required-field and length constraints; Java types and s
 | Institution notification input | domain, path | Not applicable; no channel destination is populated. |
 | Card authorization/online-bank payment/capture/refund/cancellation NotificationService output | requestHeaders, rawBody | Preserved by the Adapter from the notification input. |
 | Card authorization/online-bank payment/capture/refund/cancellation NotificationService output | domain | Populated by the platform before forwarding to iPay; may be null when SPI returns. |
-| ACS HTTP callback | requestHeaders | Provided by the platform; present. The endpoint does not call an adapter SPI. |
-| ACS HTTP callback | rawBody / domain | rawBody is not applicable; the platform fills domain before calling iPay. |
+| ACS browser return | GET or POST /acsUrlCallback | The platform forwards query parameters. POST also carries JSON or converted form fields in a separate transparentInfo argument. |
+| Online-bank browser return | GET /urlCallback | The platform forwards the business query parameters, preserving repeated values. See [OnlineBankUrlCallbackRequest](../models/OnlineBankUrlCallbackRequest.md). |
 | SPI without a connected endpoint | Base-class fields | Automatic injection is not guaranteed; do not treat it as an available capability. |
 
 See [ChannelRequestContext](../context.md) for platform identity access and missing-value behavior. The Adapter reads the context only; SPI methods without connected endpoints are not guaranteed to have a context.

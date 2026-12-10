@@ -151,5 +151,6 @@ Transaction type enumeration.
 | `CHARGEBACK` | "CHARGEBACK" | Chargeback |
 | `CREDIT_ADJUSTMENT` | "CREDIT_ADJUSTMENT" | Credit adjustment |
 | `DEBIT_ADJUSTMENT` | "DEBIT_ADJUSTMENT" | Debit adjustment |
+| `PAY` | "PAY" | Non-card payment |
 
 Source: `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/enums/TransactionType.java`.

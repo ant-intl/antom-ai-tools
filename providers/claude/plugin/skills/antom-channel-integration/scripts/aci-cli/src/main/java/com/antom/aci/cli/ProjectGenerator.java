@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.StringWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -305,6 +306,27 @@ final class ProjectGenerator {
         return "ChannelNotificationService";
     }
 
+    /** Render only implementation sources. Do not rewrite project metadata or user-owned resources. */
+    Map<String, byte[]> renderSources(AdapterSpec spec, boolean spiOnly) throws Exception {
+        List<Capability> capabilities = SpecValidator.validate(spec);
+        Map<String, Object> plans = spiOnly ? java.util.Collections.emptyMap() : MappingPlan.create(spec, capabilities);
+        Map<String, String> templatesByPath = spiOnly ? spiFiles(spec, capabilities)
+                : files(spec, capabilities, !plans.isEmpty());
+        Map<String, Object> common = model(spec, capabilities);
+        Map<String, byte[]> result = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : templatesByPath.entrySet()) {
+            String path = entry.getKey();
+            if (!path.startsWith("src/main/java/") && !path.startsWith("src/test/java/")
+                    && !path.startsWith("src/test/resources/scenarios/")) continue;
+            Map<String, Object> context = new LinkedHashMap<>(common);
+            setFileContext(path, capabilities, context, plans);
+            StringWriter writer = new StringWriter();
+            templates.getTemplate(entry.getValue()).process(context, writer);
+            result.put(path, writer.toString().getBytes(StandardCharsets.UTF_8));
+        }
+        return result;
+    }
+
     private void render(Path file, String template, Map<String, Object> model) throws Exception {
         Files.createDirectories(file.getParent());
         try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
@@ -312,7 +334,7 @@ final class ProjectGenerator {
         }
     }
 
-    private static void deleteStage(Path stage) throws Exception {
+    static void deleteStage(Path stage) throws Exception {
         if (!Files.exists(stage)) { return; }
         try (Stream<Path> paths = Files.walk(stage)) {
             Path[] ordered = paths.sorted(Comparator.reverseOrder()).toArray(Path[]::new);

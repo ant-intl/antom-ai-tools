@@ -79,7 +79,19 @@
     "SECP256R1",
     "RSA1",
     "CMS_BASE64_DESded",
-    "ED25519"
+    "ED25519",
+    "RSA2Base64",
+    "RSA512",
+    "PGPSHA256",
+    "ECC_P384v1",
+    "ECC_P192v1",
+    "PGP",
+    "CMS_DESded",
+    "CMS_RSA1",
+    "CMS_RSA2",
+    "CMS_RSA512",
+    "RSA1_HEX",
+    "SHA256withRSA_PSS"
   ],
   "mode": [
     "CBC",
@@ -98,5 +110,18 @@
     "OAEPPadding",
     "OAEPWithSHA_256AndMGF1Padding",
     "OAEPWithSHA_1AndMGF1Padding"
+  ],
+  "keyType": [
+    "PUBLIC_KEY",
+    "PRIVATE_KEY",
+    "SYMMETRIC_KEY",
+    "USER_NAME",
+    "PASSWORD",
+    "PUBLIC",
+    "PRIVATE",
+    "SALT",
+    "SecretKey",
+    "PRIVATE_PWD",
+    "KEY_ID"
   ]
 }

@@ -7,11 +7,23 @@ import com.alipay.iacqintegrationhub.channel.sdk.api.http.HttpResponse;
 import com.alipay.iacqintegrationhub.channel.sdk.api.http.PlatformChannelHttpService;
 import com.alipay.iacqintegrationhub.channel.sdk.api.config.ChannelRouteKey;
 import com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest;
+<#list capabilities as cap>
+<#if cap.method == "refund" || cap.method == "cancel">
+import com.alipay.iacqintegrationhub.channel.sdk.spi.base.TransparentInfoResponse;
+<#break>
+</#if>
+</#list>
 import com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.DisputeNotifyRequest;
 import com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.UnifiedNotificationRequest;
 import com.alipay.iacqintegrationhub.channel.sdk.spi.payment.request.AuthorizeRequest;
 import com.alipay.iacqintegrationhub.channel.sdk.spi.payment.response.AuthorizeResponse;
 import com.alipay.iacqintegrationhub.channel.sdk.spi.payment.request.PayRequest;
+<#list capabilities as cap>
+<#if cap.method == "cancel" || cap.method == "refund" || cap.method == "inquiryRefund">
+import [=cap.requestType];
+import [=cap.responseType];
+</#if>
+</#list>
 import [=packageName].extension.ChannelApiExtension;
 import [=packageName].extension.ChannelMessageSecurity;
 import [=packageName].extension.ChannelNotificationExtension;
@@ -357,11 +369,7 @@ class TemplateRuntimeTest {
             mapped.setTransparentInfo("{\"shared\":\"response\",\"nullable\":null,\"added\":{\"nested\":true}}");
             when(http.executeFixedUrl(same(original), any())).thenReturn(response(200, "accepted"));
             when(http.executeDynamicUrl(same(original), anyMap(), any())).thenReturn(response(200, "accepted"));
-            ChannelApiExtension<AuthorizeRequest, AuthorizeResponse> extension = new ChannelApiExtension<AuthorizeRequest, AuthorizeResponse>() {
-                @Override public void validate(AuthorizeRequest input) { }
-                @Override public JSONObject mapRequestBody(AuthorizeRequest input) { return new JSONObject(); }
-                @Override public AuthorizeResponse mapResponse(AuthorizeRequest input, ChannelHttpResult result) { return mapped; }
-            };
+            ChannelApiExtension<AuthorizeRequest, AuthorizeResponse> extension = returning(mapped);
             AuthorizeResponse result = dynamic
                     ? template.executeDynamicUrl(ChannelOperation.AUTHORIZE, original, extension)
                     : template.executeFixedUrl(ChannelOperation.AUTHORIZE, original, extension);
@@ -378,6 +386,48 @@ class TemplateRuntimeTest {
         assertEquals("authorize", ChannelOperation.AUTHORIZE.getRouteOperation());
         assertEquals("authenticateAuthorize", ChannelOperation.AUTHENTICATE_AUTHORIZE.getRouteOperation());
         assertEquals("initPayment", ChannelOperation.INIT_PAYMENT.getRouteOperation());
+    }
+
+<#list capabilities as cap>
+<#if cap.method == "refund" || cap.method == "cancel">
+    @Test
+    void [=cap.method]ResponseInheritsMetadataAndFallsBackOnInvalidUpdates() {
+        [=cap.requestName] input = new [=cap.requestName]();
+        String snapshot = "{\"keep\":\"original\",\"shared\":\"before\"}";
+        input.setTransparentInfo(snapshot);
+        when(http.executeFixedUrl(same(input), any())).thenReturn(response(200, "accepted"));
+        [=cap.responseName] mapped = new [=cap.responseName]();
+        TransparentInfoResponse metadata = assertInstanceOf(TransparentInfoResponse.class, mapped);
+        metadata.setTransparentInfo("{\"shared\":\"after\"}");
+        assertSame(mapped, template.executeFixedUrl(ChannelOperation.[=cap.operation], input, returning(mapped)));
+        JSONObject merged = JSONObject.parseObject(metadata.getTransparentInfo());
+        assertEquals("original", merged.getString("keep"));
+        assertEquals("after", merged.getString("shared"));
+        metadata.setTransparentInfo("[]");
+        assertSame(mapped, template.executeFixedUrl(ChannelOperation.[=cap.operation], input, returning(mapped)));
+        assertEquals(JSONObject.parseObject(snapshot), JSONObject.parseObject(metadata.getTransparentInfo()));
+        assertEquals(snapshot, input.getTransparentInfo());
+    }
+
+<#elseif cap.method == "inquiryRefund">
+    @Test
+    void inquiryRefundRejectsInvalidMetadataBeforeTransport() {
+        InquiryRefundRequest input = JSONObject.parseObject("{\"transparentInfo\":\"[]\"}", InquiryRefundRequest.class);
+        assertThrows(IllegalArgumentException.class, () -> template.executeFixedUrl(
+                ChannelOperation.INQUIRY_REFUND, input, returning(new InquiryRefundResponse())));
+        verify(http).prepareRoute(input, "inquiryRefund", ChannelRouteKey.DEFAULT);
+        verifyNoMoreInteractions(http);
+        verifyNoInteractions(security, transport);
+    }
+
+</#if>
+</#list>
+    private <I extends BaseChannelRequest, O> ChannelApiExtension<I, O> returning(O mapped) {
+        return new ChannelApiExtension<I, O>() {
+            @Override public void validate(I input) { }
+            @Override public JSONObject mapRequestBody(I input) { return new JSONObject(); }
+            @Override public O mapResponse(I input, ChannelHttpResult result) { return mapped; }
+        };
     }
 
     private HttpRequest sentRequest() {

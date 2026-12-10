@@ -4,10 +4,7 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.api.security.SecurityKeyAlgorithm`
 
-IBCM registration names supported by the platform's single-key lookup API.
-This catalog does not enable the corresponding signing or encryption operation.
-Digest registrations query salt material; authentication registrations query a
-shared secret, not a username/password pair. The purpose selects SIGN or ENCRYPT.
+IBCM registration names for a single key lookup. A registration does not enable a signing or encryption operation. For AUTH credentials, query USER_NAME and PASSWORD separately using the registered algorithm.
 
 ## Fields (including inherited fields)
 
@@ -68,6 +65,18 @@ Java declarations do not establish business requiredness or a default value. Val
 | `RSA1` |  | Not specified. |
 | `CMS_BASE64_DESded` |  | Not specified. |
 | `ED25519` |  | Not specified. |
+| `RSA2Base64` |  | Not specified. |
+| `RSA512` |  | Not specified. |
+| `PGPSHA256` |  | Not specified. |
+| `ECC_P384v1` |  | Not specified. |
+| `ECC_P192v1` |  | Not specified. |
+| `PGP` |  | Not specified. |
+| `CMS_DESded` |  | Not specified. |
+| `CMS_RSA1` |  | Not specified. |
+| `CMS_RSA2` |  | Not specified. |
+| `CMS_RSA512` |  | Not specified. |
+| `RSA1_HEX` |  | Not specified. |
+| `SHA256withRSA_PSS` |  | Not specified. |
 
 ## Artifact reference
 

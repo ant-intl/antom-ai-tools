@@ -4,7 +4,7 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.api.gateway.IpayGatewayService`
 
-Forwards trading notifications to iPay and returns the string responseText from a successful gateway response.
+Forward notifications to iPay for acknowledgment or obtain the redirect address for an ACS or online-bank browser return.
 
 ## Fields (including inherited fields)
 
@@ -21,6 +21,8 @@ Java declarations do not establish business requiredness or a default value. Val
 - `NotifyResponse invokeRefundNotify(IpayChannelIdentity identity, RefundNotifyRequest request)` - Forward a standard refund notification. Refund business status is separate from the success of this gateway forwarding call.
 - `NotifyResponse invokeCancelNotify(IpayChannelIdentity identity, CancelNotifyRequest request)` - Forward a cancellation result to iPay.
 - `AcsUrlCallbackResponse invokeAcsCallBackUrl(IpayChannelIdentity identity, AcsUrlCallbackRequest request)` - Query iPay for the ACS callback result. This interface returns data and does not send an HTTP redirect to the browser directly.
+- `AcsUrlCallbackResponse invokeAcsCallBackUrlPost(IpayChannelIdentity identity, AcsUrlCallbackRequest request, String transparentInfo)` - POST the channel JSON as a transparentInfo string in the iPay request body.
+- `AcsUrlCallbackResponse invokeOnlineBankUrlCallback(IpayChannelIdentity identity, OnlineBankUrlCallbackRequest request)` - Send the online-bank business query parameters to iPay using GET and return the redirect information.
 
 ## Artifact reference
 

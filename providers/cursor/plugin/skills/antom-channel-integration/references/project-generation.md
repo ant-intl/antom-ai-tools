@@ -59,7 +59,7 @@ Non-card uses `threeDS=none`. Confirm whether the institution supports order cre
 
 When a requested method requires an unrequested method, ask one concise dependency question before adding it. Keep other dependency details internal instead of adding them to the questionnaire. `notifyRefund` does not by itself require the `refund` transaction, and `notifyCapture` does not require the `capture` transaction. Do not invent those dependencies.
 
-The wizard and JSON configuration support independent selection of the card stages. A card-only project generates only its selected payment methods and inherits the SDK default for `pay`. Refund-only, notification-only, vaulting-only and dispute-notification-only integrations are also supported. Register each selected capability with the platform. The SDK reserves `notifyReceivePayment` for future platform wiring. ACS is a platform callback and onlineBankUrlCallback has no platform entry.
+The wizard and JSON configuration support independent selection of the card stages. A card-only project generates only its selected payment methods and inherits the SDK default for `pay`. Refund-only, notification-only, vaulting-only and dispute-notification-only integrations are also supported. Register each selected capability with the platform. The SDK reserves `notifyReceivePayment` for future platform wiring. The platform handles ACS and onlineBankUrlCallback directly. Do not scaffold browser callback methods. Use notifyOnlineBankPayment for the separate server notification.
 
 ### 3. Derive and use project identifiers
 
@@ -114,16 +114,18 @@ Wait for the user's code answer. After a valid answer, ask for missing payment t
 
 1. Confirm the tool's source, inspect --help, version and command help; the name aci alone does not establish identity.
 2. Verify template/SDK compatibility and follow the intake above: first obtain a valid user-supplied institution code and wait for that answer before asking about missing card/non-card, applicable 3DS, SPI and notification scope. Derive project identifiers automatically once the code is supplied.
-3. Ask the two global signature/encryption yes/no questions and use `securityFeatures`. Defer detailed protocol rules and the computation mode to implementation; enabled demonstration hooks must not be presented as completed security.
+3. Resolve the two global signature/encryption choices from the supplied scope or ask only for missing choices. Use `securityFeatures` for a scaffold. Defer detailed protocol rules and the computation mode to implementation; enabled demonstration hooks must not be presented as completed security.
 4. Prefer supported noninteractive input and structured output. Inspect a preview file list when available; do not overwrite existing projects.
 5. When required inputs are resolved, generate with the derived/explicit identifiers in the designated directory without another naming approval, then implement real mappings/security rules. A compiling skeleton is not a finished integration.
 6. Run real tests before packaging. Report missing SDK, required implementations or security rules instead of skipping tests and declaring delivery readiness.
 
 ## Commands
 
+For an implementation request, extract scope and rules from supplied documents or the user’s instructions. Create the CLI input yourself. Use the full template directly for a new project, including confirmed field mappings and either compact or detailed security. In an existing workbench adapter, [implement in place](implementation-workflow.md#agent-execution) and continue through verified packaging. The browser keeps its direct SPI-only generation flow.
+
 Template 0.2.0 supports AIS SDK 1.5.5. The Skill and CLI ZIP include its JAR and standalone consumer POM in the CLI's sdk/ directory. After building the CLI or extracting its ZIP, generation reads these files automatically without a separate download or path prompt.
 Humans can run `aci init` in a real terminal, enter the company/institution code and use arrow keys to select capabilities, Enter to confirm and Ctrl+C to cancel. Project identifiers are derived without a naming-approval question; JSON preserves explicitly supplied coordinates and namespaces. Security asks only signature/encryption yes/no. Piped numeric selections are unsupported.
-Agents should use `aci init --config adapter-spec.json --output ./my-adapter --dry-run --json`, inspect the plan, then remove --dry-run. Do not simulate numbered line-by-line input. The source distribution includes examples/non-card.json; do not assume a binary ZIP includes it.
+For new projects only, agents should use `aci init --config adapter-spec.json --output ./my-adapter --dry-run --json`, inspect the plan, then remove --dry-run. Do not simulate numbered line-by-line input. The source distribution includes examples/non-card.json; do not assume a binary ZIP includes it.
 
 JSON omits sdkJar/sdkPom by default. If overrides are necessary, supply both; relative paths resolve from the configuration-file directory. Output paths resolve from the working directory.
 If bundled SDK files are missing or mismatched, restore them from the matching repository or release package and verify their hashes. Do not download untrusted JARs, invent dependencies or bypass artifact checks.

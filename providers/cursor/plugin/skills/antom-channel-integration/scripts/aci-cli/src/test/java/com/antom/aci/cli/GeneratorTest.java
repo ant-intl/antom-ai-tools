@@ -547,6 +547,30 @@ class GeneratorTest {
     }
 
     @Test
+    void validatesLookupTypesAgainstHostPurposes() {
+        AdapterSpec spec = spec("pay");
+        AdapterSpec.SecurityStep sign = spec.security.get("pay").get("request").get(0);
+        sign.keyType = "PRIVATE";
+        assertThrows(GenerationException.class, () -> SpecValidator.validate(spec));
+        sign.implementation = "adapter";
+        sign.keyAlgorithm = "SHA256withRSA_PSS";
+        sign.algorithm = null;
+        for (String type : Arrays.asList("PUBLIC", "PUBLIC_KEY", "USER_NAME", "PASSWORD", "typO")) {
+            sign.keyType = type;
+            assertThrows(GenerationException.class, () -> SpecValidator.validate(spec), type);
+        }
+        sign.keyType = "PRIVATE";
+        SpecValidator.validate(spec);
+        AdapterSpec.SecurityStep verify = spec.security.get("pay").get("response").get(0);
+        verify.implementation = "adapter";
+        verify.keyAlgorithm = sign.keyAlgorithm;
+        verify.keyType = "PRIVATE_KEY";
+        assertThrows(GenerationException.class, () -> SpecValidator.validate(spec));
+        verify.keyType = null;
+        SpecValidator.validate(spec);
+    }
+
+    @Test
     void cipherAndCustomSecurityRenderTypedPlatformCalls() throws Exception {
         AdapterSpec spec = spec("pay");
         inertSdk(spec);
@@ -560,12 +584,14 @@ class GeneratorTest {
         AdapterSpec.SecurityStep verify = spec.security.get("pay").get("response").get(0);
         verify.implementation = "adapter";
         verify.keyAlgorithm = "HMAC_SHA256_BASE64";
+        verify.keyType = "SecretKey";
         Path project = temporary.resolve("secure");
         new ProjectGenerator().generate(spec, temporary, project, false);
         String code = text(project, "src/main/java/com/example/adapter/customize/security/ChannelSecurityCustomization.java");
         assertTrue(code.contains("platform.encrypt(requestPayRequestEncrypt(message))"));
         assertTrue(code.contains("SecurityCipherMode.GCM"));
         assertTrue(code.contains("SecurityKeyPurpose.VERIFY"));
+        assertTrue(code.contains("request.setKeyType(SecurityKeyType.SecretKey)"));
         assertTrue(code.contains("platform.queryKey(keyPayResponseVerify(message, plainBody))"));
         assertTrue(code.contains("String merchantId = ChannelRequestContext.current().getMerchantId()"));
         assertFalse(code.contains("merchantPayResponseVerify"));

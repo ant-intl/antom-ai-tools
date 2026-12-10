@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 import { createWorkbenchServer } from './aci-workbench.mjs';
 import { SDK_SHA256, SDK_VERSION } from './workbench-sdk.mjs';
-import { createProject, createCases, deliveryArtifact, scopeFingerprint, uatMethods, validateScope } from './workbench-model.mjs';
+import { createProject, createCases, scopeFingerprint, uatMethods, validateScope } from './workbench-model.mjs';
+import { internalReadiness } from './aci-workbench-internal.mjs';
 import { applyCardAuthentication, applyCardPaymentMode, applyCardStorage, checkoutSandboxUrl,
   checkoutSigningContent, splitCheckoutTestData } from '../assets/workbench/checkout-templates.mjs';
 import { executeUatRequest } from './workbench-uat-http.mjs';
@@ -41,23 +42,21 @@ const scope = () => ({
   installments: { supported: false, terms: [] }, captureTypes: [], refundTypes: ['full', 'partial'], cancelTypes: [], disputeNotifications: [],
 });
 
-async function writeReadinessFixture(workspace, record) {
-  const directory = path.join(workspace, 'internal');
-  await mkdir(directory, { recursive: true });
-  await writeFile(path.join(directory, 'uat-readiness.json'), JSON.stringify(record));
-}
-
 async function readyUat({ request, post, workspace }, environmentRevision = 'synthetic-1') {
   const submitted = await jsonResponse(await post('/api/delivery/submit', {}));
   assert.equal(submitted.project.readiness.delivery, true);
+  const status = await internalReadiness({ workspace, command: 'status' });
+  assert.equal(status.scopeFingerprint, scopeFingerprint(submitted.project.scope));
   const record = {
-    schemaVersion: 1, status: 'ready', artifactSha256: deliveryArtifact(submitted.project).sha256,
-    scopeFingerprint: scopeFingerprint(submitted.project.scope), environmentRevision,
+    schemaVersion: 1, status: 'ready', artifactSha256: status.artifactSha256,
+    scopeFingerprint: status.scopeFingerprint, environmentRevision,
     endpoints: Object.fromEntries(uatMethods(submitted.project.scope).map(method => [method, checkoutSandboxUrl(method)])),
     caseFixtures: Object.fromEntries(createCases(submitted.project.scope).filter(item => item.contractStatus === 'pending')
       .map(item => [item.id, { body: { syntheticFixture: true, caseId: item.id } }])),
   };
-  await writeReadinessFixture(workspace, record);
+  const config = path.join(workspace, 'synthetic-readiness.json');
+  await writeFile(config, JSON.stringify(record));
+  await internalReadiness({ workspace, command: 'uat-ready', config });
   return jsonResponse(await request('/api/state'));
 }
 
@@ -707,8 +706,7 @@ test('form delivery supports submission, internal readiness and UAT exports whil
     const ready = await readyUat(context);
     const submittedAt = ready.project.delivery.submittedAt;
     assert.equal(ready.project.readiness.uatReady, true);
-    const persisted = JSON.parse(await readFile(path.join(workspace, 'project.json'), 'utf8'));
-    assert.equal(persisted.uatEnvironment.artifactSha256, form.information.adapter.sha256);
+    assert.equal((await internalReadiness({ workspace, command: 'status' })).artifactSha256, form.information.adapter.sha256);
     const retried = await jsonResponse(await post('/api/delivery', form));
     assert.equal(retried.project.delivery.submittedAt, submittedAt);
     assert.equal(retried.project.readiness.uatReady, true);
@@ -1278,7 +1276,7 @@ test('internal readiness refresh preserves evidence and revokes changed or withd
     assert.equal(historical.status, 200);
     const archived = JSON.parse(readZip(Buffer.from(await historical.arrayBuffer())).get('uat/cases.json'));
     assert.deepEqual(archived[0].execution, original);
-    await writeReadinessFixture(workspace, { schemaVersion: 1, status: 'waiting' });
+    await internalReadiness({ workspace, command: 'uat-wait' });
     const withdrawn = await jsonResponse(await request('/api/state'));
     assert.equal(withdrawn.project.readiness.uatReady, false);
     assert.equal(withdrawn.project.delivery.status, 'submitted');
@@ -1295,12 +1293,9 @@ test('internal readiness refresh preserves evidence and revokes changed or withd
 
     const manifestFile = path.join(workspace, 'internal/uat-readiness.json');
     const record = JSON.parse(await readFile(manifestFile, 'utf8'));
-    await writeReadinessFixture(workspace, record);
-    const refreshed = await jsonResponse(await request('/api/state'));
-    assert.equal(refreshed.project.readiness.uatReady, true);
-    await writeReadinessFixture(workspace, { ...record, artifactSha256: 'a'.repeat(64) });
-    const mismatched = await jsonResponse(await request('/api/state'));
-    assert.equal(mismatched.project.readiness.uatReady, false);
+    const config = path.join(workspace, 'invalid-readiness.json');
+    await writeFile(config, JSON.stringify({ ...record, artifactSha256: 'a'.repeat(64) }));
+    await assert.rejects(internalReadiness({ workspace, command: 'uat-ready', config }));
     // Even a malformed direct internal update cannot unlock the public API.
     await writeFile(manifestFile, '{malformed');
     const invalid = await jsonResponse(await request('/api/state'));

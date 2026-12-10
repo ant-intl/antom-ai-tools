@@ -4,7 +4,7 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.api.facade.NotifyFacade`
 
-Channel notification entry points, shared webhook and ACS browser return.
+Channel notification entry points, shared webhook, ACS and online-bank browser returns.
 
 ## Fields (including inherited fields)
 
@@ -24,6 +24,8 @@ Java declarations do not establish business requiredness or a default value. Val
 - `NotifyResponse notifyVaulting(String body, Map<String, String> headers)` - Process the authorization or binding outcome and the token information supplied by the institution. The channel handles the business result directly.
 - `NotifyResponse notifyDispute(String body, Map<String, String> headers)` - Process a dispute on the original payment using the dispute identifier and status. The dedicated webhook and authenticated shared webhook dispatch to this same SPI. The channel handles the business result directly.
 - `AcsUrlCallbackResponse acsUrlCallback(Map<String, String[]> parameters, Map<String, String> headers)` - Accept browser query parameters for the platform-owned ACS callback. The Facade extracts agreed parameters for iPay; the Controller decides the redirect. No adapter callback SPI is invoked.
+- `AcsUrlCallbackResponse acsUrlCallback(Map<String, String[]> parameters, Map<String, String> headers, String transparentInfo)` - Forward the ACS query parameters and JSON body to iPay. For a form submission, the platform serializes the form fields as JSON.
+- `AcsUrlCallbackResponse urlCallback(Map<String, String[]> parameters, Map<String, String> headers)` - Forward online-bank browser query parameters and return the iPay redirect information.
 
 ## Artifact reference
 

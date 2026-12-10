@@ -14,7 +14,7 @@ This page covers field usage for payment, inquiry, capture, cancellation, and pa
 
 | Scenario | Integration requirement |
 | --- | --- |
-| Payment query type | Use PAYMENT for the original redirect payment or card authorization, CAPTURE for a capture, and CANCEL for a cancellation. Query a refund through inquiryRefund. |
+| Payment query type | Use PAY for a non-card payment, PAYMENT for a card authorization, CAPTURE for a capture, and CANCEL for a cancellation. Query a refund through inquiryRefund. |
 | Payment validity | paymentExpiryTime uses ISO 8601; the platform does not universally supply a validity period |
 | User redirection | Return normalUrl when further user action is required; processing does not necessarily require redirection |
 | Notification URL | Payment and capture use paymentNotifyUrl and captureNotifyUrl, respectively; no Dashboard fallback |
