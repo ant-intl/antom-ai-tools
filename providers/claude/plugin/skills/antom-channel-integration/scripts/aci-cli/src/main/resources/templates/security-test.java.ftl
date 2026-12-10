@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.alipay.iacqintegrationhub.channel.sdk.api.http.HttpRequest;
 import com.alipay.iacqintegrationhub.channel.sdk.api.http.HttpResponse;
 import com.alipay.iacqintegrationhub.channel.sdk.api.http.PlatformChannelHttpService;
+import com.alipay.iacqintegrationhub.channel.sdk.api.config.ChannelRouteKey;
 import com.alipay.iacqintegrationhub.channel.sdk.api.security.*;
 import com.alipay.iacqintegrationhub.channel.sdk.context.ChannelRequestContext;
 import [=capability.requestType];
@@ -92,11 +93,14 @@ class [=capability.title]SecurityContractTest {
         Fixture fixture = new Fixture();
         assertSame(fixture.result, fixture.invoke());
         InOrder calls = inOrder(fixture.platform, fixture.http);
+<#if !capability.notification>
+        calls.verify(fixture.http).prepareRoute(fixture.input, ChannelOperation.[=capability.operation].getRouteOperation(), ChannelRouteKey.DEFAULT);
+</#if>
 <#assign requestBody="PLAIN_REQUEST"><#assign inboundBody="RAW_RESPONSE">
 <#list capability.directions as direction>
 <#if direction == "response">
         ArgumentCaptor<HttpRequest> sent = ArgumentCaptor.forClass(HttpRequest.class);
-        calls.verify(fixture.http).executeDynamicUrl(same(fixture.input), eq(Collections.emptyMap()), sent.capture());
+        calls.verify(fixture.http).executeFixedUrl(same(fixture.input), sent.capture());
         assertEquals([=requestBody], sent.getValue().getBody(), "HTTP must receive the protected body, never stale plaintext");
 <#list security[capability.method]["request"] as requestStep><#if requestStep.operation == "sign" && requestStep.implementation != "none">
         assertEquals("synthetic-signature", sent.getValue().getHeaders().get("X-Synthetic-Signature"));
@@ -105,8 +109,13 @@ class [=capability.title]SecurityContractTest {
 <#list security[capability.method][direction] as step><#if step.implementation != "none">
 <#assign id=direction+step.operation?cap_first>
 <#if step.implementation == "adapter">
-        SecurityKeyRequest [=id] = new SecurityKeyRequest(MERCHANT,
-                SecurityKeyPurpose.[=step.operation?upper_case], SecurityKeyAlgorithm.[=step.keyAlgorithm]);
+        SecurityKeyRequest [=id] = new SecurityKeyRequest();
+        [=id].setMerchantId(MERCHANT);
+        [=id].setPurpose(SecurityKeyPurpose.[=step.operation?upper_case]);
+        [=id].setKeyAlgorithm(SecurityKeyAlgorithm.[=step.keyAlgorithm]);
+<#if step.keyType??>
+        [=id].setKeyType(SecurityKeyType.[=step.keyType]);
+</#if>
         calls.verify(fixture.platform).queryKey(eq([=id]));
 <#else>
 <#assign type="Security"+step.operation?cap_first+"Request">
@@ -172,13 +181,17 @@ class [=capability.title]SecurityContractTest {
 </#if>
         assertSame(failure, assertThrows(SecurityException.class, fixture::invoke));
         assertThrows(IllegalStateException.class, ChannelRequestContext::current);
-<#if direction == "request" || capability.notification>
+<#if capability.notification>
         verifyNoInteractions(fixture.http);
+<#elseif direction == "request">
+        verify(fixture.http).prepareRoute(fixture.input, ChannelOperation.[=capability.operation].getRouteOperation(), ChannelRouteKey.DEFAULT);
+        verify(fixture.http, never()).executeFixedUrl(any(), any(HttpRequest.class));
 <#else>
-        verify(fixture.http).executeDynamicUrl(same(fixture.input), anyMap(), any(HttpRequest.class));
+        verify(fixture.http).executeFixedUrl(same(fixture.input), any(HttpRequest.class));
 </#if>
 <#if capability.notification>
-        verifyNoInteractions(fixture.mapping);
+        verify(fixture.mapping, never()).validate(any(), anyString());
+        verify(fixture.mapping, never()).map(any(), anyString());
 <#else>
         verify(fixture.mapping, never()).mapResponse(any(), any());
 </#if>
@@ -192,9 +205,11 @@ class [=capability.title]SecurityContractTest {
         assertThrows(SecurityException.class, fixture::invoke);
         assertThrows(IllegalStateException.class, ChannelRequestContext::current);
 <#if capability.notification>
-        verifyNoInteractions(fixture.http, fixture.mapping);
+        verifyNoInteractions(fixture.http);
+        verify(fixture.mapping, never()).validate(any(), anyString());
+        verify(fixture.mapping, never()).map(any(), anyString());
 <#else>
-        verify(fixture.http).executeDynamicUrl(same(fixture.input), anyMap(), any(HttpRequest.class));
+        verify(fixture.http).executeFixedUrl(same(fixture.input), any(HttpRequest.class));
         verify(fixture.mapping, never()).mapResponse(any(), any());
 </#if>
     }
@@ -208,7 +223,7 @@ class [=capability.title]SecurityContractTest {
         final [=capability.requestName] input = new [=capability.requestName]();
         final [=capability.responseName] result = mock([=capability.responseName].class);
 <#if capability.notification>
-        final ChannelNotificationExtension<[=capability.responseName]> mapping;
+        final ChannelNotificationExtension<[=capability.requestName], [=capability.responseName]> mapping;
 <#else>
         final ChannelApiExtension<[=capability.requestName], [=capability.responseName]> mapping;
 </#if>
@@ -218,16 +233,16 @@ class [=capability.title]SecurityContractTest {
         @SuppressWarnings("unchecked")
         Fixture() {
 <#if capability.notification>
-            mapping = mock(ChannelNotificationExtension.class);
+            mapping = mock(ChannelNotificationExtension.class, CALLS_REAL_METHODS);
             input.setRawBody(RAW_RESPONSE);
             when(mapping.map(same(input), anyString())).thenReturn(result);
 <#else>
-            mapping = mock(ChannelApiExtension.class);
+            mapping = mock(ChannelApiExtension.class, CALLS_REAL_METHODS);
+            when(mapping.getRouteKey()).thenReturn(ChannelRouteKey.DEFAULT);
             when(mapping.mapRequestBody(input)).thenReturn(JSONObject.parseObject(PLAIN_REQUEST));
-            when(mapping.mapUrlParameters(input)).thenReturn(Collections.emptyMap());
             when(mapping.acceptResponseStatus(200)).thenReturn(true);
             when(mapping.mapResponse(same(input), any(ChannelHttpResult.class))).thenReturn(result);
-            when(http.executeDynamicUrl(same(input), anyMap(), any(HttpRequest.class))).thenReturn(
+            when(http.executeFixedUrl(same(input), any(HttpRequest.class))).thenReturn(
                     HttpResponse.builder().statusCode(200).headers(Collections.emptyMap()).body(RAW_RESPONSE).build());
 </#if>
 <#list capability.directions as direction><#list security[capability.method][direction] as step><#if step.implementation != "none">
@@ -258,9 +273,9 @@ class [=capability.title]SecurityContractTest {
             ChannelRequestContext.bind("[=channelCode]", merchant, null);
             try {
 <#if capability.notification>
-                return template.executeNotification(ChannelOperation.[=capability.operation], input, mapping);
+                return template.executeNotification(ChannelOperation.[=capability.operation], input, Collections.singletonList(mapping));
 <#else>
-                return template.executeDynamicUrl(ChannelOperation.[=capability.operation], input, mapping);
+                return template.execute(ChannelOperation.[=capability.operation], input, Collections.singletonList(mapping));
 </#if>
             } finally {
                 ChannelRequestContext.clear();

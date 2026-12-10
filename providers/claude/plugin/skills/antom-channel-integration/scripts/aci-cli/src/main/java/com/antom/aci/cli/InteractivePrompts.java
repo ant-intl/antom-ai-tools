@@ -38,31 +38,45 @@ final class InteractivePrompts {
                 output.println(failure.getMessage());
             }
         }
-        spec.paymentType = choose("Payment type", "card", "non-card");
-        if ("card".equals(spec.paymentType)) {
+        spec.paymentType = choose("Payment type", "card", "non-card", "mixed");
+        boolean card = !"non-card".equals(spec.paymentType);
+        boolean nonCard = !"card".equals(spec.paymentType);
+        if (card) {
             spec.threeDS = choose("3DS calls", "one", "two", "none");
+            select(spec, "initPayment", "Initialize card 3DS identity verification (initPayment)?");
+            select(spec, "authorize", "Authorize card funds from 2D, including a possible 3DS step-up (authorize)?");
+            select(spec, "authenticateAuthorize", "Authorize funds after successful 3DS (authenticateAuthorize)?");
         }
-        spec.spi.add("pay");
-        if ("two".equals(spec.threeDS)) {
-            spec.spi.add("authenticateAuthorize");
+        if (nonCard && "y".equals(choose("Create non-card payment orders (pay)?", "y", "n"))) {
+            spec.spi.add("pay");
         }
-        select(spec, "inquiryPayment", "Implement payment inquiry?");
+        select(spec, "inquiryPayment", "Query redirect payment, card authorization, capture or cancellation?");
         select(spec, "cancel", "Implement cancellation?");
-        if ("card".equals(spec.paymentType)) {
+        if (card) {
             select(spec, "capture", "Implement capture?");
         }
         if (select(spec, "refund", "Implement refund transaction?")) {
             select(spec, "inquiryRefund", "Implement refund inquiry?");
         }
-        if (select(spec, "notifyPayment", "Implement payment notification?")) {
-            if ("card".equals(spec.paymentType)) {
-                select(spec, "notifyCapture", "Implement capture notification?");
-            }
-            select(spec, "notifyRefund", "Implement refund notification?");
+        if (card) {
+            select(spec, "notifyPayment", "Implement final card authorization notification?");
+            select(spec, "notifyCapture", "Implement capture notification?");
         }
+        if (nonCard) {
+            select(spec, "notifyOnlineBankPayment", "Implement non-card redirect payment result notification?");
+        }
+        select(spec, "notifyRefund", "Implement refund notification?");
+        select(spec, "notifyCancel", "Implement cancellation notification?");
         spec.securityFeatures = new AdapterSpec.SecurityFeatures();
         spec.securityFeatures.signature = "y".equals(choose("Need signing and verification?", "n", "y"));
         spec.securityFeatures.encryption = "y".equals(choose("Need encryption and decryption?", "n", "y"));
+        if (nonCard) {
+            select(spec, "consult", "Implement APM asset binding consultation?");
+            select(spec, "applyToken", "Implement APM asset binding token application?");
+            select(spec, "revoke", "Implement APM asset binding revocation?");
+            select(spec, "notifyVaulting", "Implement APM asset binding notification?");
+        }
+        select(spec, "notifyDispute", "Implement dispute notification?");
         output.println("Selected SPI methods: " + String.join(", ", spec.spi));
         output.println("Company/institution code: " + institutionCode);
         output.println("Maven coordinates: " + spec.groupId + ":" + spec.artifactId + ":" + spec.version);

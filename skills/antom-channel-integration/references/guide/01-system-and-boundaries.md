@@ -2,27 +2,27 @@
 
 ## 1. The problem the system solves
 
-The AIS platform receives standard payment requests from iPay and routes them to the designated channel adapter, which converts them to the institution protocol. Institution notifications are converted into standard iPay notifications. The integration deliverable is a JAR implementing the AIS SDK common-sdk SPIs. The platform owns service entry points, channel module assembly, domain control, network transport, foundational security services and runtime observability.
+The AIS platform receives standard payment requests from iPay and routes them to the designated channel adapter, which converts them to the institution protocol. The platform forwards trading notifications to iPay. Vaulting and dispute notifications return a local receipt. Browser returns go directly through the platform to iPay. The integration deliverable is a JAR implementing the AIS SDK common-sdk SPIs. The platform owns service entry points, channel module assembly, domain control, network transport, foundational security services and runtime observability.
 
-Integrators do not need to copy platform controllers, implement a service registry or maintain another institution HTTP client. They must accurately implement institution fields, payloads, signing input and transaction-result semantics.
+Start with the [SPI index](reference/spi/README.md) and the institution protocol. For each selected operation, implement the [field and result mappings](04-mapping-and-results.md), [security rules](05-security.md) and fixture tests in the adapter. Reuse platform routing, HTTP and key services.
 
 ## 2. Layers and code ownership
 
 | Layer | Code/module | Owner | Responsibilities | Out of scope |
 | --- | --- | --- | --- | --- |
 | AIS standard contracts | `app/common/common-sdk` | Platform | SPI request/response models; platform HTTP, security and result-code interfaces | Spring containers, institution address configuration, platform service implementations |
-| HTTP entry points | `app/web` | Platform | iPay/institution entry points, SOFA Facade references selected by channelCode, ACS 302 redirects | Institution field mapping |
-| Channel modules | `app/channel-modules/channel-integrations/*` | Platform | Module identity, Facade instances, capability registration, route injection before invocation, adapter assembly | Scanning all channel beans into the main application |
+| HTTP entry points | `app/web` | Platform | iPay/institution entry points, SOFA Facade references selected by channelCode, ACS and online-bank browser redirects | Institution field mapping |
+| Channel modules | `app/channel-modules/channel-integrations/*` | Platform | Module identity, Facade instances, capability registration, platform routing integration, adapter assembly | Scanning all channel beans into the main application |
 | Shared processing | `channel-framework` | Platform | Facade templates, SPI capability gates, exception fallback, module-local platform service bridges | Institution-specific fields |
 | Institution adapters | Adapter `src/main/java/<unique-package>` | Integrator | Validation, mapping, channel signature/encryption orchestration, response/notification conversion | Replacing egress destinations, accessing IBCM directly, controlling connection pools |
-| Platform integration services | `common-service-integration` | Platform | DRM routing, shared HTTP, IBCM queries and security computation, iPay forwarding, result-code queries | Embedding every institution protocol in generic classes |
+| Platform integration services | `common-service-integration` | Platform | Parameter-center institution routing, iPay domain configuration, shared HTTP, IBCM queries and security computation, iPay forwarding, result-code queries | Embedding every institution protocol in generic classes |
 | Other platform layers | `common-util / common-dal / model / core-service / bootstrap` | Platform | Shared utilities, application assembly and other host responsibilities | Internal SDK dependencies required by adapters |
 
 Here, Facade means a channel module entry class, not an additional public HTTP facade that external developers must implement.
 
 ## 3. Two directions and two contracts
 
-- **Institution capability SPIs:** the platform calls the adapter. common-sdk defines `PaymentService / RefundService / NotificationService`. Browser ACS callbacks are handled by the platform, not an adapter SPI.
+- **Institution capability SPIs:** the platform calls the adapter. common-sdk defines `PaymentService / RefundService / VaultService / NotificationService / VaultNotificationService / DisputeNotificationService`; `UnifiedNotificationHandler` verifies and identifies events on a shared webhook. The platform handles both `acsUrlCallback` and `urlCallback` without an adapter SPI.
 - **Platform service APIs:** the adapter calls the platform. The most commonly used interfaces are `PlatformChannelHttpService / PlatformChannelSecurityService / ResultCodeService`.
 
 Being defined in the same SDK JAR does not mean every interface is implemented by external developers. The host supplies the latter three interfaces, and adapters consume them through Spring injection.
@@ -38,6 +38,6 @@ Generated Spring XML performs component scanning only; it does not create a SOFA
 
 ## 5. Capabilities outside adapter integration scope
 
-The SDK does not provide vaulting or dispute SPIs. There is no integration commitment for automated JAR scanning, automatic gradual rollout, reconciliation/settlement statements, a transaction database or idempotency storage. Generated projects do not provide REST services, a main method or a standalone transaction server. Default tests are local tests, not acceptance tests for real institution connectivity.
+SDK 1.5.5 provides optional vaulting SPIs and typed vaulting/dispute notification services with platform POST entries. Select implementations in ACI and arrange explicit channel registration and routing. The two typed notifications return NotifyResponse directly without iPay forwarding. There is no integration commitment for automated JAR scanning, automatic gradual rollout, reconciliation/settlement statements, a transaction database or idempotency storage. Generated projects do not provide REST services, a main method or a standalone transaction server. Default tests are local tests, not acceptance tests for real institution connectivity.
 
 Evidence: common-sdk SPIs; ChannelFacadeRegistry and NotifyFacadeRegistry; channel module Spring XML; ChannelSpiCapabilityValidator; generated Spring scan configuration.

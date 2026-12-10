@@ -1,4 +1,4 @@
-# notifyRefund — Refund result notification
+# notifyRefund — Accept a refund result
 
 [SPI index](README.md) · [Integration guide](../../README.md)
 
@@ -8,48 +8,40 @@
 - Signature: `RefundNotifyRequest notifyRefund(BaseChannelRequest request)`
 - Java requirement: Optional; the SDK throws UnsupportedOperationException unless overridden.
 - Platform capability: `ChannelSpiOperation.REFUND_NOTIFY`
-- Platform endpoint: `POST /{channelCode}/channel/notifyRefund/{merchantId}`; requires channel-module registration and an SPI bean.
-- Institution route key: This SPI does not select an institution destination route.
+- Platform endpoint: `POST /{channelCode}/channel/notifyRefund/{merchantId}`; requires explicit channel capability registration and an SPI bean.
+- This SPI does not select an institution egress route.
 
-Notify the refund result.
-
-notifyType is documented as REFUND_RESULT but has no initialized default. Set it explicitly in notifyRefund's anonymous ChannelNotificationExtension. The platform forwards the result to iPay. Selecting notifyRefund does not automatically include the refund or inquiryRefund transaction.
+Map the institution’s refund result and original refund references to the standard refund notification.
 
 ## Request
 
-The tables include inherited fields, requirements, formats, and business meanings. A business-required field is not necessarily validated automatically by the SDK. Confirm unspecified constraints before integration testing.
-
-Type: `com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest`. Inherited fields are included below; this does not mean that external HTTP
-callers must supply every platform field.
+Type: `com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest`. Inherited fields are included; injection and business validation depend on the confirmed invocation.
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |
 | --- | --- | --- | --- | --- |
-| `requestHeaders` | `Map<String, String>` | BaseChannelRequest | Provided by the platform; present | Inbound headers collected by the platform, available for protocol mapping. They are not necessarily the headers ultimately sent downstream. |
-| `channelCode` | `String` | BaseChannelRequest | Provided by the platform; present | Channel identity declared by the platform module. The Adapter must not select or override it from the message. |
-| `runtimeEnv` | `String` | BaseChannelRequest | Provided by the platform; may be absent | Platform runtime environment (source examples: test, dev, pre, gray, prod; not an enum constraint). Absence must not imply a test environment. This field does not select shadow/sandbox routes; see [Request context](../context.md). |
-| `rawBody` | `String` | BaseChannelRequest | Provided by the platform; present | Message text received by the platform, used for parsing and signature verification; not the original byte stream. |
-| `domain` | `String` | BaseChannelRequest | Not applicable | Receiving a notification does not call the channel destination. The platform leaves this field unset; it cannot provide the notification receiver URL. |
-| `path` | `String` | BaseChannelRequest | Not applicable | Receiving a notification does not call the channel destination. The platform leaves this field unset; it cannot provide the notification receiver URL. |
-
-**Validation:** Platform fields are supplied at the invocation stages listed in the table. The Adapter must map and validate business fields; missing validation annotations do not make a field optional.
+| `requestHeaders` | `Map<String, String>` | BaseChannelRequest | Provided by the platform; present | Inbound headers collected by the platform for this invocation; no particular header is guaranteed. |
+| `channelCode` | `String` | BaseChannelRequest | Provided by the platform; present | Platform channel identity; the adapter must not override it from business input. |
+| `runtimeEnv` | `String` | BaseChannelRequest | Provided by the platform; may be absent | Platform runtime environment, not the load-test/sandbox marker. Absence does not imply a test environment. |
+| `rawBody` | `String` | BaseChannelRequest | Provided by the platform; present | Original received message text used for protocol parsing and verification; not a byte-stream preservation guarantee. |
+| `domain` | `String` | BaseChannelRequest | Not supplied for notification input | No institution egress route is populated for an inbound notification. |
+| `path` | `String` | BaseChannelRequest | Not supplied for notification input | No institution egress route is populated for an inbound notification. |
 
 ## Response
 
-Type: `com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.RefundNotifyRequest`. This is the request returned to the platform for forwarding to iPay,
-not the Controller's final response.
+Type: `com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.RefundNotifyRequest`. Inherited fields are included; injection and business validation depend on the confirmed invocation.
 
 | Field | Java type / nested definition | Source | Requirements / format | Business meaning |
 | --- | --- | --- | --- | --- |
-| `requestHeaders` | `Map<String, String>` | BaseIpayRequest | Preserved by the Adapter from the notification input. | Copy requestHeaders from the notification input into the return object. The platform subsequently builds the headers sent to iPay. |
-| `rawBody` | `String` | BaseIpayRequest | Preserved by the Adapter from the notification input. | Copy rawBody from the notification input into the return object to preserve the original institution message. It is not the serialized request body sent to iPay. |
-| `domain` | `String` | BaseIpayRequest | Populated later by the platform | The platform fills the base URL before making the iPay HTTP call. It may be null when SPI returns; the Adapter need not set it. |
-| `notifyType` | `String` | RefundNotifyRequest | Required; String(64) | Refund notification event type; use REFUND_RESULT.<br>The field has no initialized default and must be set explicitly during mapping. The SDK does not automatically validate the value. |
-| `result` | `Result` → [Result](../models/Result.md) | RefundNotifyRequest | Required; Result | Standard result of the call or refund notification, carrying status and error information.<br>Not an HTTP status; use the platform mapping configuration for specific result codes. |
-| `refundRequestId` | `String` | RefundNotifyRequest | Required; String(64) | Unique refund request ID generated by APO to correlate the refund and support institution-side refund idempotency.<br>Do not substitute the payment request ID. This does not imply persistent platform idempotency. |
-| `refundId` | `String` | RefundNotifyRequest | Optional; String(64) | Unique refund acceptance ID returned by the institution.<br>Keep it separate from refundRequestId; required status differs by method. |
-| `paymentId` | `String` | RefundNotifyRequest | Required status and length are unspecified | Payment ID. |
-| `refundAmount` | `Amount` → [Amount](../models/Amount.md) | RefundNotifyRequest | Required; Amount | Amount to refund to the buyer, from the institution perspective.<br>Use Amount for currency and the value in minor units. |
-| `refundTime` | `String` | RefundNotifyRequest | Optional; Datetime; Java type is String | Institution refund time.<br>Query responses and notifications use ISO 8601; neither automatic timestamp generation nor universal validation is guaranteed. |
+| `requestHeaders` | `Map<String, String>` | BaseIpayRequest | Required; preserve the corresponding notification input | Preserve the received notification value in the standard object forwarded by the platform. Internal context only; excluded from iPay JSON serialization by `@JSONField(serialize = false)`. |
+| `rawBody` | `String` | BaseIpayRequest | Required; preserve the corresponding notification input | Preserve the received notification value in the standard object forwarded by the platform. Internal context only; excluded from iPay JSON serialization by `@JSONField(serialize = false)`. |
+| `domain` | `String` | BaseIpayRequest | Provided by the platform before iPay forwarding | iPay destination set by the platform; it may be absent when the adapter SPI returns. Internal context only; excluded from iPay JSON serialization by `@JSONField(serialize = false)`. |
+| `notifyType` | `String` | RefundNotifyRequest | Required; String(64) | Refund-result notification event type: REFUND_RESULT.<br>No default initializer exists. Set the value explicitly during mapping; the SDK does not automatically validate it. |
+| `result` | `Result` → [Result](../models/Result.md) | RefundNotifyRequest | Required; Result | Standard result for this call or refund notification, expressing status and error information.<br>Not an HTTP status; specific result codes follow platform mapping configuration. |
+| `refundRequestId` | `String` | RefundNotifyRequest | Required; String(64) | Unique refund request ID generated by APO, correlating the refund request and enabling institution-side refund idempotency.<br>Do not substitute the original payment request ID; this does not imply persistent platform idempotency. |
+| `refundId` | `String` | RefundNotifyRequest | Optional; String(64) | Unique refund acceptance ID returned after the institution accepts the refund.<br>Maintain separately from refundRequestId; requiredness varies by method. |
+| `paymentId` | `String` | RefundNotifyRequest | Not specified by the SDK; confirm the applicable contract | Payment ID. |
+| `refundAmount` | `Amount` → [Amount](../models/Amount.md) | RefundNotifyRequest | Required; Amount | Amount to refund to the buyer for this request, from the institution's perspective.<br>Use Amount for currency and the amount in the smallest currency unit. |
+| `refundTime` | `String` | RefundNotifyRequest | Optional; Datetime; Java type: String | Institution refund time.<br>Inquiry responses and notifications use ISO 8601. There is no promise of automatic timestamp generation or universal validation. |
 
 ## Usage constraints
 
@@ -64,18 +56,14 @@ and [Machine-readable field notes](../refund-field-notes.json).
 
 ## Implementation and verification
 
-The CLI connects executeNotification through `spi/ChannelNotificationService.notifyRefund`. Implement validate and map in that method's anonymous `ChannelNotificationExtension`, plus enabled verification/decryption hooks in the security customization layer. No per-method Mapping helper class is generated.
+The CLI connects executeNotification through `spi/ChannelNotificationService.notifyRefund`. Implement validate and map in `customize/api/NotifyRefundApiCustomization.java` and complete the enabled verification and decryption hooks.
 
 Verify the signature before mapping. Confirm that the institution ACK requirements are compatible with the platform endpoint.
 
 Test real field mapping, missing fields, exceptions that must not become success, verification failure preventing forwarding, notification correlation IDs, and ACK behavior. For operations making HTTP calls, also cover non-2xx responses.
 See [Mapping rules](../../04-mapping-and-results.md); [Security](../../05-security.md); [Notifications](../../07-notifications-and-callbacks.md).
 
-## Source evidence
 
-Interface:
-`app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/spi/notify/NotificationService.java:64`.
-Request: `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/spi/base/BaseChannelRequest.java`.
-Response:
-`app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/spi/notify/request/RefundNotifyRequest.java`.
-Field and inheritance definitions with source SHA-256 hashes are recorded in [contracts.json](../contracts.json).
+## Artifact reference
+
+See the [bundled SDK 1.5.5 source and artifact baseline](../../12-evidence-and-maintenance.md).

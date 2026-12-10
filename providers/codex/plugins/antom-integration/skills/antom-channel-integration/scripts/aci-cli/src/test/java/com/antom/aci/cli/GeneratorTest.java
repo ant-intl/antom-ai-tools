@@ -105,7 +105,7 @@ class GeneratorTest {
     @Test
     void rejectsUnconnectedNotificationsAndRemovedCallbacks() {
         for (String method : Arrays.asList("receivePaymentNotify", "onlineBankPaymentNotify",
-                "notifyReceivePayment", "notifyOnlineBankPayment", "acsUrlCallback", "onlineBankUrlCallback")) {
+                "notifyReceivePayment", "acsUrlCallback", "onlineBankUrlCallback")) {
             GenerationException failure = assertThrows(GenerationException.class,
                     () -> SpecValidator.validate(spec("pay", "notifyPayment", method)), method);
             assertEquals(2, failure.exitCode);
@@ -116,7 +116,8 @@ class GeneratorTest {
     /** Selecting every supported capability must not reintroduce unused notification or callback code. */
     @Test
     void generatedSourcesOmitUnconnectedNotificationsAndRemovedCallbacks() throws Exception {
-        String[] methods = Arrays.stream(Capability.values()).map(Capability::getMethod).toArray(String[]::new);
+        String[] methods = Arrays.stream(Capability.values()).filter(capability -> !capability.getFamily().startsWith("vault"))
+                .map(Capability::getMethod).toArray(String[]::new);
         AdapterSpec spec = spec(methods);
         spec.paymentType = "card";
         spec.threeDS = "two";
@@ -124,9 +125,9 @@ class GeneratorTest {
         Path project = temporary.resolve("supported-capabilities");
         new ProjectGenerator().generate(spec, temporary, project, false);
 
-        List<String> removedNames = Arrays.asList("receivePaymentNotify", "onlineBankPaymentNotify",
-                "notifyReceivePayment", "notifyOnlineBankPayment", "acsUrlCallback", "onlineBankUrlCallback",
-                "RECEIVE_PAYMENT_NOTIFICATION", "ONLINE_BANK_PAYMENT_NOTIFICATION",
+        List<String> removedNames = Arrays.asList("receivePaymentNotify",
+                "notifyReceivePayment", "acsUrlCallback", "onlineBankUrlCallback",
+                "RECEIVE_PAYMENT_NOTIFICATION",
                 "ACS_URL_CALLBACK", "ONLINE_BANK_URL_CALLBACK");
         List<Path> sources;
         try (java.util.stream.Stream<Path> paths = Files.walk(project.resolve("src"))) {
@@ -147,20 +148,39 @@ class GeneratorTest {
     }
 
     @Test
+    void sharedWebhookCanSelectCardAndOnlineBankPaymentMappingsWithTheSameSdkTypes() throws Exception {
+        AdapterSpec spec = spec("notifyPayment", "notifyOnlineBankPayment");
+        spec.unifiedNotifications = Arrays.asList("notifyOnlineBankPayment");
+        inertSdk(spec);
+        Path project = temporary.resolve("shared-payment-results");
+        new ProjectGenerator().generate(spec, temporary, project, false);
+        Path java = project.resolve("src/main/java/com/example/adapter");
+        String service = new String(Files.readAllBytes(java.resolve("spi/ChannelNotificationService.java")), StandardCharsets.UTF_8);
+        for (Capability event : Arrays.asList(Capability.NOTIFY_PAYMENT, Capability.NOTIFY_ONLINE_BANK_PAYMENT)) {
+            String method = event.getMethod();
+            String qualifier = "@Qualifier(\"" + method + "\")";
+            assertTrue(service.contains(qualifier + " List<ChannelNotificationExtension<BaseChannelRequest, PaymentNotifyRequest>> " + method + "Protocols"));
+            assertTrue(service.contains("ChannelOperation." + event.getOperation() + ", request, " + method + "Protocols"));
+            String mapping = new String(Files.readAllBytes(java.resolve("customize/api/" + event.getTitle() + "ApiCustomization.java")), StandardCharsets.UTF_8);
+            assertTrue(mapping.contains(qualifier));
+        }
+        assertTrue(Files.exists(java.resolve("spi/ChannelUnifiedNotificationHandler.java")));
+    }
+
+    @Test
     void rejectsUnsupportedCapabilitiesAndMissingAbstractMethods() {
-        for (String method : Arrays.asList("capture", "notifyCapture", "notifyRefund", "inquiryRefund", "inquiryPayment", "notifyDispute")) {
-            assertThrows(GenerationException.class, () -> SpecValidator.validate(spec(method)), method);
+        assertThrows(GenerationException.class, () -> SpecValidator.validate(spec("inquiryRefund")));
+        for (String method : Arrays.asList("notifyOnlineBankPayment", "notifyCapture", "notifyRefund", "notifyCancel")) {
+            assertEquals(1, SpecValidator.validate(spec(method)).size(), method);
         }
     }
 
     @Test
-    void requiresExactlyTwoCallAuthorization() {
-        AdapterSpec spec = spec("pay", "authenticateAuthorize");
+    void acceptsTwoStageCardAuthorizationWithoutNonCardPayment() {
+        AdapterSpec spec = spec("initPayment", "authenticateAuthorize");
         spec.paymentType = "card";
         spec.threeDS = "two";
         assertEquals(2, SpecValidator.validate(spec).size());
-        spec.threeDS = "one";
-        assertThrows(GenerationException.class, () -> SpecValidator.validate(spec));
     }
 
     @Test
@@ -198,12 +218,13 @@ class GeneratorTest {
     }
 
     @Test
-    void nonCardInteractiveInputDoesNotAskAboutCaptureOr3ds() throws Exception {
-        String answers = "example\r\033[B\r\r\r\r\r\r\r";
+    void nonCardInteractiveInputKeepsSdkChoicesAndOmits3ds() throws Exception {
+        String answers = "example\r\033[B\r\r\r\r\r\r\r\r";
         ByteArrayOutputStream transcript = new ByteArrayOutputStream();
-        AdapterSpec spec = readPrompts(answers, transcript);
+        AdapterSpec spec = readPrompts(answers + "\r\r\r\r\r\r\r\r\r\r", transcript);
         assertEquals(Arrays.asList("pay"), spec.spi);
-        assertFalse(transcript.toString().contains("capture?"));
+        assertFalse(transcript.toString().contains("Implement capture?"));
+        assertFalse(transcript.toString().contains("Authorize card funds"));
         assertFalse(transcript.toString().contains("3DS calls"));
         assertTrue(transcript.toString("UTF-8").contains("Payment type: non-card"));
         assertFalse(transcript.toString("UTF-8").contains("Select number"));
@@ -220,20 +241,20 @@ class GeneratorTest {
     /** Selecting card and two-call 3DS includes the required authorization SPI. */
     @Test
     void selectsCardTwoCallWithArrowKeys() throws Exception {
-        String answers = "example\r\r\033[B\r\r\r\r\r\r\r\r";
-        AdapterSpec spec = readPrompts(answers, new ByteArrayOutputStream());
+        String answers = "example\r\r\033[B\r\033[B\r\r\033[B\r\r\r\r\r\r\r\r";
+        AdapterSpec spec = readPrompts(answers + "\r\r\r\r\r\r\r\r", new ByteArrayOutputStream());
         assertEquals("card", spec.paymentType);
         assertEquals("two", spec.threeDS);
-        assertEquals(Arrays.asList("pay", "authenticateAuthorize"), spec.spi);
+        assertEquals(Arrays.asList("initPayment", "authenticateAuthorize"), spec.spi);
         SpecValidator.validate(spec);
     }
 
     /** Refund and its inquiry remain selectable without entering institution algorithms or parameters. */
     @Test
     void selectsRefundAndInquiryWithCompactSecurityChoices() throws Exception {
-        String answers = "example\r\033[B\r\r\r\033[B\r\033[B\r\r\033[B\r\033[B\r";
+        String answers = "example\r\033[B\r\r\r\r\033[B\r\033[B\r\r\r\r\033[B\r\033[B\r";
         ByteArrayOutputStream transcript = new ByteArrayOutputStream();
-        AdapterSpec spec = readPrompts(answers, transcript);
+        AdapterSpec spec = readPrompts(answers + "\r\r\r\r\r\r\r\r", transcript);
         assertEquals(Arrays.asList("pay", "refund", "inquiryRefund"), spec.spi);
         assertTrue(spec.securityFeatures.signature);
         assertTrue(spec.securityFeatures.encryption);
@@ -268,19 +289,19 @@ class GeneratorTest {
         AdapterSpec spec = spec("pay");
         inertSdk(spec);
         Path sdk = Files.createDirectories(temporary.resolve("cli home/sdk"));
-        Files.copy(Paths.get(spec.sdkJar), sdk.resolve("common-sdk-1.5.2.jar"));
-        Files.copy(Paths.get(spec.sdkPom), sdk.resolve("common-sdk-1.5.2.pom"));
+        Files.copy(Paths.get(spec.sdkJar), sdk.resolve("common-sdk-1.5.5.jar"));
+        Files.copy(Paths.get(spec.sdkPom), sdk.resolve("common-sdk-1.5.5.pom"));
         spec.sdkJar = null;
         spec.sdkPom = null;
         String previous = System.getProperty("aci.cli.home");
         System.setProperty("aci.cli.home", sdk.getParent().toString());
         try {
             SdkDefaults.apply(spec);
-            assertEquals(sdk.resolve("common-sdk-1.5.2.jar").toString(), spec.sdkJar);
+            assertEquals(sdk.resolve("common-sdk-1.5.5.jar").toString(), spec.sdkJar);
             Path project = temporary.resolve("generated");
             new ProjectGenerator().generate(spec, temporary.resolve("unrelated"), project, false);
             AdapterSpec saved = JsonFiles.read(project.resolve("adapter-spec.json"));
-            assertEquals("lib/repository/" + SdkBundle.COORDINATE_PATH + "common-sdk-1.5.2.jar", saved.sdkJar);
+            assertEquals("lib/repository/" + SdkBundle.COORDINATE_PATH + "common-sdk-1.5.5.jar", saved.sdkJar);
             assertEquals(spec.sdkVersion, saved.sdkVersion);
         } finally {
             restoreCliHome(previous);
@@ -303,8 +324,8 @@ class GeneratorTest {
             assertEquals(3, cli.execute("init", "--config", config.toString(), "--output", project.toString(), "--json"));
             assertEquals(3, JsonFiles.MAPPER.readTree(output.toString()).get("exitCode").asInt());
             String diagnostic = JsonFiles.MAPPER.readTree(output.toString()).get("error").asText();
-            assertTrue(diagnostic.contains(temporary.resolve("missing-cli/sdk/common-sdk-1.5.2.jar").toString()));
-            assertTrue(diagnostic.contains(temporary.resolve("missing-cli/sdk/common-sdk-1.5.2.pom").toString()));
+            assertTrue(diagnostic.contains(temporary.resolve("missing-cli/sdk/common-sdk-1.5.5.jar").toString()));
+            assertTrue(diagnostic.contains(temporary.resolve("missing-cli/sdk/common-sdk-1.5.5.pom").toString()));
             assertTrue(diagnostic.contains("complete CLI distribution"));
             assertTrue(diagnostic.contains("bundled SDK JAR and standalone consumer POM"));
             assertTrue(diagnostic.contains("specify both sdkJar and sdkPom explicitly"));
@@ -345,7 +366,7 @@ class GeneratorTest {
         sign.algorithm = "HMAC_SHA256_BASE64";
         Path project = temporary.resolve("generated");
         java.util.Map<String, Object> generated = new ProjectGenerator().generate(spec, temporary, project, false);
-        assertInlineMappings(project, spec, generated);
+        assertProtocolImplementations(project, spec, generated);
         String service = text(project, "src/main/java/com/example/adapter/spi/ChannelPaymentService.java");
         assertTrue(service.contains("PayResponse pay("));
         assertFalse(service.contains("capture("));
@@ -371,21 +392,21 @@ class GeneratorTest {
                 () -> new ProjectGenerator().generate(spec, temporary, project, false)).exitCode);
     }
 
-    /** Every supported selected SPI owns its real typed anonymous extension, without a mapping Bean. */
+    /** Each selected SPI has a typed default customization and a list of matching protocol implementations. */
     @Test
-    void rendersAllSelectedMappingsInsideSpiMethods() throws Exception {
-        String[] methods = Arrays.stream(Capability.values()).map(Capability::getMethod).toArray(String[]::new);
+    void rendersDefaultProtocolPerSelectedSpi() throws Exception {
+        String[] methods = Arrays.stream(Capability.values()).filter(capability -> !capability.getFamily().startsWith("vault"))
+                .map(Capability::getMethod).toArray(String[]::new);
         AdapterSpec spec = spec(methods);
         spec.paymentType = "card";
         spec.threeDS = "two";
         inertSdk(spec);
         Path project = temporary.resolve("all-selected");
         java.util.Map<String, Object> generated = new ProjectGenerator().generate(spec, temporary, project, false);
-        assertInlineMappings(project, spec, generated);
+        assertProtocolImplementations(project, spec, generated);
         String readme = text(project, "README.md");
-        assertTrue(readme.contains("`refund` → `spi/ChannelRefundService.java`, inside `refund(...)`"));
-        assertTrue(readme.contains("`inquiryRefund` → `spi/ChannelRefundService.java`, inside `inquiryRefund(...)`"));
-        assertFalse(readme.contains("→ `customize/api/"));
+        assertTrue(readme.contains("customize/api/RefundApiCustomization.java"));
+        assertTrue(readme.contains("customize/api/InquiryRefundApiCustomization.java"));
     }
 
     /** Refund notifications do not implicitly add the separately selected transaction family. */
@@ -395,7 +416,7 @@ class GeneratorTest {
         inertSdk(spec);
         Path project = temporary.resolve("refund-notification-only");
         java.util.Map<String, Object> generated = new ProjectGenerator().generate(spec, temporary, project, false);
-        assertInlineMappings(project, spec, generated);
+        assertProtocolImplementations(project, spec, generated);
         assertFalse(Files.exists(project.resolve("src/main/java/com/example/adapter/spi/ChannelRefundService.java")));
         assertFalse(Files.exists(project.resolve("src/test/resources/scenarios/refund")));
         assertFalse(Files.exists(project.resolve("src/test/resources/scenarios/inquiryRefund")));
@@ -404,46 +425,25 @@ class GeneratorTest {
         assertFalse(notification.contains("notifyCapture("));
     }
 
-    private void assertInlineMappings(Path project, AdapterSpec spec, java.util.Map<String, Object> generated)
+    private void assertProtocolImplementations(Path project, AdapterSpec spec, java.util.Map<String, Object> generated)
             throws Exception {
-        assertFalse(Files.exists(project.resolve("src/main/java/com/example/adapter/customize/api")));
-        for (Object path : (List<?>) generated.get("files")) {
-            assertFalse(path.toString().endsWith("Mapping.java"), path.toString());
-            assertFalse(path.toString().contains("/customize/api/"), path.toString());
-        }
-        try (java.util.stream.Stream<Path> paths = Files.walk(project)) {
-            assertFalse(paths.anyMatch(path -> path.getFileName().toString().endsWith("Mapping.java")));
-        }
+        String javaRoot = "src/main/java/com/example/adapter/";
+        List<?> files = (List<?>) generated.get("files");
+        assertEquals(spec.spi.size(), files.stream().filter(path -> path.toString().contains("/customize/api/")).count());
         for (String method : spec.spi) {
             Capability capability = Capability.find(method);
             String serviceName = ProjectGenerator.serviceName(capability.getFamily());
-            String source = text(project, "src/main/java/com/example/adapter/spi/" + serviceName + ".java");
-            assertTrue(source.contains("public " + serviceName + "(ChannelInvocationTemplate template)"));
-            assertFalse(source.contains("customize.api"));
-            String declaration = "public " + capability.getResponseName() + " " + method
-                    + "(" + capability.getRequestName() + " request)";
-            int start = source.indexOf(declaration);
-            assertTrue(start >= 0, method);
-            int nextMethod = source.indexOf("    /** {@inheritDoc} */", start + declaration.length());
-            String methodSource = source.substring(start);
-            if (nextMethod >= 0) {
-                methodSource = source.substring(start, nextMethod);
-            }
-            if (capability.isNotification()) {
-                assertTrue(methodSource.contains("new ChannelNotificationExtension<" + capability.getResponseName() + ">()"));
-                assertTrue(methodSource.contains("void validate(BaseChannelRequest request, String plainBody)"));
-                assertTrue(methodSource.contains(capability.getResponseName() + " map(BaseChannelRequest request, String plainBody)"));
-            } else {
-                assertTrue(methodSource.contains("new ChannelApiExtension<" + capability.getRequestName()
-                        + ", " + capability.getResponseName() + ">()"));
-                assertTrue(methodSource.contains("void validate(" + capability.getRequestName() + " request)"));
-                assertTrue(methodSource.contains("JSONObject mapRequestBody(" + capability.getRequestName() + " request)"));
-                assertTrue(methodSource.contains("Map<String, String> mapUrlParameters(" + capability.getRequestName() + " request)"));
-                assertTrue(methodSource.contains(capability.getResponseName() + " mapResponse(" + capability.getRequestName()
-                        + " request, ChannelHttpResult response)"));
-            }
-            assertTrue(methodSource.contains("TODO:"), method);
-            assertTrue(methodSource.contains("throw new UnsupportedOperationException(\"Implement " + method), method);
+            String service = text(project, javaRoot + "spi/" + serviceName + ".java");
+            String name = Character.toUpperCase(method.charAt(0)) + method.substring(1) + "ApiCustomization";
+            String protocol = text(project, javaRoot + "customize/api/" + name + ".java");
+            String genericType = "<" + capability.getRequestName() + ", " + capability.getResponseName() + ">";
+            String extension = capability.isNotification() ? "ChannelNotificationExtension" : "ChannelApiExtension";
+            assertTrue(service.contains("List<" + extension + genericType + ">"), method);
+            assertTrue(service.contains("ChannelRoutes.register("), method);
+            assertTrue(service.contains(capability.isNotification() ? "template.executeNotification(" : "template.execute("), method);
+            assertTrue(protocol.contains("@Component"), method);
+            assertTrue(protocol.contains("implements " + extension + genericType), method);
+            assertTrue(protocol.contains("throw new UnsupportedOperationException(\"Implement " + method), method);
         }
     }
 
@@ -547,6 +547,30 @@ class GeneratorTest {
     }
 
     @Test
+    void validatesLookupTypesAgainstHostPurposes() {
+        AdapterSpec spec = spec("pay");
+        AdapterSpec.SecurityStep sign = spec.security.get("pay").get("request").get(0);
+        sign.keyType = "PRIVATE";
+        assertThrows(GenerationException.class, () -> SpecValidator.validate(spec));
+        sign.implementation = "adapter";
+        sign.keyAlgorithm = "SHA256withRSA_PSS";
+        sign.algorithm = null;
+        for (String type : Arrays.asList("PUBLIC", "PUBLIC_KEY", "USER_NAME", "PASSWORD", "typO")) {
+            sign.keyType = type;
+            assertThrows(GenerationException.class, () -> SpecValidator.validate(spec), type);
+        }
+        sign.keyType = "PRIVATE";
+        SpecValidator.validate(spec);
+        AdapterSpec.SecurityStep verify = spec.security.get("pay").get("response").get(0);
+        verify.implementation = "adapter";
+        verify.keyAlgorithm = sign.keyAlgorithm;
+        verify.keyType = "PRIVATE_KEY";
+        assertThrows(GenerationException.class, () -> SpecValidator.validate(spec));
+        verify.keyType = null;
+        SpecValidator.validate(spec);
+    }
+
+    @Test
     void cipherAndCustomSecurityRenderTypedPlatformCalls() throws Exception {
         AdapterSpec spec = spec("pay");
         inertSdk(spec);
@@ -560,12 +584,14 @@ class GeneratorTest {
         AdapterSpec.SecurityStep verify = spec.security.get("pay").get("response").get(0);
         verify.implementation = "adapter";
         verify.keyAlgorithm = "HMAC_SHA256_BASE64";
+        verify.keyType = "SecretKey";
         Path project = temporary.resolve("secure");
         new ProjectGenerator().generate(spec, temporary, project, false);
         String code = text(project, "src/main/java/com/example/adapter/customize/security/ChannelSecurityCustomization.java");
         assertTrue(code.contains("platform.encrypt(requestPayRequestEncrypt(message))"));
         assertTrue(code.contains("SecurityCipherMode.GCM"));
         assertTrue(code.contains("SecurityKeyPurpose.VERIFY"));
+        assertTrue(code.contains("request.setKeyType(SecurityKeyType.SecretKey)"));
         assertTrue(code.contains("platform.queryKey(keyPayResponseVerify(message, plainBody))"));
         assertTrue(code.contains("String merchantId = ChannelRequestContext.current().getMerchantId()"));
         assertFalse(code.contains("merchantPayResponseVerify"));
@@ -593,7 +619,9 @@ class GeneratorTest {
             assertTrue(delivery.contains("\"" + field + "\""), field);
         }
         assertTrue(delivery.contains("assertEquals(expectedPath, call.getArgument(1)"));
-        assertTrue(delivery.contains("assertHttpRequest(scenario, expected, call.getArgument(2))"));
+        assertTrue(delivery.contains("when(http.executeFixedUrl(any(), any())).thenAnswer(assertSend)"));
+        assertTrue(delivery.contains("when(http.executeDynamicUrl(any(), any(), any())).thenAnswer(assertSend)"));
+        assertTrue(delivery.contains("assertHttpRequest(scenario, expected, call.getArgument(requestArgument))"));
         assertTrue(delivery.contains("SecurityEncryptRequest requestEncryptRequest"));
         assertTrue(delivery.contains("verify(security, times(scenario.calls(requestEncrypt))).encrypt(eq(requestEncryptRequest))"));
         assertTrue(delivery.contains("context.getBean(PaymentService.class).pay(input)"));
@@ -632,13 +660,15 @@ class GeneratorTest {
         assertFalse(contract.contains("java.lang.reflect"));
         String notification = text(project, "src/test/java/com/example/adapter/NotifyPaymentSecurityContractTest.java");
         assertTrue(notification.contains("notificationVerifyFalseAbortsBeforeMapping"));
-        assertTrue(notification.contains("verifyNoInteractions(fixture.http, fixture.mapping)"));
+        assertTrue(notification.contains("verifyNoInteractions(fixture.http)"));
+        assertTrue(notification.contains("verify(fixture.mapping, never()).validate(any(), anyString())"));
+        assertTrue(notification.contains("verify(fixture.mapping, never()).map(any(), anyString())"));
         String structure = text(project, "src/test/java/com/example/adapter/GeneratedStructureTest.java");
         assertTrue(structure.contains("assertSelectedSpiMethods("));
         assertTrue(structure.contains("mock(ResultCodeService.class)"));
         assertTrue(structure.contains("BaseChannelRequest.builder()"));
         assertTrue(structure.contains("PaymentNotifyRequest.builder()"));
-        assertTrue(structure.contains("notification.setExtendInfo("));
+        assertTrue(structure.contains("notification.setTransparentInfo("));
     }
 
     static AdapterSpec spec(String... methods) {
@@ -650,7 +680,6 @@ class GeneratorTest {
         spec.paymentType = "non-card";
         spec.spi = Arrays.asList(methods);
         for (String method : methods) {
-            if ("notifyDispute".equals(method)) { continue; }
             LinkedHashMap<String, List<AdapterSpec.SecurityStep>> directions = new LinkedHashMap<>();
             for (String direction : Capability.find(method).getDirections()) {
                 List<String> operations = Arrays.asList("verify", "decrypt");
@@ -683,9 +712,10 @@ class GeneratorTest {
         java.util.Set<String> entries = new java.util.HashSet<>();
         try (java.util.jar.JarOutputStream output = new java.util.jar.JarOutputStream(Files.newOutputStream(jar))) {
             output.putNextEntry(new java.util.jar.JarEntry("META-INF/maven/com.alipay.iacqintegrationhub/common-sdk/pom.properties"));
-            output.write("groupId=com.alipay.iacqintegrationhub\nartifactId=common-sdk\nversion=1.5.2\n".getBytes(StandardCharsets.UTF_8));
+            output.write("groupId=com.alipay.iacqintegrationhub\nartifactId=common-sdk\nversion=1.5.5\n".getBytes(StandardCharsets.UTF_8));
             output.closeEntry();
             for (Capability capability : Capability.values()) {
+                entries.add(capability.getServiceType());
                 entries.add(capability.getRequestType());
                 entries.add(capability.getResponseType());
             }
@@ -701,7 +731,7 @@ class GeneratorTest {
         }
         Path pom = temporary.resolve("sdk.pom");
         Files.write(pom, ("<project><modelVersion>4.0.0</modelVersion><groupId>com.alipay.iacqintegrationhub</groupId>"
-                + "<artifactId>common-sdk</artifactId><version>1.5.2</version></project>").getBytes(StandardCharsets.UTF_8));
+                + "<artifactId>common-sdk</artifactId><version>1.5.5</version></project>").getBytes(StandardCharsets.UTF_8));
         spec.sdkJar = jar.toString();
         spec.sdkPom = pom.toString();
     }

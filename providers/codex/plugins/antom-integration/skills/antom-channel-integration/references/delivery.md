@@ -1,27 +1,14 @@
 # AIS Channel Adapter Delivery Files and Templates
 
-This section recommends consistent file names and content for offline collaboration. It is not a format already validated automatically by the CLI. Markdown, CSV or Excel may be used by agreement with the platform, but required information must not be omitted. Explain why an item is not applicable instead of leaving an ambiguous blank.
+The browser workbench organizes delivery information around the SPI implementations scanned from the uploaded Adapter JAR. For each interface, record the institution API and its result-code rules. Implement request, response and notification field conversions in the generated adapter source. The Antom Channel Integration Skill can help implement those conversions and their tests from the institution protocol. Security rules can apply to multiple interfaces. The workbench reads dependency coordinates and versions from the JAR.
 
 ## Delivery package
 
-```text
-delivery/
-├── 00-integration-overview.md
-├── 01-spi-inventory.csv
-├── 02-field-mapping.xlsx
-├── 03-security-design.md
-├── 04-key-material-manifest.csv
-├── 05-result-code-mapping.xlsx
-├── 06-endpoints-and-notifications.xlsx
-├── 07-test-and-integration-report.md
-├── 08-dependencies-and-release.md
-├── artifacts/
-│   └── <adapter-artifactId>-<version>.jar
-├── tests/
-│   └── Synthetic inputs, expected requests, responses, notifications and reproducible cases
-└── reports/
-    └── Unit test reports and dependency tree
-```
+The bottom **Package delivery** action validates required sections, reads the current scanned JAR and verifies its recorded SHA-256 before exporting `<institution>-delivery.zip`. The archive contains that JAR, `delivery.csv` and `manifest.json` with the file names, byte sizes, SHA-256 checksums, flow and engineering revision. The UTF-8 CSV contains artifact metadata, scanned interfaces and dependencies, institution API details, result-code rules, security rules, key-handoff references, merchant mapping and delivery notes. Existing field records from earlier deliveries remain in their original CSV sections. To prepare a supplement with an Agent, copy the delivery Prompt and provide the relevant implementation and protocol. Preview the resulting JSON in the workbench and confirm the import. Send the delivery ZIP through the agreed offline process. The existing CSV-only export remains available to local API clients through `GET /api/export?type=delivery`. See [delivery assistance](agent-delivery-assistance.md).
+
+The delivery form retains the saved institution API name when rescanning the same SPI. Field conversion behavior is verified against the source and protocol-specific tests. Packaging accepts interfaces without field-mapping rows or attachments.
+
+The following tables describe the information to maintain in the form and table sections. Source files, reproducible tests and detailed reports may accompany the offline JAR when needed. Earlier workbench attachments remain available as historical records, in full-project exports. The delivery ZIP includes references for the current artifact only.
 
 **Do not put original key material in this directory.** The key manifest records identifiers, purpose, format and handoff status only. Transfer actual symmetric/private keys separately through the platform-designated secure channel, or let the platform generate and manage them. Ordinary packages must not contain real card data or CVV.
 
@@ -29,7 +16,7 @@ delivery/
 | --- | --- | --- |
 | 00 Integration overview | Before development; update at delivery | Developer defines scope; platform confirms identity/environment |
 | 01 SPI inventory | Before development; finalize before integration testing | Platform assembly and registration, verified method by method |
-| 02 Field mappings | Before coding; maintain with implementation | Cover requests, responses and notifications |
+| 02 Field conversion notes (optional) | When needed for a handoff | Reference the implementation and tests for requests, responses and notifications |
 | 03 Security design | Confirm before security coding | Choose platform or custom computation for every direction |
 | 04 Key material manifest | Before environment integration | Both parties prepare and bind materials without documenting secret values |
 | 05 Result-code mappings | Before mapping implementation; configure before integration | Institution raw codes to platform-standard combinations |
@@ -46,6 +33,7 @@ delivery/
 | channelCode | Platform-assigned value |
 | 3DS interaction | One call / two calls / not applicable |
 | Adapter / SDK | Maven coordinates, version, SDK version and package |
+| Shared webhook | When selected, the scanned adapter includes one or more concrete handlers implementing verified event identification and verification or verification/decryption. Confirm the actual handler registration in the host. |
 | Business scope | Selected payment, query, cancel, capture, refund and notification methods |
 | Merchant relationship | Platform merchantId to institution Client-Id/merchant-account mapping |
 | Environments | Integration environment, normal/sandbox differences and enablement scope |
@@ -66,20 +54,19 @@ Use one row per method, including unimplemented optional methods, to prevent inc
 | Implemented / reason not implemented | Yes, no or to confirm |
 | Implementation class/source path | Actual class and method the platform can locate |
 | Bean scan scope | Actual package and Spring XML |
-| Platform operation/route key | For example AUTHORIZE / authorize, confirmed by platform |
 | Standard code catalog API | For example INITPAYMENT, listed independently |
 | Parameter-center api | Exact contract identifier; do not infer from other names |
 | Institution API/method | Business name, GET/POST, etc.; actual domains in endpoint inventory |
 | Security design ID | Specific scenario in file 03 |
-| Mapping/result-code sheet | Traceable rules for this method |
+| Field conversion implementation and result-code rules | Source and tests for conversions, delivery records for result codes |
 | Unit/integration status | Test name, report location and passed/failed/not-run |
 | Platform enablement confirmation | Owner and confirmation record |
 
 Implemented methods must not remain return null. Unsupported optional methods must not fabricate success. Implementation and platform registration inventories must match in both directions.
 
-## 02-field-mapping.xlsx: field mapping
+## Optional field conversion notes
 
-Use applicable request, response and notification sheets for each SPI.
+For an offline handoff that calls for field-level documentation, the following columns can describe the implemented conversions.
 
 | Column | Description |
 | --- | --- |
@@ -211,7 +198,7 @@ For CLI projects, include `target/aci-delivery/report.json`: `executedTests` and
 Artifact notes must include:
 
 - JAR filename, Maven coordinates, adapter/SDK versions and source revision.
-- Manifest `IAIS-SDK-Version` matches the documented AIS SDK version.
+- The adapter declares the SDK it was built against in `IAIS-SDK-Version` or the Maven dependency `com.alipay.iacqintegrationhub:common-sdk`. When both are present, their versions must agree. To upgrade an existing adapter, update the dependency in its source project, rebuild and test the adapter, then select the rebuilt JAR in the workbench.
 - SHA-256, build command, Java version and dependency tree.
 - Additional dependency coordinates/versions/purpose and host-compatibility conclusion.
 - Implementation package, Spring XML, capability inventory and configuration-list version.

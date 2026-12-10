@@ -4,11 +4,11 @@ Channel: [=channelCode]. AIS SDK: [=sdkVersion] (provided). ACI template: [=temp
 
 ## Start development
 
-1. `spi/ChannelPaymentService.java`, `ChannelRefundService.java` and `ChannelNotificationService.java`: implement each selected method's anonymous extension inline. Transaction methods contain validation, request/response mapping and path placeholders; notification methods contain plaintext validation/mapping after verification/decryption. No separate `*Mapping.java` classes or `customize/api` directory are generated.
+1. `customize/api/*ApiCustomization.java`: complete the default implementation for each selected SPI. Transaction extensions validate and map fields, including any dynamic path parameters. Notification extensions validate and map authenticated plaintext. The classes in `spi/` register the implementations and delegate to the template.
 2. `customize/transport/ChannelTransportCustomization.java`: configure GET/POST, headers, query parameters and similar protocol details. Do not configure domains or connection settings, or create another HTTP client.
 3. `customize/security/ChannelSecurityCustomization.java`: implement the selected canonical text and result placement. The two signature/encryption choices create `demo` platform-service examples without choosing an algorithm or declaring a completed protocol. These hooks throw until implemented. Choose platform computation or custom calculation after reviewing the institution protocol; custom calculation obtains material through platform queryKey and uses a mature library. Follow the protocol's actual operation order and stop on security failure.
 4. `src/test/resources/scenarios/<method>/<id>.json`: prepare independent protocol cases before implementing the mapper. Adding a confirmed case automatically adds a test invocation. Mock platform boundaries; do not call real institutions or use production secrets.
-5. `src/test/java/*DeliveryTest.java`: execute the real SPI, inline mapping and security/transport hooks. Assert exact HTTP properties, typed security inputs, result-code mapping inputs, final results and failure boundaries. Include applicable success/rejection/processing/input/security/HTTP cases. Do not generate expected results from the code under test or remove assertions to pass unfinished code.
+5. `src/test/java/*DeliveryTest.java`: execute the real SPI, protocol mapping and security/transport hooks. Assert exact HTTP properties, typed security inputs, result-code mapping inputs, final results and failure boundaries. Include applicable success/rejection/processing/input/security/HTTP cases. Do not generate expected results from the code under test or remove assertions to pass unfinished code.
 6. `aci package --project .`: resolve dependencies, verify the actual SDK JAR/POM, run all tests and inspect the ordinary JAR. Initial delivery-test failures are expected: unfinished business behavior must not be reported as passing.
 
 You may first run `mvn -Dtest=GeneratedStructureTest test` to check structural wiring; this is not delivery acceptance. Use Java 8 / Maven 3.6.3+.
@@ -16,9 +16,9 @@ You may first run `mvn -Dtest=GeneratedStructureTest test` to check structural w
 ## Test layers and independent fixtures
 
 - `GeneratedStructureTest`: exactly one bean per selected SPI family and the exact selected SDK method signatures. Private protocol helpers and supported dependencies such as `ResultCodeService` are allowed; the test host supplies a mock result-code service.
-- `TemplateRuntimeTest`: bodyless and raw-text requests, exact text passed to HTTP, response-status policy and security failure boundaries. These are framework checks, not institution acceptance.
+- `TemplateRuntimeTest`: bodyless and raw-text requests, exact text passed to HTTP, response-status policy, protocol selection, path dispatch and security failure boundaries. These are framework checks, not institution acceptance.
 - `*SecurityContractTest`: synthetic hooks exercise the generated security-step order, merchant/algorithm/content/key-purpose/runtime-parameter delegation, abort on security exceptions or false platform verification, and use of the processed ciphertext in HTTP. These tests do not implement institution protocols or execute real cryptographic algorithms. Fixed test sentinels are not production IVs, signatures or keys.
-- `*DeliveryTest`: execute real inline mapping and security/transport hooks through SPI for every confirmed case. Empty/unconfirmed fixtures, malformed data and unfinished hooks must fail, including in expected-failure cases. Mocked computation results prove delegation, not institution algorithm compatibility. Custom computation requires independent valid/invalid signature or encryption vectors.
+- `*DeliveryTest`: execute real protocol mapping and security/transport hooks through SPI for every confirmed case. Empty/unconfirmed fixtures, malformed data and unfinished hooks must fail, including in expected-failure cases. Mocked computation results prove delegation, not institution algorithm compatibility. Custom computation requires independent valid/invalid signature or encryption vectors.
 
 Security contract tests use synthetic subclass hooks and do not require the real customization to remain unfinished. Completing the real hooks must leave those wiring tests passing; delivery fixtures and protocol-specific tests establish the implemented behavior. Keep the same HTTP, identity and fail-closed security boundaries when adapting template assumptions for a confirmed protocol.
 
@@ -32,7 +32,7 @@ That flag records a developer decision, not platform or institution approval.
 | `id`, `category`, `confirmed` | Unique lowercase ID matching the filename; category is success, business-failure, processing, validation-failure, security-failure, http-failure, mapping-failure, identity or protocol |
 | `input` | AIS-standard request; notifications include synthetic raw messages and headers. Explicit null is allowed for missing-input cases |
 | `context` | Independent host identity: present, channelCode, merchantId and runtimeEnv (explicit string/null). Never derive identity from input or raw notification content |
-| `http` | Expected calls (0 or 1), plus response with statusCode/headers/body, or an exception. Notifications use calls:0 |
+| `http` | Expected calls (0 or 1), plus response with statusCode/headers/body or an exception. Optional routeKey (defaults to DEFAULT) and path identify the expected platform route. Notifications use calls:0 |
 | `expectedRequest` | When HTTP is called: final method, pathParameters, headers, queryParameters, formParameters, contentType (SDK enum name or null), attributes and exact body text/null |
 | `security` | One object per selected step, containing calls, exact SDK request, result or exception. A skipped step explicitly declares calls:0; use {} when all steps are none |
 | `resultCode` | Expected mapping calls with exact arguments and SDK Result/exception; [] forbids any result-code service call |
@@ -41,8 +41,9 @@ That flag records a developer decision, not platform or institution approval.
 The `expectedRequest` structure is shown below. Values must come from the confirmed protocol,
 and map fields must be explicit. {} and null differ. Body is exact text, not a JSON object;
 null means an absent body. For byte-sensitive messages, use bodyFile naming a sibling .txt
-instead of body. Dynamic-path assertions check only placeholder parameters passed to the
-platform. Domains, path templates and final network encoding remain platform responsibilities.
+instead of body. Set `http.path` to the prepared fixed or dynamic path for the test. Dynamic-path assertions
+check the raw placeholder values supplied to the platform. Live routing and final network
+encoding remain platform responsibilities.
 
 ```json
 {
@@ -94,9 +95,8 @@ to a test environment. Identity is synchronous and is not inherited by asynchron
 Delivery tests simulate this host lifecycle with each case's independent context values.
 Security contract tests cover missing identity, hook identity overrides and same-thread
 cleanup. Structure tests compile the SDK's `BaseChannelRequest.runtimeEnv` accessors/builder
-and `PaymentNotifyRequest.extendInfo` accessors/builder; use the notification builder,
-not a field-count-dependent all-arguments constructor. Map `extendInfo` only when the
-confirmed notification protocol supplies it; the field does not carry trusted identity.
+and `PaymentNotifyRequest.transparentInfo` accessors/builder; use the notification builder,
+not a field-count-dependent all-arguments constructor. Use `transparentInfo` for confirmed passthrough context; the field does not carry trusted identity.
 
 | SPI | Security step | SDK request and result |
 | --- | --- | --- |
@@ -112,19 +112,66 @@ confirmed notification protocol supplies it; the field does not carry trusted id
 ## Selected capabilities
 
 <#list capabilities as cap>
-<#assign service="ChannelPaymentService"><#if cap.family == "refund"><#assign service="ChannelRefundService"></#if><#if cap.family == "notify"><#assign service="ChannelNotificationService"></#if>
-- `[=cap.method]` → `spi/[=service].java`, inside `[=cap.method](...)`.
+<#assign service=cap.serviceClass>
+- `[=cap.method]`: `spi/[=service].java` → `customize/api/[=cap.method?cap_first]ApiCustomization.java`.
 </#list>
 
-Only selected methods are emitted. `refund` and `inquiryRefund` require explicit selection;
-selecting `notifyRefund` does not enable either transaction SPI.
+Select `pay` to create a non-card payment order and return the next payment action.
+Card-only adapters select the operations their protocol supports. `authorize` starts
+card authorization from 2D and may request a 3DS step-up. In a staged 3DS flow,
+`initPayment` starts identity verification and `authenticateAuthorize` submits the
+authorization after verification succeeds. Each SPI uses its own route operation.
+`inquiryPayment` covers redirect payment, card authorization, capture and cancellation.
+`notifyPayment` receives the final card authorization result. `notifyOnlineBankPayment` handles the result of a non-card redirect payment. For a shared webhook, return `NotifyType.ONLINE_BANK_PAYMENT_RESULT` after verifying the event. Override `buildOnlineBankPaymentAck` when the institution needs a custom HTTP response.
+<#if qualifyPaymentNotifications>
+Both notification methods use PaymentNotifyRequest. Keep the matching Spring `@Qualifier("notifyPayment")` or `@Qualifier("notifyOnlineBankPayment")` on each additional protocol implementation to wire the methods independently.
+</#if>
+`refund`, `inquiryRefund` and `notifyRefund` represent refund submission, inquiry
+and asynchronous notification respectively.
 
-The template uses the platform's dynamic URL API. Pass an empty map when a path has no placeholders.
-All URLs come from the platform; use its SDK route view when signatures require the actual target.
+Vault methods and dispute notifications are independent selections. Their SDK 1.5.5 interfaces use
+default unsupported methods, so selecting a notification does not add transactions or
+require `notifyPayment`. `VaultNotificationService` and `DisputeNotificationService`
+receive their typed request and return `NotifyResponse`; they are separate from the
+older raw-input `NotificationService`. Each extension receives the original request
+with its SDK type and authenticated plaintext.
+
+## Add a protocol version
+
+Add a Spring component with the same extension types as the existing selected SPI implementation.
+Reuse its default customization where helpful. Override `getRouteKey()` with a distinct key from
+`V1` through `V9`, and implement a read-only `matches(request)` for the confirmed protocol marker.
+Spring injects the typed list into the SPI. Registration rejects duplicate keys. At invocation, one
+named match wins. If none match, the template tries DEFAULT’s own match. Multiple named matches
+or no eligible implementation fail the call. Narrow DEFAULT’s match when the protocol must reject
+unknown version markers. Failures after selection stop the chosen invocation.
+
+Override `security(ChannelMessageSecurity defaults)` to use another security component for a
+transaction or notification. Override `transport(ChannelTransport defaults)` for a transaction’s
+HTTP settings. Inject these components into your protocol implementation and return the chosen
+one from the override. Outbound and inbound messages expose the selected key through `getRouteKey()`.
+
+Configure each outbound route with the platform. The template prepares the selected route
+before mapping or signing. Notification versions select local security and mapping and do
+not prepare an outbound route.
+
+Generated operation names identify local adapter hooks, not platform route registrations.
+SDK declarations do not establish host entry availability; confirm the selected entries
+before running real UAT. Default mappings throw until the protocol is implemented.
+
+The template snapshots declared request `transparentInfo` before mapping and shallow-merges
+it after response mapping through `TransparentInfoSupport`. Response keys, including null,
+take precedence; unknown request members survive. Requests without this declared capability,
+such as `PayRequest` and `InitPaymentRequest`, are not given new fields. Notifications cannot
+recover context from a previous payment request automatically.
+
+After route preparation, paths without placeholders use fixed HTTP and skip mapUrlParameters.
+Paths with placeholders use dynamic HTTP and raw parameter values from the selected extension.
+Read the prepared platform route when signatures depend on the actual target.
 For no body, return null from mapRequestBody or use setRawBody(null). For exact protocol text or
 raw ciphertext, use ChannelOutboundRequest.setRawBody. Use getSerializedBody for header signing
 and digests, keeping the final payload unchanged afterward unless the protocol says otherwise.
-Override the anonymous extension's acceptResponseStatus only when the institution defines
+Override the selected extension’s acceptResponseStatus only when the institution defines
 business responses outside 2xx. Accepted error bodies still undergo security processing before
 mapping; status acceptance never means business success.
 
@@ -147,4 +194,4 @@ The platform owns channel-context assembly and capability registration, domain/s
 | [=cap.method] | [=direction] | [=step?index + 1] | [=step.operation] | [=step.implementation] | [=(step.algorithm)!((step.keyAlgorithm)!"-")] | [=step.rule] |
 </#list></#list></#list>
 
-Generation configuration must not contain real keys. The CLI distribution includes SDK 1.5.2 and its consumer POM; generation copies them into this project's local Maven repository. Keep the SDK dependency provided so the adapter JAR relies on the platform host runtime.
+Generation configuration must not contain real keys. The CLI distribution includes SDK 1.5.5 and its consumer POM; generation copies them into this project's local Maven repository. Keep the SDK dependency provided so the adapter JAR relies on the platform host runtime.

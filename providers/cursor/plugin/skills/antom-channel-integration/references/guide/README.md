@@ -4,10 +4,10 @@ This guide is for external adapter developers, platform engineers assembling cha
 
 ## Applicability
 
-- AIS SDK: `com.alipay.iacqintegrationhub:common-sdk:1.5.2`; callback contract review date 2026-10-02. Invocation context, runtimeEnv and payment-notification extendInfo remain available. Identical versions do not guarantee identical artifacts; see [maintenance](12-evidence-and-maintenance.md) for source, review scope and checksums.
-- Implementation instructions default to CLI template 0.1.0. The Skill bundles AIS SDK 1.5.2 and its standalone consumer POM in scripts/aci-cli/sdk/; no separate SDK setup is needed.
-- The SDK has three SPI interfaces and 12 methods. Confirm platform entry points, channel registration and adapter implementations separately.
-- Vaulting and disputes are excluded. CLI source and SDK are included; build the CLI or extract its binary ZIP before generation. Two optional notification methods have SDK contracts only, without connected entry points; the generator excludes them. Browser ACS callbacks are platform-owned, not adapter SPIs.
+- AIS SDK: `com.alipay.iacqintegrationhub:common-sdk:1.5.5`; contract baseline: iacqintegrationhub kicc-channel-integration commit 645c9e5, reviewed 2026-12-09. Invocation context, route keys and declared transparentInfo follow this artifact. Identical versions do not guarantee identical artifacts; see [maintenance](12-evidence-and-maintenance.md) for source, review scope and checksums.
+- Implementation instructions default to ACI template 0.2.0. The Skill bundles AIS SDK 1.5.5 and its standalone consumer POM in scripts/aci-cli/sdk/; no separate SDK setup is needed.
+- The catalog lists 20 business SPI methods across six interfaces, including 19 with dedicated platform entries. UnifiedNotificationHandler also connects supported transaction and dispute events to one shared webhook. Confirm platform invocation, channel registration and adapter implementations separately.
+- The runnable CLI and matching SDK are bundled. Start the local workbench or run the installed CLI launcher. The platform reserves notifyReceivePayment. It handles ACS and online-bank browser callbacks itself.
 - Implementation facts come from code. Integration rules are engineering requirements for delivery. Examples are not real institution protocols.
 - Field tables describe Java types, inheritance, original JavaDoc and defaults, not an approved business JSON Schema. Do not infer undeclared requiredness, lengths or enum conditions.
 
@@ -34,7 +34,7 @@ Platform fields are documented by actual lifecycle stage: guaranteed fields are 
 2. Adapters validate/map fields, implement institution message security and convert business results; all institution HTTP uses platform services.
 3. The platform selects channel identity, egress domain/path and sandbox routes. Adapters do not choose production or sandbox servers.
 4. SDK method declaration, Java override, platform registration and HTTP reachability are four separate conditions.
-5. The CLI wires selected SPIs only. Anonymous mapping extensions inside each SPI method and enabled security hooks still need implementation; passing GeneratedStructureTest does not make transactions operational.
+5. The CLI wires the selected SPIs. Complete their protocol mappings in `customize/api` and any enabled security hooks, then verify the real SPI with independent test cases.
 
 ## Organization and evidence
 

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "scope": "Payment SPI field definitions and business constraints.",
-  "sdkVersion": "1.5.2",
-  "platformRevision": "d68f51c",
-  "scaffoldRevision": "f64e4f3",
+  "sdkVersion": "1.5.5",
+  "platformRevision": "645c9e547eaa9a2b7cff94d10783c96b927579b8",
+  "scaffoldRevision": "bac2f21c35ba10bb3a3bede2da60fd0978eb84f7",
   "precedence": "SDK source defines fields, types and runtime behavior. requirement/format describe business constraints that adapters must validate for each scenario.",
   "currentContract": "contracts.json",
   "sourcesPolicy": "Field definitions come from the listed API materials. Nested objects and inheritance follow contracts.json.",
@@ -32,7 +32,7 @@
           "requirement": "Conditional",
           "format": "PaymentFactor",
           "description": "Payment scenario and factors that affect payment processing.",
-          "note": "Provided for CARD, APPLEPAY, GOOGLEPAY and ONLINEBANKING_YAPILY, as identified by paymentMethod.paymentMethodType."
+          "note": "Provide the factors required for the selected non-card payment method."
         },
         "paymentMethod": {
           "requirement": "Required",
@@ -63,6 +63,30 @@
           "format": "Env",
           "description": "Terminal, device and browser environment in which the user places the order.",
           "note": "Not the platform dev/prod or sandbox configuration; this field cannot replace the platform load-test context."
+        },
+        "requestHeaders": {
+          "requirement": "Provided by the platform; present",
+          "description": "Inbound headers collected by the platform for this invocation; no particular header is guaranteed."
+        },
+        "channelCode": {
+          "requirement": "Provided by the platform; present",
+          "description": "Platform channel identity; the adapter must not override it from business input."
+        },
+        "runtimeEnv": {
+          "requirement": "Provided by the platform; may be absent",
+          "description": "Platform runtime environment, not the load-test/sandbox marker. Absence does not imply a test environment."
+        },
+        "rawBody": {
+          "requirement": "Provided by the platform; present",
+          "description": "Original received message text used for protocol parsing and verification; not a byte-stream preservation guarantee."
+        },
+        "domain": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected institution domain after prepareRoute; the adapter must not choose or override the destination."
+        },
+        "path": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected operation/protocol path after prepareRoute; dynamic placeholders require raw business substitutions."
         }
       },
       "output": {
@@ -99,7 +123,7 @@
         "paymentResultInfo": {
           "requirement": "Optional",
           "format": "PaymentResultInfo",
-          "description": "Additional payment result information, which may be returned for CARD.",
+          "description": "Additional result information returned by the institution for this payment method.",
           "note": "See PaymentResultInfo for nested fields."
         },
         "orderCodeForm": {
@@ -108,15 +132,15 @@
           "description": "Order-code information returned when the payment method supports it.",
           "note": ""
         },
-        "extendInfo": {
-          "requirement": "Optional",
-          "format": "String(2048)",
-          "description": "Extension information.",
-          "note": "Java type is String, not Map; agree on the contents before mapping."
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
         }
       },
       "notes": [
-        "One-call 3DS completes payment or authorization within pay. Two-call 3DS uses pay for the first stage and authenticateAuthorize for the second authorization."
+        "Create a non-card institution order and return the next payment action. Card-only adapters may omit pay."
       ],
       "source": {
         "title": "alipay.ais.payments.pay",
@@ -142,13 +166,37 @@
           "requirement": "Required",
           "format": "String(64)",
           "description": "Business type targeted by this payment-status inquiry.",
-          "note": "Use TransactionType names: PAYMENT, CAPTURE, CANCEL, REFUND. The field is String; validate against the institution's supported scope."
+          "note": "Use PAY for a non-card payment, PAYMENT for a card authorization, CAPTURE for a capture and CANCEL for a cancellation. Query a refund through inquiryRefund."
         },
-        "extendInfo": {
+        "transparentInfo": {
           "requirement": "As agreed in the integration contract",
-          "format": "String; no length declared in code",
-          "description": "Extension information.",
-          "note": "Confirm the content structure and requiredness. The target SDK JAR must contain this field."
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        },
+        "requestHeaders": {
+          "requirement": "Provided by the platform; present",
+          "description": "Inbound headers collected by the platform for this invocation; no particular header is guaranteed."
+        },
+        "channelCode": {
+          "requirement": "Provided by the platform; present",
+          "description": "Platform channel identity; the adapter must not override it from business input."
+        },
+        "runtimeEnv": {
+          "requirement": "Provided by the platform; may be absent",
+          "description": "Platform runtime environment, not the load-test/sandbox marker. Absence does not imply a test environment."
+        },
+        "rawBody": {
+          "requirement": "Provided by the platform; present",
+          "description": "Original received message text used for protocol parsing and verification; not a byte-stream preservation guarantee."
+        },
+        "domain": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected institution domain after prepareRoute; the adapter must not choose or override the destination."
+        },
+        "path": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected operation/protocol path after prepareRoute; dynamic placeholders require raw business substitutions."
         }
       },
       "output": {
@@ -188,16 +236,16 @@
           "description": "Results of subsequent operations associated with the original payment.",
           "note": "Represents subsequent operations such as capture and cancellation; actual scope depends on institution capabilities. Each sub-result uses transactionResult."
         },
-        "extendInfo": {
-          "requirement": "Optional",
-          "format": "String(2048)",
-          "description": "Extension information.",
-          "note": "Java type is String, not Map; agree on the contents before mapping."
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
         }
       },
       "notes": [
-        "transactionType uses TransactionType names: PAYMENT, CAPTURE, CANCEL, REFUND. The Java field is String; the adapter must validate supported inquiry types.",
-        "paymentId is optional. Implement validate and path parameters in inquiryPayment's anonymous ChannelApiExtension according to institution inquiry requirements; do not impose a universal required constraint."
+        "Use PAY for a non-card payment, PAYMENT for a card authorization, CAPTURE for a capture and CANCEL for a cancellation. Query a refund through inquiryRefund.",
+        "paymentId is optional. Implement validate and path parameters in InquiryPaymentApiCustomization according to institution inquiry requirements; do not impose a universal required constraint."
       ],
       "source": {
         "title": "alipay.ais.payments.inquiryPayment",
@@ -231,17 +279,47 @@
           "description": "Amount to capture from the buyer in the agreed currency and smallest currency unit.",
           "note": ""
         },
+        "captureMode": {
+          "requirement": "Optional",
+          "format": "String",
+          "description": "Capture mode: AUTOMATIC or MANUAL.",
+          "note": ""
+        },
         "captureNotifyUrl": {
           "requirement": "Required",
           "format": "URL",
           "description": "Address for receiving the result notification for this capture.",
           "note": "No maximum length is specified; confirm institution limits during integration."
         },
-        "extendInfo": {
-          "requirement": "Optional",
-          "format": "String(2048)",
-          "description": "Extension information.",
-          "note": "Java type is String, not Map; agree on the contents before mapping."
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        },
+        "requestHeaders": {
+          "requirement": "Provided by the platform; present",
+          "description": "Inbound headers collected by the platform for this invocation; no particular header is guaranteed."
+        },
+        "channelCode": {
+          "requirement": "Provided by the platform; present",
+          "description": "Platform channel identity; the adapter must not override it from business input."
+        },
+        "runtimeEnv": {
+          "requirement": "Provided by the platform; may be absent",
+          "description": "Platform runtime environment, not the load-test/sandbox marker. Absence does not imply a test environment."
+        },
+        "rawBody": {
+          "requirement": "Provided by the platform; present",
+          "description": "Original received message text used for protocol parsing and verification; not a byte-stream preservation guarantee."
+        },
+        "domain": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected institution domain after prepareRoute; the adapter must not choose or override the destination."
+        },
+        "path": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected operation/protocol path after prepareRoute; dynamic placeholders require raw business substitutions."
         }
       },
       "output": {
@@ -263,11 +341,11 @@
           "description": "Amount corresponding to this institution capture.",
           "note": ""
         },
-        "extendInfo": {
+        "transparentInfo": {
           "requirement": "As agreed in the integration contract",
-          "format": "String; no length declared in code",
-          "description": "Extension information.",
-          "note": "Confirm the content structure and requiredness. The target SDK JAR must contain this field."
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
         }
       },
       "notes": [
@@ -300,11 +378,35 @@
           "description": "Original payment request ID generated by APO.",
           "note": ""
         },
-        "extendInfo": {
-          "requirement": "Optional",
-          "format": "String(2048)",
-          "description": "Extension information.",
-          "note": "Java type is String, not Map; agree on the contents before mapping."
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        },
+        "requestHeaders": {
+          "requirement": "Provided by the platform; present",
+          "description": "Inbound headers collected by the platform for this invocation; no particular header is guaranteed."
+        },
+        "channelCode": {
+          "requirement": "Provided by the platform; present",
+          "description": "Platform channel identity; the adapter must not override it from business input."
+        },
+        "runtimeEnv": {
+          "requirement": "Provided by the platform; may be absent",
+          "description": "Platform runtime environment, not the load-test/sandbox marker. Absence does not imply a test environment."
+        },
+        "rawBody": {
+          "requirement": "Provided by the platform; present",
+          "description": "Original received message text used for protocol parsing and verification; not a byte-stream preservation guarantee."
+        },
+        "domain": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected institution domain after prepareRoute; the adapter must not choose or override the destination."
+        },
+        "path": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected operation/protocol path after prepareRoute; dynamic placeholders require raw business substitutions."
         }
       },
       "output": {
@@ -313,6 +415,12 @@
           "format": "Result",
           "description": "Standard result of this business call or notification, including status, error code and message; not an HTTP status.",
           "note": "Specific error codes are determined by platform result-code mapping configuration."
+        },
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
         }
       },
       "notes": [
@@ -337,7 +445,8 @@
       "output": {},
       "notes": [
         "AcsUrlCallbackResponse contains result, businessId and iopengwSystemInnerRedirectionUrl. The Java return object and browser HTTP redirect are results at different layers.",
-        "The platform forwards the browser ACS entry point directly to iPay and then returns a 302; no adapter SPI is invoked. ACS DTOs belong to sdk.api.gateway.request/response."
+        "The platform forwards the browser ACS entry point directly to iPay and then returns a 302; no adapter SPI is invoked. ACS DTOs belong to sdk.api.gateway.request/response.",
+        "GET uses query parameters. POST keeps query parameters separate and passes JSON or converted form fields as the transparentInfo argument. This argument is not a field on AcsUrlCallbackRequest."
       ],
       "source": {
         "title": "alipay.ais.payments.acsUrlCallback",
@@ -346,7 +455,32 @@
       }
     },
     "notifyPayment": {
-      "input": {},
+      "input": {
+        "requestHeaders": {
+          "requirement": "Provided by the platform; present",
+          "description": "Inbound headers collected by the platform for this invocation; no particular header is guaranteed."
+        },
+        "channelCode": {
+          "requirement": "Provided by the platform; present",
+          "description": "Platform channel identity; the adapter must not override it from business input."
+        },
+        "runtimeEnv": {
+          "requirement": "Provided by the platform; may be absent",
+          "description": "Platform runtime environment, not the load-test/sandbox marker. Absence does not imply a test environment."
+        },
+        "rawBody": {
+          "requirement": "Provided by the platform; present",
+          "description": "Original received message text used for protocol parsing and verification; not a byte-stream preservation guarantee."
+        },
+        "domain": {
+          "requirement": "Not supplied for notification input",
+          "description": "No institution egress route is populated for an inbound notification."
+        },
+        "path": {
+          "requirement": "Not supplied for notification input",
+          "description": "No institution egress route is populated for an inbound notification."
+        }
+      },
       "output": {
         "result": {
           "requirement": "Required",
@@ -378,16 +512,28 @@
           "description": "Additional payment result information, which may be returned for CARD.",
           "note": "See PaymentResultInfo for nested fields."
         },
-        "extendInfo": {
-          "requirement": "Requiredness unspecified",
-          "format": "String; length and structure unspecified",
-          "description": "Payment notification extension information.",
-          "note": "Java type is String, not Map. Map according to the agreed protocol; do not inherit the String(2048) limit of other response objects. This field is defined by the current SDK contract; do not invent unconfirmed business constraints."
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        },
+        "requestHeaders": {
+          "requirement": "Required; preserve the corresponding notification input",
+          "description": "Preserve the received notification value in the standard object forwarded by the platform. Internal context only; excluded from iPay JSON serialization by @JSONField(serialize = false)."
+        },
+        "rawBody": {
+          "requirement": "Required; preserve the corresponding notification input",
+          "description": "Preserve the received notification value in the standard object forwarded by the platform. Internal context only; excluded from iPay JSON serialization by @JSONField(serialize = false)."
+        },
+        "domain": {
+          "requirement": "Provided by the platform before iPay forwarding",
+          "description": "iPay destination set by the platform; it may be absent when the adapter SPI returns. Internal context only; excluded from iPay JSON serialization by @JSONField(serialize = false)."
         }
       },
       "notes": [
         "Input BaseChannelRequest carries the institution's original payload and headers. Output PaymentNotifyRequest is the mapped standard payment notification for platform forwarding to iPay.",
-        "Payment, capture and refund notifications use separate SPI methods and must be mapped according to their own result semantics.",
+        "This connected entry receives the final card authorization result. Capture, refund and cancellation have separate notification methods.",
         "The platform handles notification ACKs using the actual iPay response. responseText belongs to NotifyResponse, not the notification SPI return type, and is not guaranteed to equal success."
       ],
       "source": {
@@ -397,7 +543,32 @@
       }
     },
     "notifyCapture": {
-      "input": {},
+      "input": {
+        "requestHeaders": {
+          "requirement": "Provided by the platform; present",
+          "description": "Inbound headers collected by the platform for this invocation; no particular header is guaranteed."
+        },
+        "channelCode": {
+          "requirement": "Provided by the platform; present",
+          "description": "Platform channel identity; the adapter must not override it from business input."
+        },
+        "runtimeEnv": {
+          "requirement": "Provided by the platform; may be absent",
+          "description": "Platform runtime environment, not the load-test/sandbox marker. Absence does not imply a test environment."
+        },
+        "rawBody": {
+          "requirement": "Provided by the platform; present",
+          "description": "Original received message text used for protocol parsing and verification; not a byte-stream preservation guarantee."
+        },
+        "domain": {
+          "requirement": "Not supplied for notification input",
+          "description": "No institution egress route is populated for an inbound notification."
+        },
+        "path": {
+          "requirement": "Not supplied for notification input",
+          "description": "No institution egress route is populated for an inbound notification."
+        }
+      },
       "output": {
         "result": {
           "requirement": "Required",
@@ -422,6 +593,18 @@
           "format": "Amount",
           "description": "Amount corresponding to this capture result.",
           "note": ""
+        },
+        "requestHeaders": {
+          "requirement": "Required; preserve the corresponding notification input",
+          "description": "Preserve the received notification value in the standard object forwarded by the platform. Internal context only; excluded from iPay JSON serialization by @JSONField(serialize = false)."
+        },
+        "rawBody": {
+          "requirement": "Required; preserve the corresponding notification input",
+          "description": "Preserve the received notification value in the standard object forwarded by the platform. Internal context only; excluded from iPay JSON serialization by @JSONField(serialize = false)."
+        },
+        "domain": {
+          "requirement": "Provided by the platform before iPay forwarding",
+          "description": "iPay destination set by the platform; it may be absent when the adapter SPI returns. Internal context only; excluded from iPay JSON serialization by @JSONField(serialize = false)."
         }
       },
       "notes": [
@@ -433,11 +616,74 @@
         "docId": 484548381,
         "updatedAt": "2026-04-17T03:24:24.000Z"
       }
+    },
+    "initPayment": {
+      "input": {},
+      "output": {
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        },
+        "redirectMethod": {
+          "requirement": "Optional",
+          "format": "GET or POST. Defaults to GET when omitted.",
+          "description": "HTTP method for opening normalUrl.",
+          "note": ""
+        },
+        "redirectParams": {
+          "requirement": "Optional",
+          "format": "Map of string names to string values",
+          "description": "Parameters sent with the redirect to normalUrl.",
+          "note": ""
+        }
+      },
+      "notes": [
+        "Start cardholder 3DS authentication and return the ACS URL or other interaction parameters."
+      ]
+    },
+    "authorize": {
+      "input": {},
+      "output": {
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        }
+      },
+      "notes": [
+        "Start card authorization in 2D and return the authorization result or a 3DS step-up action. The platform resolves the authorize operation."
+      ]
+    },
+    "authenticateAuthorize": {
+      "input": {
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        }
+      },
+      "output": {
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        }
+      },
+      "notes": [
+        "In a staged 3DS flow, submit the financial authorization after successful authentication. The platform resolves the separate authenticateAuthorize operation."
+      ]
     }
   },
   "acknowledgementNote": {
     "type": "NotifyResponse",
     "field": "responseText",
     "description": "Notification acknowledgment text parsed by the platform from the actual iPay response; not a NotificationService SPI return field and not a guaranteed fixed value."
-  }
+  },
+  "sourceRevision": "645c9e547eaa9a2b7cff94d10783c96b927579b8",
+  "source": "Reviewed against the local SDK 1.5.5 source snapshot in contracts.json. sourceRevision identifies the platform base commit. Individual API source entries identify field-level evidence."
 }

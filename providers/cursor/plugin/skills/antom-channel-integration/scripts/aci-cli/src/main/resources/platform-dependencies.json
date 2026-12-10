@@ -1,5 +1,5 @@
 {
-  "sdkVersion": "1.5.2",
+  "sdkVersion": "1.5.5",
   "provided": {
     "org.springframework:spring-context": "5.3.29",
     "org.springframework:spring-beans": "5.3.29",

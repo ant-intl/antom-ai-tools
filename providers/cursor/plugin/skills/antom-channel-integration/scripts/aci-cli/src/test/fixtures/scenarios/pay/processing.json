@@ -92,6 +92,6 @@
     "normalUrl": null,
     "paymentResultInfo": null,
     "orderCodeForm": null,
-    "extendInfo": "processing"
+    "transparentInfo": "{\"state\":\"processing\"}"
   }
 }

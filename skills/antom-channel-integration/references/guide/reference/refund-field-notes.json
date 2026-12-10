@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "scope": "Refund SPI field definitions and business constraints.",
-  "sdkVersion": "1.5.2",
-  "platformRevision": "2cd875c",
-  "scaffoldRevision": "f64e4f3",
+  "sdkVersion": "1.5.5",
+  "platformRevision": "645c9e547eaa9a2b7cff94d10783c96b927579b8",
+  "scaffoldRevision": "bac2f21c35ba10bb3a3bede2da60fd0978eb84f7",
   "precedence": "SDK source defines fields, types and runtime behavior. requirement/format describe business constraints that adapters must validate for each scenario.",
   "currentContract": "contracts.json",
   "methods": {
@@ -45,11 +45,35 @@
           "description": "Address for receiving asynchronous refund result notifications.",
           "note": "Provide a valid address in the request. The platform provides neither Dashboard configuration fallback nor address-priority handling."
         },
-        "extendInfo": {
-          "requirement": "Optional",
-          "format": "String(2048)",
-          "description": "Refund extension information.",
-          "note": "The field is String, not Map; both parties must agree on its contents."
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        },
+        "requestHeaders": {
+          "requirement": "Provided by the platform; present",
+          "description": "Inbound headers collected by the platform for this invocation; no particular header is guaranteed."
+        },
+        "channelCode": {
+          "requirement": "Provided by the platform; present",
+          "description": "Platform channel identity; the adapter must not override it from business input."
+        },
+        "runtimeEnv": {
+          "requirement": "Provided by the platform; may be absent",
+          "description": "Platform runtime environment, not the load-test/sandbox marker. Absence does not imply a test environment."
+        },
+        "rawBody": {
+          "requirement": "Provided by the platform; present",
+          "description": "Original received message text used for protocol parsing and verification; not a byte-stream preservation guarantee."
+        },
+        "domain": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected institution domain after prepareRoute; the adapter must not choose or override the destination."
+        },
+        "path": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected operation/protocol path after prepareRoute; dynamic placeholders require raw business substitutions."
         }
       },
       "output": {
@@ -76,10 +100,16 @@
           "format": "String(64)",
           "description": "Acquirer Reference Number supplied by the acquiring bank.",
           "note": "Used to correlate the acquiring bank's refund reference record."
+        },
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
         }
       },
       "notes": [
-        "Refund requests must carry refundRequestId, paymentRequestId, paymentId and refundAmount. Implement corresponding business validation in refund's anonymous ChannelApiExtension.",
+        "Refund requests must carry refundRequestId, paymentRequestId, paymentId and refundAmount. Implement corresponding business validation in RefundApiCustomization.",
         "Confirm responsibility and support for insufficient-balance handling, partial/multiple refunds and original-payment status validation against the institution protocol.",
         "When status is unknown or processing, inquire about the original refund; do not resend with a different refund request ID."
       ],
@@ -108,6 +138,36 @@
           "format": "String(64)",
           "description": "Unique refund acceptance ID returned after the institution accepts the refund.",
           "note": "Maintain separately from refundRequestId; requiredness varies by method."
+        },
+        "requestHeaders": {
+          "requirement": "Provided by the platform; present",
+          "description": "Inbound headers collected by the platform for this invocation; no particular header is guaranteed."
+        },
+        "channelCode": {
+          "requirement": "Provided by the platform; present",
+          "description": "Platform channel identity; the adapter must not override it from business input."
+        },
+        "runtimeEnv": {
+          "requirement": "Provided by the platform; may be absent",
+          "description": "Platform runtime environment, not the load-test/sandbox marker. Absence does not imply a test environment."
+        },
+        "rawBody": {
+          "requirement": "Provided by the platform; present",
+          "description": "Original received message text used for protocol parsing and verification; not a byte-stream preservation guarantee."
+        },
+        "domain": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected institution domain after prepareRoute; the adapter must not choose or override the destination."
+        },
+        "path": {
+          "requirement": "Provided by the platform during route preparation",
+          "description": "Platform-selected operation/protocol path after prepareRoute; dynamic placeholders require raw business substitutions."
+        },
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "The request may carry context from the original payment or refund. InquiryRefundResponse has no transparentInfo field."
         }
       },
       "output": {
@@ -150,7 +210,7 @@
       },
       "notes": [
         "Query the original refund without initiating another refund or changing its request ID.",
-        "refundId is optional and paymentRequestId is required. Implement validate and path mapping in inquiryRefund's anonymous ChannelApiExtension according to institution inquiry requirements.",
+        "refundId is optional and paymentRequestId is required. Implement validate and path mapping in InquiryRefundApiCustomization according to institution inquiry requirements.",
         "result describes the inquiry call, while refundStatus describes the refund business status; PROCESSING is not final."
       ],
       "source": {
@@ -160,7 +220,32 @@
       }
     },
     "notifyRefund": {
-      "input": {},
+      "input": {
+        "requestHeaders": {
+          "requirement": "Provided by the platform; present",
+          "description": "Inbound headers collected by the platform for this invocation; no particular header is guaranteed."
+        },
+        "channelCode": {
+          "requirement": "Provided by the platform; present",
+          "description": "Platform channel identity; the adapter must not override it from business input."
+        },
+        "runtimeEnv": {
+          "requirement": "Provided by the platform; may be absent",
+          "description": "Platform runtime environment, not the load-test/sandbox marker. Absence does not imply a test environment."
+        },
+        "rawBody": {
+          "requirement": "Provided by the platform; present",
+          "description": "Original received message text used for protocol parsing and verification; not a byte-stream preservation guarantee."
+        },
+        "domain": {
+          "requirement": "Not supplied for notification input",
+          "description": "No institution egress route is populated for an inbound notification."
+        },
+        "path": {
+          "requirement": "Not supplied for notification input",
+          "description": "No institution egress route is populated for an inbound notification."
+        }
+      },
       "output": {
         "notifyType": {
           "requirement": "Required",
@@ -197,6 +282,18 @@
           "format": "Datetime; Java type: String",
           "description": "Institution refund time.",
           "note": "Inquiry responses and notifications use ISO 8601. There is no promise of automatic timestamp generation or universal validation."
+        },
+        "requestHeaders": {
+          "requirement": "Required; preserve the corresponding notification input",
+          "description": "Preserve the received notification value in the standard object forwarded by the platform. Internal context only; excluded from iPay JSON serialization by @JSONField(serialize = false)."
+        },
+        "rawBody": {
+          "requirement": "Required; preserve the corresponding notification input",
+          "description": "Preserve the received notification value in the standard object forwarded by the platform. Internal context only; excluded from iPay JSON serialization by @JSONField(serialize = false)."
+        },
+        "domain": {
+          "requirement": "Provided by the platform before iPay forwarding",
+          "description": "iPay destination set by the platform; it may be absent when the adapter SPI returns. Internal context only; excluded from iPay JSON serialization by @JSONField(serialize = false)."
         }
       },
       "notes": [
@@ -217,5 +314,7 @@
     "type": "NotifyResponse",
     "field": "responseText",
     "description": "Notification acknowledgment text parsed by the platform from the actual iPay response; not a NotificationService SPI return field and not a guaranteed fixed value."
-  }
+  },
+  "sourceRevision": "645c9e547eaa9a2b7cff94d10783c96b927579b8",
+  "source": "Reviewed against the local SDK 1.5.5 source snapshot in contracts.json. sourceRevision identifies the platform base commit. Individual API source entries identify field-level evidence."
 }

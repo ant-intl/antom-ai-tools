@@ -12,12 +12,12 @@
             <outputDirectory>/</outputDirectory><destName>aci-cli.jar</destName>
         </file>
         <file>
-            <source>${project.basedir}/sdk/common-sdk-1.5.2.jar</source>
-            <outputDirectory>sdk</outputDirectory><destName>common-sdk-1.5.2.jar</destName>
+            <source>${project.basedir}/sdk/common-sdk-1.5.5.jar</source>
+            <outputDirectory>sdk</outputDirectory><destName>common-sdk-1.5.5.jar</destName>
         </file>
         <file>
-            <source>${project.basedir}/sdk/common-sdk-1.5.2.pom</source>
-            <outputDirectory>sdk</outputDirectory><destName>common-sdk-1.5.2.pom</destName>
+            <source>${project.basedir}/sdk/common-sdk-1.5.5.pom</source>
+            <outputDirectory>sdk</outputDirectory><destName>common-sdk-1.5.5.pom</destName>
         </file>
         <file>
             <source>${project.basedir}/README.md</source>

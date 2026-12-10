@@ -4,27 +4,26 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.model.payment.Transaction`
 
-This object's status/result field is transactionResult (Result); there is no status field. Static success/fail/unknown methods return Result and do not automatically construct a Transaction.
-
-Transaction object representing a subsequent action, such as capture or cancellation.
+Transaction object representing a subsequent action (capture/cancel) result.
 
 ## Fields (including inherited fields)
 
-| Field | Java type / nested definition | Source | Description (source comments) |
-| ------------------------ | -------------------------------- | ------------- | --------------------------------------------------------------------------------- |
-| `transactionId` | `String` | Transaction | Unique transaction ID assigned by the channel. |
-| `transactionRequestId` | `String` | Transaction | Unique transaction request ID assigned by the merchant. |
-| `transactionAmount` | `Amount` → [Amount](Amount.md) | Transaction | Transaction amount. |
-| `transactionType` | `String` | Transaction | Transaction type. |
-| `transactionResult` | `Result` → [Result](Result.md) | Transaction | Transaction result. |
+| Field | Java type / nested definition | Source | Requirements / format | Business meaning |
+| --- | --- | --- | --- | --- |
+| `transactionId` | `String` | Transaction | Not specified by the SDK; confirm the applicable contract | Unique transaction ID assigned by Channels. |
+| `transactionRequestId` | `String` | Transaction | Not specified by the SDK; confirm the applicable contract | Unique transaction request ID assigned by merchant. |
+| `transactionAmount` | `Amount` → [Amount](Amount.md) | Transaction | Not specified by the SDK; confirm the applicable contract | Transaction amount. |
+| `transactionType` | `String` | Transaction | Not specified by the SDK; confirm the applicable contract | Transaction type. See TransactionType for the SDK codes. PAY identifies a non-card payment. |
+| `transactionResult` | `Result` → [Result](Result.md) | Transaction | Not specified by the SDK; confirm the applicable contract | Transaction result. |
 
-Java types, field comments and explicit initializers come from source. An absent initializer does not imply a business default. This page does not infer requiredness, length, enum binding or JSON validation rules. A String field does not automatically restrict values even if a related enum exists. Construct full field paths from the parent object, such as paymentAmount.currency; address List elements using the actual array index or applicable wildcard rule.
+Java declarations do not establish business requiredness or a default value. Validate the confirmed interface and institution contract.
 
-## Usage
+## Declared methods
 
-- Parent-object field: [InquiryPaymentResponse.transactions](InquiryPaymentResponse.md)
+- `Result success()` — Create a successful result for transactionResult without automatically creating or updating a Transaction instance.
+- `Result fail(String code, String message)` — Create a definitively failed result for a subsequent action; the caller must still map transaction identity and amount separately.
+- `Result unknown(String code, String message)` — Create an unknown-status result for a subsequent action; do not treat a failed inquiry as a failed transaction.
 
-## Source
+## Artifact reference
 
-`app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/model/payment/Transaction.java`  
-SHA-256: `04660dff50195a6d6b61e06af598c995e5d6e1b31ea1ce30c8e9ac451885f718`
+See the [bundled SDK 1.5.5 source and artifact baseline](../../12-evidence-and-maintenance.md).

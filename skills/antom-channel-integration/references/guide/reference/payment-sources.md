@@ -14,12 +14,12 @@ This page covers field usage for payment, inquiry, capture, cancellation, and pa
 
 | Scenario | Integration requirement |
 | --- | --- |
-| Payment query type | transactionType uses PAYMENT, CAPTURE, CANCEL, or REFUND; validate the institution-supported scope |
+| Payment query type | Use PAY for a non-card payment, PAYMENT for a card authorization, CAPTURE for a capture, and CANCEL for a cancellation. Query a refund through inquiryRefund. |
 | Payment validity | paymentExpiryTime uses ISO 8601; the platform does not universally supply a validity period |
 | User redirection | Return normalUrl when further user action is required; processing does not necessarily require redirection |
 | Notification URL | Payment and capture use paymentNotifyUrl and captureNotifyUrl, respectively; no Dashboard fallback |
 | Capture identity | captureId is required in synchronous capture responses and optional in notifications |
-| Payment query validation | paymentId is optional; implement validate and path parameters in inquiryPayment's anonymous ChannelApiExtension according to institution query criteria |
+| Payment query validation | paymentId is optional; implement validate and path parameters in InquiryPaymentApiCustomization according to institution query criteria |
 | Notification direction | The SPI input is the institution message and its output is the standard notification; the platform forwards to iPay and handles ACK |
 | ACS | The platform endpoint forwards directly to iPay and returns HTTP 302 without calling an adapter SPI; gateway DTOs belong to sdk.api.gateway |
 | Online banking callback | The callback SPI has been removed from the SDK; there is no connected platform endpoint or generated implementation |
@@ -28,7 +28,10 @@ This page covers field usage for payment, inquiry, capture, cancellation, and pa
 
 | SPI or platform flow | Business field definition |
 | --- | --- |
-| [pay](spi/pay.md) | alipay.ais.payments.pay |
+| [pay](spi/pay.md) | Non-card order creation (field material from alipay.ais.payments.pay) |
+| [initPayment](spi/initPayment.md) | Card 3DS initialization |
+| [authorize](spi/authorize.md) | Card 2D authorization with possible 3DS step-up |
+| [authenticateAuthorize](spi/authenticateAuthorize.md) | Card authorization after successful 3DS |
 | [inquiryPayment](spi/inquiryPayment.md) | alipay.ais.payments.inquiryPayment |
 | [capture](spi/capture.md) | alipay.ais.payments.capture |
 | [cancel](spi/cancel.md) | alipay.ais.payments.cancel |

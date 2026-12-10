@@ -4,30 +4,44 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentMethodMetadata`
 
-**Object containing sensitive fields.** The cardNo comment describes encrypted or tokenized data, but its String type does not prove the actual input is encrypted. This DTO performs no encryption; the gateway integration contract determines the actual format. Do not serialize the complete object to logs.
-
-Payment method metadata containing card-payment fields; it performs no encryption, decryption or masking. It contains sensitive data such as card number, name and CVV. Do not log it through toString or full JSON serialization.
+Payment method metadata object.
 
 ## Fields (including inherited fields)
 
-| Field | Java type / nested definition | Source | Description (source comments) |
-| ----------------------- | ----------------------------------- | ----------------------- | --------------------------------------------------------------- |
-| `cardNo` | `String` | PaymentMethodMetadata | Card number (encrypted or tokenized). |
-| `cardholderName` | `String` | PaymentMethodMetadata | Cardholder name. |
-| `expiryYear` | `String` | PaymentMethodMetadata | Card expiry year. |
-| `expiryMonth` | `String` | PaymentMethodMetadata | Card expiry month (two digits). |
-| `billingAddress` | `Address` → [Address](Address.md) | PaymentMethodMetadata | Billing address. |
-| `is3DSAuthentication` | `Boolean` | PaymentMethodMetadata | Whether 3DS authentication is required. |
-| `cvv` | `String` | PaymentMethodMetadata | Security code (CVV/CVC). |
-| `extendInfoMap` | `Map<String, String>` | PaymentMethodMetadata | Extension information. |
+| Field | Java type / nested definition | Source | Requirements / format | Business meaning |
+| --- | --- | --- | --- | --- |
+| `cardNo` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Card number (encrypted or tokenized). |
+| `cardholderName` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Cardholder name. |
+| `expiryYear` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Card expiry year. |
+| `expiryMonth` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Card expiry month (two digits). |
+| `billingAddress` | `Address` → [Address](Address.md) | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Billing address. |
+| `is3DSAuthentication` | `Boolean` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Whether 3DS authentication is required. |
+| `cvv` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Security code (CVV/CVC). |
+| `cardholderNameInfo` | `UserName` → [UserName](UserName.md) | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Structured cardholder name. |
+| `billingName` | `UserName` → [UserName](UserName.md) | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Name of the billing party. |
+| `billingEmail` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Billing email address. |
+| `billingPhoneNo` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Billing phone number. |
+| `cardBrand` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Card brand code. |
+| `threeDSChallengeIndicator` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | 3DS challenge indicator. |
+| `networkToken` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Network-token card number. |
+| `networkTokenExpiry` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Network-token expiry. |
+| `networkTokenCryptogram` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Network-token transaction authentication cryptogram. |
+| `cardTokenType` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Card-token or card-reference type, for example ALIPAY_CARD_INDEX or PAYMENT_TOKEN. |
+| `useNetworkTokenFlag` | `Boolean` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Whether this transaction uses a network token. |
+| `outerThreeDSCertified` | `Boolean` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Flag selecting the 3DS result context used by this payment. |
+| `outerThreeDSResult` | `ThreeDSResult` → [ThreeDSResult](ThreeDSResult.md) | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Selected 3DS authentication result for this payment. |
+| `merchantThreeDSResult` | `ThreeDSResult` → [ThreeDSResult](ThreeDSResult.md) | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Independent MPI authentication result supplied by the merchant. |
+| `instCardToken` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Institution stored-card token. |
+| `cardCryptogram` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Authentication cryptogram for the card or wallet payment credential. |
+| `cardEci` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Electronic commerce indicator for the card or wallet payment credential. |
+| `cardNoType` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Card-number form code, for example PAN, DPAN or CARD_NT. |
+| `cardAuthMethod` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Authentication-method code for the card payment credential. |
+| `localIdentityNumber` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Local identity number of the payer. |
+| `instPaymentToken` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | Institution payment-stage payment or session reference. |
+| `paymentCode` | `String` | PaymentMethodMetadata | Not specified by the SDK; confirm the applicable contract | User payment code or authorization code for a non-card payment. |
 
-Java types, field comments and explicit initializers come from source. An absent initializer does not imply a business default. This page does not infer requiredness, length, enum binding or JSON validation rules. A String field does not automatically restrict values even if a related enum exists. Construct full field paths from the parent object, such as paymentAmount.currency; address List elements using the actual array index or applicable wildcard rule.
+Java declarations do not establish business requiredness or a default value. Validate the confirmed interface and institution contract.
 
-## Usage
+## Artifact reference
 
-- Parent-object field: [PaymentMethod.paymentMethodMetadata](PaymentMethod.md)
-
-## Source
-
-`app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/model/payment/PaymentMethodMetadata.java`  
-SHA-256: `135049e5e59974f9026abfbb716a0b07a117289d746321d18a3fc2220e4b032c`
+See the [bundled SDK 1.5.5 source and artifact baseline](../../12-evidence-and-maintenance.md).

@@ -1,0 +1,582 @@
+{
+  "ActionForm": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.action.ActionForm",
+    "fields": {
+      "actionFormType": "String"
+    }
+  },
+  "Address": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.base.Address",
+    "fields": {
+      "address1": "String",
+      "address2": "String",
+      "city": "String",
+      "region": "String",
+      "state": "String",
+      "zipCode": "String"
+    }
+  },
+  "Amount": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.base.Amount",
+    "fields": {
+      "currency": "String",
+      "value": "String"
+    }
+  },
+  "ApplyTokenRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.vault.request.ApplyTokenRequest",
+    "fields": {
+      "authCode": "String",
+      "grantType": "String",
+      "paymentMethodType": "String",
+      "refreshToken": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "ApplyTokenResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.vault.response.ApplyTokenResponse",
+    "fields": {
+      "accessToken": "String",
+      "accessTokenExpiryTime": "String",
+      "pspCustomerInfo": "PspCustomerInfo",
+      "refreshToken": "String",
+      "refreshTokenExpiryTime": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "AuthenticateAuthorizeRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.request.AuthenticateAuthorizeRequest",
+    "fields": {
+      "order": "Order",
+      "paymentAmount": "Amount",
+      "paymentExpiryTime": "String",
+      "paymentFactor": "PaymentFactor",
+      "paymentMethod": "PaymentMethod",
+      "paymentNotifyUrl": "String",
+      "paymentRequestId": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "AuthenticateAuthorizeResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.response.AuthenticateAuthorizeResponse",
+    "fields": {
+      "paymentAmount": "Amount",
+      "paymentCreateTime": "String",
+      "paymentId": "String",
+      "paymentResultInfo": "PaymentResultInfo",
+      "transparentInfo": "String"
+    }
+  },
+  "AuthorizeRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.request.AuthorizeRequest",
+    "fields": {
+      "env": "Env",
+      "order": "Order",
+      "paymentAmount": "Amount",
+      "paymentExpiryTime": "String",
+      "paymentFactor": "PaymentFactor",
+      "paymentMethod": "PaymentMethod",
+      "paymentNotifyUrl": "String",
+      "paymentRedirectUrl": "String",
+      "paymentRequestId": "String"
+    }
+  },
+  "AuthorizeResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.response.AuthorizeResponse",
+    "fields": {
+      "normalUrl": "String",
+      "orderCodeForm": "OrderCodeForm",
+      "paymentAmount": "Amount",
+      "paymentCreateTime": "String",
+      "paymentId": "String",
+      "paymentResultInfo": "PaymentResultInfo",
+      "transparentInfo": "String"
+    }
+  },
+  "BaseChannelRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest",
+    "fields": {}
+  },
+  "BaseIpayRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseIpayRequest",
+    "fields": {}
+  },
+  "BaseResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseResponse",
+    "fields": {}
+  },
+  "BrowserInfo": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.base.BrowserInfo",
+    "fields": {
+      "acceptHeader": "String",
+      "javaEnabled": "Boolean",
+      "javaScriptEnabled": "Boolean",
+      "language": "String",
+      "userAgent": "String"
+    }
+  },
+  "Buyer": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.Buyer",
+    "fields": {
+      "buyerEmail": "String",
+      "buyerName": "String",
+      "buyerNameInfo": "UserName",
+      "buyerPhoneNo": "String",
+      "referenceBuyerId": "String"
+    }
+  },
+  "CancelNotifyRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.CancelNotifyRequest",
+    "fields": {
+      "cancelRequestId": "String",
+      "notifyType": "String",
+      "paymentId": "String",
+      "paymentRequestId": "String"
+    }
+  },
+  "CancelRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.request.CancelRequest",
+    "fields": {
+      "cancelNotifyUrl": "String",
+      "cancelRequestId": "String",
+      "paymentId": "String",
+      "paymentRequestId": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "CancelResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.response.CancelResponse",
+    "fields": {
+      "transparentInfo": "String"
+    }
+  },
+  "CaptureNotifyRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.CaptureNotifyRequest",
+    "fields": {
+      "captureAmount": "Amount",
+      "captureId": "String",
+      "captureRequestId": "String",
+      "urlParam": "String"
+    }
+  },
+  "CaptureRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.request.CaptureRequest",
+    "fields": {
+      "captureAmount": "Amount",
+      "captureMode": "String",
+      "captureNotifyUrl": "String",
+      "captureRequestId": "String",
+      "paymentId": "String",
+      "paymentRequestId": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "CaptureResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.response.CaptureResponse",
+    "fields": {
+      "captureAmount": "Amount",
+      "captureId": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "ConsultRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.vault.request.ConsultRequest",
+    "fields": {
+      "authClientId": "String",
+      "authRedirectUrl": "String",
+      "paymentMethodType": "String",
+      "scopes": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "ConsultResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.vault.response.ConsultResponse",
+    "fields": {
+      "actionForm": "ActionForm",
+      "transparentInfo": "String"
+    }
+  },
+  "CreditPayPlan": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.CreditPayPlan",
+    "fields": {
+      "channelPlanCode": "String",
+      "installmentNum": "String",
+      "interval": "String",
+      "planId": "String",
+      "tenorId": "String"
+    }
+  },
+  "DisputeNotifyRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.DisputeNotifyRequest",
+    "fields": {
+      "disputeAmount": "Amount",
+      "disputeId": "String",
+      "disputeReason": "String",
+      "disputeStatus": "String",
+      "disputeTime": "String",
+      "paymentId": "String"
+    }
+  },
+  "Env": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.base.Env",
+    "fields": {
+      "browserInfo": "BrowserInfo",
+      "clientIp": "String",
+      "colorDepth": "Integer",
+      "deviceId": "String",
+      "deviceLanguage": "String",
+      "ipCountryCode": "String",
+      "osType": "String",
+      "screenHeight": "Integer",
+      "screenWidth": "Integer",
+      "terminalType": "String",
+      "timeZoneOffset": "Integer"
+    }
+  },
+  "InitPaymentRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.request.InitPaymentRequest",
+    "fields": {
+      "env": "Env",
+      "order": "Order",
+      "paymentAmount": "Amount",
+      "paymentExpiryTime": "String",
+      "paymentFactor": "PaymentFactor",
+      "paymentMethod": "PaymentMethod",
+      "paymentNotifyUrl": "String",
+      "paymentRedirectUrl": "String",
+      "paymentRequestId": "String"
+    }
+  },
+  "InitPaymentResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.response.InitPaymentResponse",
+    "fields": {
+      "normalUrl": "String",
+      "orderCodeForm": "OrderCodeForm",
+      "paymentAmount": "Amount",
+      "paymentCreateTime": "String",
+      "paymentId": "String",
+      "paymentResultInfo": "PaymentResultInfo",
+      "redirectMethod": "String",
+      "redirectParams": "Map<String, String>",
+      "transparentInfo": "String"
+    }
+  },
+  "Good": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.Good",
+    "fields": {
+      "deliveryMethodType": "String",
+      "goodsCategory": "String",
+      "goodsName": "String",
+      "goodsQuantity": "Integer",
+      "goodsUnitAmount": "Amount",
+      "goodsUrl": "String",
+      "referenceGoodsId": "String"
+    }
+  },
+  "InquiryPaymentRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.request.InquiryPaymentRequest",
+    "fields": {
+      "paymentId": "String",
+      "paymentRequestId": "String",
+      "transactionType": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "InquiryPaymentResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.response.InquiryPaymentResponse",
+    "fields": {
+      "normalUrl": "String",
+      "orderCodeForm": "OrderCodeForm",
+      "paymentAmount": "Amount",
+      "paymentResultInfo": "PaymentResultInfo",
+      "transactions": "List<Transaction>",
+      "transparentInfo": "String"
+    }
+  },
+  "InquiryRefundRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.refund.request.InquiryRefundRequest",
+    "fields": {
+      "paymentRequestId": "String",
+      "refundId": "String",
+      "refundRequestId": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "InquiryRefundResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.refund.response.InquiryRefundResponse",
+    "fields": {
+      "refundAmount": "Amount",
+      "refundId": "String",
+      "refundRequestId": "String",
+      "refundStatus": "String",
+      "refundTime": "String"
+    }
+  },
+  "Merchant": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.Merchant",
+    "fields": {
+      "acquirerTerminalId": "String",
+      "channelMerchantId": "String",
+      "channelSubMerchantId": "String",
+      "merchantDisplayName": "String",
+      "merchantMcc": "String",
+      "merchantName": "String",
+      "referenceMerchantId": "String",
+      "statementDescriptor": "String"
+    }
+  },
+  "NotifyResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.response.NotifyResponse",
+    "fields": {}
+  },
+  "Order": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.Order",
+    "fields": {
+      "buyer": "Buyer",
+      "goods": "List<Good>",
+      "merchant": "Merchant",
+      "orderAmount": "Amount",
+      "orderDescription": "String",
+      "referenceOrderId": "String",
+      "shipping": "Shipping"
+    }
+  },
+  "OrderCodeForm": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.OrderCodeForm",
+    "fields": {
+      "barcodeData": "String",
+      "digitData": "String",
+      "expireTime": "String",
+      "payCodeUrl": "String",
+      "qrData": "String"
+    }
+  },
+  "PayRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.request.PayRequest",
+    "fields": {
+      "env": "Env",
+      "order": "Order",
+      "paymentAmount": "Amount",
+      "paymentExpiryTime": "String",
+      "paymentFactor": "PaymentFactor",
+      "paymentMethod": "PaymentMethod",
+      "paymentNotifyUrl": "String",
+      "paymentRedirectUrl": "String",
+      "paymentRequestId": "String"
+    }
+  },
+  "PayResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.payment.response.PayResponse",
+    "fields": {
+      "normalUrl": "String",
+      "orderCodeForm": "OrderCodeForm",
+      "paymentAmount": "Amount",
+      "paymentCreateTime": "String",
+      "paymentId": "String",
+      "paymentResultInfo": "PaymentResultInfo",
+      "transparentInfo": "String"
+    }
+  },
+  "PaymentFactor": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentFactor",
+    "fields": {
+      "authRecurringFirst": "String",
+      "captureMode": "String",
+      "cardOnFileFlag": "Boolean",
+      "customerCardSchemeTransactionId": "String",
+      "installmentInfo": "CreditPayPlan",
+      "isAuthorization": "String",
+      "merchantCardSchemeTransactionId": "String",
+      "recurringType": "String",
+      "saveAsset": "Boolean",
+      "sendCardOnFile": "Boolean",
+      "transactionSource": "String"
+    }
+  },
+  "PaymentMethod": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentMethod",
+    "fields": {
+      "paymentMethodMetadata": "PaymentMethodMetadata",
+      "paymentMethodType": "String"
+    }
+  },
+  "PaymentMethodMetadata": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentMethodMetadata",
+    "fields": {
+      "billingAddress": "Address",
+      "billingEmail": "String",
+      "billingName": "UserName",
+      "billingPhoneNo": "String",
+      "cardAuthMethod": "String",
+      "cardBrand": "String",
+      "cardCryptogram": "String",
+      "cardEci": "String",
+      "cardNo": "String",
+      "cardNoType": "String",
+      "cardTokenType": "String",
+      "cardholderName": "String",
+      "cardholderNameInfo": "UserName",
+      "cvv": "String",
+      "expiryMonth": "String",
+      "expiryYear": "String",
+      "instCardToken": "String",
+      "instPaymentToken": "String",
+      "is3DSAuthentication": "Boolean",
+      "localIdentityNumber": "String",
+      "merchantThreeDSResult": "ThreeDSResult",
+      "networkToken": "String",
+      "networkTokenCryptogram": "String",
+      "networkTokenExpiry": "String",
+      "outerThreeDSCertified": "Boolean",
+      "outerThreeDSResult": "ThreeDSResult",
+      "paymentCode": "String",
+      "threeDSChallengeIndicator": "String",
+      "useNetworkTokenFlag": "Boolean"
+    }
+  },
+  "PaymentNotifyRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.PaymentNotifyRequest",
+    "fields": {
+      "paymentAmount": "Amount",
+      "paymentId": "String",
+      "paymentRequestId": "String",
+      "paymentResultInfo": "PaymentResultInfo",
+      "transparentInfo": "String",
+      "urlParam": "String"
+    }
+  },
+  "PaymentResultInfo": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.PaymentResultInfo",
+    "fields": {
+      "authenticationFlow": "String",
+      "avsResultRaw": "String",
+      "cvvResultRaw": "String",
+      "networkTransactionId": "String",
+      "threeDSResult": "ThreeDSResult"
+    }
+  },
+  "PspCustomerInfo": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.vault.PspCustomerInfo",
+    "fields": {
+      "displayCustomerId": "String",
+      "pspCustomerId": "String",
+      "pspName": "String"
+    }
+  },
+  "RefundNotifyRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.RefundNotifyRequest",
+    "fields": {
+      "notifyType": "String",
+      "paymentId": "String",
+      "refundAmount": "Amount",
+      "refundId": "String",
+      "refundRequestId": "String",
+      "refundTime": "String"
+    }
+  },
+  "RefundRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.refund.request.RefundRequest",
+    "fields": {
+      "paymentId": "String",
+      "paymentRequestId": "String",
+      "refundAmount": "Amount",
+      "refundNotifyUrl": "String",
+      "refundReason": "String",
+      "refundRequestId": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "RefundResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.refund.response.RefundResponse",
+    "fields": {
+      "arn": "String",
+      "refundAmount": "Amount",
+      "refundId": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "RevokeRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.vault.request.RevokeRequest",
+    "fields": {
+      "accessToken": "String",
+      "transparentInfo": "String"
+    }
+  },
+  "RevokeResponse": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.vault.response.RevokeResponse",
+    "fields": {}
+  },
+  "Shipping": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.Shipping",
+    "fields": {
+      "shippingAddress": "ShippingAddress",
+      "shippingAddressType": "String",
+      "shippingEmail": "String",
+      "shippingName": "ShippingName",
+      "shippingPhoneNo": "String"
+    }
+  },
+  "ShippingAddress": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.ShippingAddress",
+    "fields": {
+      "address1": "String",
+      "address2": "String",
+      "city": "String",
+      "region": "String",
+      "state": "String",
+      "zipCode": "String"
+    }
+  },
+  "ShippingName": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.ShippingName",
+    "fields": {
+      "firstName": "String",
+      "fullName": "String",
+      "lastName": "String",
+      "middleName": "String"
+    }
+  },
+  "ThreeDSResult": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.ThreeDSResult",
+    "fields": {
+      "cardBrand": "String",
+      "cavv": "String",
+      "cavvAlgorithm": "String",
+      "dsTransId": "String",
+      "eci": "String",
+      "enrolled": "String",
+      "paResStatus": "String",
+      "preAuthenPaResStatus": "String",
+      "threeDSVersion": "String",
+      "threedsSensible": "String",
+      "xid": "String"
+    }
+  },
+  "Transaction": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.payment.Transaction",
+    "fields": {
+      "transactionAmount": "Amount",
+      "transactionId": "String",
+      "transactionRequestId": "String",
+      "transactionType": "String"
+    }
+  },
+  "UserName": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.model.base.UserName",
+    "fields": {
+      "firstName": "String",
+      "fullName": "String",
+      "lastName": "String",
+      "middleName": "String"
+    }
+  },
+  "VaultingNotifyRequest": {
+    "class": "com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.VaultingNotifyRequest",
+    "fields": {
+      "accessToken": "String",
+      "accessTokenExpiryTime": "String",
+      "paymentMethodType": "String",
+      "refreshToken": "String"
+    }
+  }
+}

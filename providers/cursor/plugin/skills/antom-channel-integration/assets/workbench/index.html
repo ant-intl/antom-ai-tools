@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>渠道集成工作台 · Antom ACI</title>
+    <meta name="description" content="Antom 渠道集成本地工作台" />
+    <link rel="icon" type="image/svg+xml" href="/brand/antom-mark.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+    <div id="app">
+      <div class="boot-screen" role="status">
+        <img class="boot-logo" src="/brand/antom-logo.svg" alt="Antom" width="119" height="26" />
+        <span class="spinner" aria-hidden="true"></span>
+        <p>正在打开工作台…</p>
+        <noscript>请启用 JavaScript 后重新加载。 / Enable JavaScript and reload.</noscript>
+      </div>
+    </div>
+    <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="modal-root"></div>
+  </body>
+</html>

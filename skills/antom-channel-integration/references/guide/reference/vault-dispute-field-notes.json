@@ -1,0 +1,96 @@
+{
+  "sdkVersion": "1.5.5",
+  "source": "Reviewed against the local SDK 1.5.5 source snapshot in contracts.json. sourceRevision identifies the platform base commit. Individual API source entries identify field-level evidence.",
+  "methods": {
+    "consult": {
+      "input": {
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        }
+      },
+      "output": {
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        }
+      },
+      "notes": [
+        "The platform POST entry exists. Register the selected SPI and confirm institution mapping, security and routing before UAT."
+      ]
+    },
+    "applyToken": {
+      "input": {
+        "grantType": {
+          "requirement": "As agreed in the integration contract",
+          "description": "Token grant mode.",
+          "format": "AUTHORIZATION_CODE or REFRESH_TOKEN",
+          "note": "Use the source GrantType codes. The source does not define field-level requiredness validation."
+        },
+        "refreshToken": {
+          "requirement": "As agreed in the integration contract",
+          "description": "Refresh token used in REFRESH_TOKEN mode.",
+          "note": "Use [REDACTED] in local records; supply actual token material only in the secure execution environment."
+        },
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        }
+      },
+      "output": {
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        }
+      },
+      "notes": [
+        "The platform POST entry exists. Register the selected SPI and confirm institution mapping, security and routing before UAT."
+      ]
+    },
+    "revoke": {
+      "input": {
+        "transparentInfo": {
+          "requirement": "As agreed in the integration contract",
+          "format": "JSON-object String; no field-level length or requiredness validation declared",
+          "description": "Channel information reusable across related business operations. Upstream owns persistence, correlation and merging across operations.",
+          "note": "Use putTransparentInfo for one key. Same-call request/response inheritance does not persist state or restore notification history."
+        }
+      },
+      "output": {},
+      "notes": [
+        "The platform POST entry exists. Register the selected SPI and confirm institution mapping, security and routing before UAT."
+      ]
+    },
+    "notifyVaulting": {
+      "input": {},
+      "output": {},
+      "notes": [
+        "The platform POST entry exists. Register the selected SPI and confirm institution mapping, security and routing before UAT.",
+        "The platform returns NotifyResponse directly; it does not forward this notification to iPay."
+      ]
+    },
+    "notifyDispute": {
+      "input": {
+        "disputeStatus": {
+          "requirement": "As agreed in the integration contract",
+          "description": "Institution dispute status.",
+          "note": "String in the SDK; no occurrence/decision code or enum is declared. Confirm each selected event mapping."
+        }
+      },
+      "output": {},
+      "notes": [
+        "The platform POST entry exists. Register the selected SPI and confirm institution mapping, security and routing before UAT.",
+        "The platform returns NotifyResponse directly; it does not forward this notification to iPay."
+      ]
+    }
+  },
+  "sourceRevision": "645c9e547eaa9a2b7cff94d10783c96b927579b8"
+}

@@ -2,6 +2,7 @@
 package [=packageName].model;
 
 import com.alibaba.fastjson.JSONObject;
+import com.alipay.iacqintegrationhub.channel.sdk.api.config.ChannelRouteKey;
 import com.alipay.iacqintegrationhub.channel.sdk.api.http.ContentType;
 import com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest;
 
@@ -24,6 +25,8 @@ public final class ChannelOutboundRequest {
      * Current channel operation, used to select API-specific protocol rules.
      */
     private final ChannelOperation operation;
+
+    private final ChannelRouteKey routeKey;
 
     /**
      * Platform-standard request and platform-injected routing context.
@@ -94,7 +97,15 @@ public final class ChannelOutboundRequest {
      */
     public ChannelOutboundRequest(ChannelOperation operation, BaseChannelRequest platformRequest,
                                   Map<String, String> pathParameters, JSONObject mappedBody) {
+        this(operation, ChannelRouteKey.DEFAULT, platformRequest, pathParameters, mappedBody);
+    }
+
+    /** Creates an outbound request carrying the selected protocol key. */
+    public ChannelOutboundRequest(ChannelOperation operation, ChannelRouteKey routeKey,
+                                  BaseChannelRequest platformRequest, Map<String, String> pathParameters,
+                                  JSONObject mappedBody) {
         this.operation = operation;
+        this.routeKey = routeKey;
         this.platformRequest = platformRequest;
         this.pathParameters = pathParameters == null
                 ? Collections.<String, String>emptyMap()
@@ -109,6 +120,11 @@ public final class ChannelOutboundRequest {
      */
     public ChannelOperation getOperation() {
         return operation;
+    }
+
+    /** Returns the protocol key selected for the current invocation. */
+    public ChannelRouteKey getRouteKey() {
+        return routeKey;
     }
 
     /**

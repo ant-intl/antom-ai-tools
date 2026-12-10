@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 package com.antom.aci.cli;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,21 +22,42 @@ public final class AdapterSpec {
     /** Platform-registered channel identifier, not a domain or institution merchant. */
     public String channelCode;
     /** Exact platform SDK version supported by this template. */
-    public String sdkVersion = "1.5.2";
+    public String sdkVersion = "1.5.5";
     /** Local authorized SDK path, relative to the input configuration file. */
     public String sdkJar;
     /** Local standalone consumer POM, with resolved dependency versions and no platform parent. */
     public String sdkPom;
-    /** card or non-card; controls offered and accepted capabilities. */
+    /** Payment scope: card, non-card or mixed. */
     public String paymentType;
     /** none, one or two; two requires authenticateAuthorize. */
     public String threeDS = "none";
     /** Selected SDK method names; optional methods are omitted rather than returning null. */
     public List<String> spi = new ArrayList<>();
+    /** Transaction events that share the institution webhook. */
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    public List<String> unifiedNotifications = new ArrayList<>();
     /** Simple generation choices; selected features produce demonstration hooks, not a protocol implementation. */
     public SecurityFeatures securityFeatures;
     /** Advanced or normalized contract: SPI method -> message direction -> ordered security steps. */
     public Map<String, Map<String, List<SecurityStep>>> security = new LinkedHashMap<>();
+    /** Optional scalar field mappings for the default protocol of each selected SPI. */
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    public Map<String, SpiFieldMappings> fieldMappings = new LinkedHashMap<>();
+
+    public static final class SpiFieldMappings {
+        /** AIS request to institution JSON. Notification SPIs leave this empty. */
+        public List<FieldMapping> request = new ArrayList<>();
+        /** Institution JSON to AIS response or the standard notification object. */
+        public List<FieldMapping> response = new ArrayList<>();
+    }
+
+    public static final class FieldMapping {
+        public String aisField;
+        public String institutionField;
+        /** Institution JSON scalar type. */
+        public String type;
+        public Boolean required;
+    }
 
     /** Both choices are required when this compact input is supplied; no algorithm or key is inferred. */
     public static final class SecurityFeatures {
@@ -55,6 +77,8 @@ public final class AdapterSpec {
         public String algorithm;
         /** Storage algorithm used by queryKey in adapter calculation mode only. */
         public String keyAlgorithm;
+        /** Exact registered material type for adapter lookup. Null lets the host infer it. */
+        public String keyType;
         /** Non-secret reference to the confirmed protocol rule or no-operation rationale. */
         public String rule;
         /** SYMMETRIC or ASYMMETRIC for platform encryption/decryption only. */

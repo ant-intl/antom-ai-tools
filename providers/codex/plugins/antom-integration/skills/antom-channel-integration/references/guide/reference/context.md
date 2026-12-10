@@ -67,7 +67,7 @@ Cover unbound context, missing channel, missing merchant, missing environment, a
 
 ## Source
 
-AIS SDK 1.5.2; snapshot date 2026-09-29. See `ChannelRequestContext` in [contracts.json](contracts.json) for method and thread semantics. Equal version numbers do not guarantee identical artifact contents; verify the SDK artifact SHA-256 at delivery.
+See the [bundled SDK 1.5.5 source and artifact baseline](../12-evidence-and-maintenance.md). See `ChannelRequestContext` in [contracts.json](contracts.json) for method and thread semantics. Equal version numbers do not guarantee identical artifact contents; verify the SDK artifact SHA-256 at delivery.
 
 `app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/context/ChannelRequestContext.java`
 SHA-256: `4e839ca259774b370119f92ef9b5c75192b4550e5ed0b6203ac481fbc39b0c1d`

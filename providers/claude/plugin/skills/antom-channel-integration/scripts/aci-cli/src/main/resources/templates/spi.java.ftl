@@ -1,20 +1,15 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 package [=packageName].spi;
 
-import com.alipay.iacqintegrationhub.channel.sdk.spi.[=family].[=serviceInterface];
-import [=packageName].template.ChannelInvocationTemplate;
+import com.alipay.iacqintegrationhub.channel.sdk.spi.[=servicePackage].[=serviceInterface];
+import [=packageName].extension.ChannelRoutes;
+<#assign methods=capabilities?filter(method -> method.family == family)>
+<#assign extension=notificationFamily?then("ChannelNotificationExtension", "ChannelApiExtension")>
+import [=packageName].extension.[=extension];
 import [=packageName].model.ChannelOperation;
-<#if family == "notify">
-import [=packageName].extension.ChannelNotificationExtension;
-<#else>
-import com.alibaba.fastjson.JSONObject;
-import [=packageName].extension.ChannelApiExtension;
-import [=packageName].model.ChannelHttpResult;
-import java.util.Collections;
-import java.util.Map;
-</#if>
+import [=packageName].template.ChannelInvocationTemplate;
 <#assign importedTypes=[]>
-<#list capabilities as method><#if method.family == family>
+<#list methods as method>
 <#if !importedTypes?seq_contains(method.requestType)>
 import [=method.requestType];
 <#assign importedTypes=importedTypes+[method.requestType]>
@@ -23,34 +18,43 @@ import [=method.requestType];
 import [=method.responseType];
 <#assign importedTypes=importedTypes+[method.responseType]>
 </#if>
-</#if></#list>
+</#list>
+<#if qualifyPaymentNotifications && notificationFamily>
+import org.springframework.beans.factory.annotation.Qualifier;
+</#if>
 import org.springframework.stereotype.Component;
 
-/** Selected SDK methods with their institution mappings implemented inline. */
+import java.util.List;
+
+/** Registers protocol implementations for each selected AIS SDK method. */
 @Component
 public class [=serviceClass] implements [=serviceInterface] {
-    private final ChannelInvocationTemplate template;
-
-    /** Wire the shared invocation flow; each selected method owns its mapping hooks. */
-    public [=serviceClass](ChannelInvocationTemplate template) {
-        this.template = template;
+<#if family == "notify" && !methods?filter(method -> method.method == "notifyPayment")?has_content>
+    @Override
+    public com.alipay.iacqintegrationhub.channel.sdk.spi.notify.request.PaymentNotifyRequest notifyPayment(
+            com.alipay.iacqintegrationhub.channel.sdk.spi.base.BaseChannelRequest request) {
+        throw new UnsupportedOperationException("notifyPayment is outside the selected scope");
     }
-<#list capabilities as method><#if method.family == family>
+</#if>
+    private final ChannelInvocationTemplate template;
+<#list methods as method>
+    private final List<[=extension]<[=method.requestName], [=method.responseName]>> [=method.method]Protocols;
+</#list>
 
-    /** {@inheritDoc} */
+    public [=serviceClass](ChannelInvocationTemplate template,
+<#list methods as method>
+            <#if qualifyPaymentNotifications && (method.method == "notifyPayment" || method.method == "notifyOnlineBankPayment")>@Qualifier("[=method.method]") </#if>List<[=extension]<[=method.requestName], [=method.responseName]>> [=method.method]Protocols<#sep>,</#sep><#if method?is_last>) {</#if>
+</#list>
+        this.template = template;
+<#list methods as method>
+        this.[=method.method]Protocols = ChannelRoutes.register([=method.method]Protocols, [=extension]::getRouteKey);
+</#list>
+    }
+<#list methods as method>
+
     @Override
     public [=method.responseName] [=method.method]([=method.requestName] request) {
-<#if method.notification>
-        return template.executeNotification(ChannelOperation.[=method.operation], request,
-                new ChannelNotificationExtension<[=method.responseName]>() {
-<#assign capability=method><#include "notification.java.ftl">
-                });
-<#else>
-        return template.executeDynamicUrl(ChannelOperation.[=method.operation], request,
-                new ChannelApiExtension<[=method.requestName], [=method.responseName]>() {
-<#assign capability=method><#include "mapping.java.ftl">
-                });
-</#if>
+        return template.[=notificationFamily?then("executeNotification", "execute")](ChannelOperation.[=method.operation], request, [=method.method]Protocols);
     }
-</#if></#list>
+</#list>
 }

@@ -4,31 +4,26 @@
 
 `com.alipay.iacqintegrationhub.channel.sdk.model.base.Env`
 
-Device and network environment in which the order is placed.
+Environment information about where the order is placed.
 
 ## Fields (including inherited fields)
 
-| Field | Java type / nested definition | Source | Description (source comments) |
-| ------------------ | ----------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------ |
-| `terminalType` | `String` | Env | Terminal type. Valid values: APP, WEB, WAP. |
-| `osType` | `String` | Env | Device operating-system type, such as "IOS" or "ANDROID". |
-| `clientIp` | `String` | Env | Client IP address. |
-| `colorDepth` | `Integer` | Env | Color depth. |
-| `screenHeight` | `Integer` | Env | Screen height. |
-| `screenWidth` | `Integer` | Env | Screen width. |
-| `timeZoneOffset` | `Integer` | Env | Time-zone offset. |
-| `deviceLanguage` | `String` | Env | Device language. |
-| `deviceId` | `String` | Env | Device ID. |
-| `browserInfo` | `BrowserInfo` → [BrowserInfo](BrowserInfo.md) | Env | Browser information. |
+| Field | Java type / nested definition | Source | Requirements / format | Business meaning |
+| --- | --- | --- | --- | --- |
+| `terminalType` | `String` | Env | Not specified by the SDK; confirm the applicable contract | Terminal type. Valid values: APP, WEB, WAP. |
+| `osType` | `String` | Env | Not specified by the SDK; confirm the applicable contract | Device operating-system type, such as "IOS" or "ANDROID". |
+| `clientIp` | `String` | Env | Not specified by the SDK; confirm the applicable contract | Client IP address. |
+| `ipCountryCode` | `String` | Env | Not specified by the SDK; confirm the applicable contract | Country code associated with the client IP address. |
+| `colorDepth` | `Integer` | Env | Not specified by the SDK; confirm the applicable contract | Color depth. |
+| `screenHeight` | `Integer` | Env | Not specified by the SDK; confirm the applicable contract | Screen height. |
+| `screenWidth` | `Integer` | Env | Not specified by the SDK; confirm the applicable contract | Screen width. |
+| `timeZoneOffset` | `Integer` | Env | Not specified by the SDK; confirm the applicable contract | Time-zone offset. |
+| `deviceLanguage` | `String` | Env | Not specified by the SDK; confirm the applicable contract | Device language. |
+| `deviceId` | `String` | Env | Not specified by the SDK; confirm the applicable contract | Device ID. |
+| `browserInfo` | `BrowserInfo` → [BrowserInfo](BrowserInfo.md) | Env | Not specified by the SDK; confirm the applicable contract | Browser information. |
 
-Java types, field comments and explicit initializers come from source. An absent initializer does not imply a business default. This page does not infer requiredness, length, enum binding or JSON validation rules. A String field does not automatically restrict values even if a related enum exists. Construct full field paths from the parent object, such as paymentAmount.currency; address List elements using the actual array index or applicable wildcard rule.
+Java declarations do not establish business requiredness or a default value. Validate the confirmed interface and institution contract.
 
-## Usage
+## Artifact reference
 
-- Parent-object field: [AuthorizeRequest.env](AuthorizeRequest.md)
-- Parent-object field: [PayRequest.env](PayRequest.md)
-
-## Source
-
-`app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/model/base/Env.java`  
-SHA-256: `eee192697018ca420982ab6b3a2c312c9a4bc4795f912e03cc5b5950b58f12e5`
+See the [bundled SDK 1.5.5 source and artifact baseline](../../12-evidence-and-maintenance.md).

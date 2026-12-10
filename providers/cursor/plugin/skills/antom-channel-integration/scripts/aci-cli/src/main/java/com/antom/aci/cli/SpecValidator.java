@@ -21,10 +21,10 @@ final class SpecValidator {
         require(spec.artifactId != null && spec.artifactId.matches("[a-z][a-z0-9-]{1,63}"), "Invalid artifactId");
         require(spec.version != null && spec.version.matches("[0-9][A-Za-z0-9._-]{0,63}"), "Invalid version");
         require(spec.channelCode != null && spec.channelCode.matches("[a-z][a-z0-9_-]{1,63}"), "Invalid channelCode");
-        if (!"1.5.2".equals(spec.sdkVersion)) {
-            throw new GenerationException(3, "Template 0.1.0 supports SDK 1.5.2 only");
+        if (!"1.5.5".equals(spec.sdkVersion)) {
+            throw new GenerationException(3, "Template " + ProjectGenerator.TEMPLATE_VERSION + " supports SDK 1.5.5 only");
         }
-        require(Arrays.asList("card", "non-card").contains(spec.paymentType), "paymentType must be card or non-card");
+        require(Arrays.asList("card", "non-card", "mixed").contains(spec.paymentType), "paymentType must be card, non-card or mixed");
         require(Arrays.asList("none", "one", "two").contains(spec.threeDS), "threeDS must be none, one or two");
         require(spec.spi != null && !spec.spi.isEmpty(), "Select at least one SPI method");
         Set<String> selected = new HashSet<>(spec.spi);
@@ -33,21 +33,18 @@ final class SpecValidator {
         for (String method : spec.spi) {
             capabilities.add(Capability.find(method));
         }
+        require(spec.unifiedNotifications != null && selected.containsAll(spec.unifiedNotifications)
+                && Arrays.asList("notifyPayment", "notifyOnlineBankPayment", "notifyCapture", "notifyRefund", "notifyCancel", "notifyDispute").containsAll(spec.unifiedNotifications),
+                "The shared webhook may only dispatch to selected transaction or dispute notifications");
         if ("non-card".equals(spec.paymentType)) {
             require("none".equals(spec.threeDS), "Non-card cannot enable 3DS");
-            require(!selected.contains("capture") && !selected.contains("notifyCapture"), "Non-card cannot enable capture");
         }
-        require(selected.contains("authenticateAuthorize") == "two".equals(spec.threeDS),
-                "Two-call 3DS requires authenticateAuthorize; other modes must omit it");
         for (Capability capability : capabilities) {
-            if ("payment".equals(capability.getFamily())) {
-                require(selected.contains("pay"), "PaymentService requires pay");
+            if ("vault".equals(capability.getFamily()) || "vaultNotify".equals(capability.getFamily())) {
+                require(!"card".equals(spec.paymentType), "Select authorize for card binding. APM asset binding requires a non-card payment scope.");
             }
             if ("refund".equals(capability.getFamily())) {
                 require(selected.contains("refund"), "RefundService requires refund");
-            }
-            if (capability.isNotification()) {
-                require(selected.contains("notifyPayment"), "NotificationService requires notifyPayment");
             }
         }
         normalizeSecurityFeatures(spec, capabilities);
@@ -121,17 +118,26 @@ final class SpecValidator {
                         "Each step requires a non-secret rule reference/reason (ASCII, at most 256 characters)");
                 require(step.parameters != null, "parameters cannot be null");
                 if ("none".equals(step.implementation) || "demo".equals(step.implementation)) {
-                    require(step.algorithm == null && step.keyAlgorithm == null
+                    require(step.algorithm == null && step.keyAlgorithm == null && step.keyType == null
                             && step.cipherType == null && step.parameters.isEmpty(),
                             "none/demo cannot declare algorithm or parameters");
                     continue;
                 }
                 if ("adapter".equals(step.implementation)) {
                     require(inCatalogue("key", step.keyAlgorithm), "Unknown keyAlgorithm");
+                    if (step.keyType != null) {
+                        require(inCatalogue("keyType", step.keyType), "Unknown keyType");
+                        require(!Arrays.asList("USER_NAME", "PASSWORD").contains(step.keyType),
+                                "Credentials require a separate AUTH lookup");
+                        boolean privateOperation = "sign".equals(step.operation) || "decrypt".equals(step.operation);
+                        require(!(privateOperation ? Arrays.asList("PUBLIC", "PUBLIC_KEY")
+                                : Arrays.asList("PRIVATE", "PRIVATE_KEY")).contains(step.keyType),
+                                "keyType is incompatible with " + step.operation);
+                    }
                     require(step.algorithm == null && step.cipherType == null && step.parameters.isEmpty(),
                             "adapter selects keyAlgorithm; implement protocol options in its customization hook");
                 } else {
-                    require(step.keyAlgorithm == null, "platform selects key classification internally");
+                    require(step.keyAlgorithm == null && step.keyType == null, "platform selects key classification internally");
                     if ("sign".equals(step.operation) || "verify".equals(step.operation)) {
                         require(inCatalogue("sign", step.algorithm), "Unknown signing algorithm");
                         require(step.cipherType == null && step.parameters.isEmpty(), "Signing does not accept cipher parameters");

@@ -8,21 +8,16 @@ Acquirer information object.
 
 ## Fields (including inherited fields)
 
-| Field | Java type / nested definition | Source | Description (source comments) |
-| ------------------------- | ---------------------- | -------------- | --------------------------------------------------------------- |
-| `acquirerName` | `String` | AcquirerInfo | Acquirer name. |
-| `referenceRequestId` | `String` | AcquirerInfo | Reference request ID assigned by APO. |
-| `acquirerMerchantId` | `String` | AcquirerInfo | Merchant ID assigned by the acquirer. |
-| `acquirerResultCode` | `String` | AcquirerInfo | Acquirer result code. |
-| `acquirerResultMessage` | `String` | AcquirerInfo | Acquirer result message. |
+| Field | Java type / nested definition | Source | Requirements / format | Business meaning |
+| --- | --- | --- | --- | --- |
+| `acquirerName` | `String` | AcquirerInfo | Not specified by the SDK; confirm the applicable contract | Acquirer name. |
+| `referenceRequestId` | `String` | AcquirerInfo | Not specified by the SDK; confirm the applicable contract | Reference request ID assigned by APO. |
+| `acquirerMerchantId` | `String` | AcquirerInfo | Not specified by the SDK; confirm the applicable contract | Merchant ID assigned by the acquirer. |
+| `acquirerResultCode` | `String` | AcquirerInfo | Not specified by the SDK; confirm the applicable contract | Acquirer result code. |
+| `acquirerResultMessage` | `String` | AcquirerInfo | Not specified by the SDK; confirm the applicable contract | Acquirer result message. |
 
-Java types, field comments and explicit initializers come from source. An absent initializer does not imply a business default. This page does not infer requiredness, length, enum binding or JSON validation rules. A String field does not automatically restrict values even if a related enum exists. Construct full field paths from the parent object, such as paymentAmount.currency; address List elements using the actual array index or applicable wildcard rule.
+Java declarations do not establish business requiredness or a default value. Validate the confirmed interface and institution contract.
 
-## Usage
+## Artifact reference
 
-None of the 12 SPI declarations or their nested fields directly uses this type. It is listed as a retained SDK object, not as evidence of additional integration capabilities.
-
-## Source
-
-`app/common/common-sdk/src/main/java/com/alipay/iacqintegrationhub/channel/sdk/model/payment/AcquirerInfo.java`  
-SHA-256: `3117aa552a5e1a8cacc37eca302c24ab6b1bcb5864d08cc702b671449a85d9ab`
+See the [bundled SDK 1.5.5 source and artifact baseline](../../12-evidence-and-maintenance.md).

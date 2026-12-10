@@ -16,7 +16,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
-        <common-sdk.version>1.5.2</common-sdk.version>
+        <common-sdk.version>1.5.5</common-sdk.version>
         <spring.version>5.3.29</spring.version>
         <slf4j.version>1.7.32</slf4j.version>
         <fastjson.version>1.2.83_noneautotype</fastjson.version>

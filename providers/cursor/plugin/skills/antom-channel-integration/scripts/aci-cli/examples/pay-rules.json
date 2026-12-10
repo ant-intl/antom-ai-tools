@@ -1,0 +1,27 @@
+{
+  "fieldMappings": {
+    "pay": {
+      "request": [
+        {"aisField":"paymentRequestId","institutionField":"order.reference","type":"string","required":true},
+        {"aisField":"paymentAmount.value","institutionField":"order.minorUnits","type":"integer","required":true},
+        {"aisField":"order.goods[].goodsName","institutionField":"items[].name","type":"string","required":true},
+        {"aisField":"order.goods[].goodsQuantity","institutionField":"items[].quantity","type":"integer","required":false}
+      ],
+      "response": [
+        {"aisField":"paymentId","institutionField":"data.reference","type":"string","required":true}
+      ]
+    }
+  },
+  "security": {
+    "pay": {
+      "request": [
+        {"operation":"encrypt","implementation":"platform","algorithm":"AES","cipherType":"SYMMETRIC","parameters":{"mode":"GCM","padding":"NoPadding","tagBitLength":128},"rule":"Synthetic envelope section 1"},
+        {"operation":"sign","implementation":"platform","algorithm":"RSA2","rule":"Synthetic signature section 2"}
+      ],
+      "response": [
+        {"operation":"verify","implementation":"platform","algorithm":"RSA2","rule":"Synthetic signature section 2"},
+        {"operation":"decrypt","implementation":"platform","algorithm":"AES","cipherType":"SYMMETRIC","parameters":{"mode":"GCM","padding":"NoPadding","tagBitLength":128},"rule":"Synthetic envelope section 1"}
+      ]
+    }
+  }
+}

@@ -39,7 +39,7 @@ The catalog displays only platform standard status and code, retaining those 438
 | REFUNDQUERY TIMEOUT | U / TIMEOUT | Query did not determine the result; do not change it to failure |
 | ACSURLCALLBACK | F / AUTHORISING; upstream ACS_VERIFIED | Does not require the adapter to create another ACS flow |
 
-Source API names, Java methods and parameter-center api may differ. SDK authenticateAuthorize uses route key authorize, source-table name AUTHENTICATEAUTHORIZE, and possibly a full contract name in parameter-center api.
+Match the card SPI to its catalog section: `authorize` uses AUTHORIZE for 2D authorization, `initPayment` uses INITPAYMENT for challenge initiation, and `authenticateAuthorize` uses AUTHENTICATEAUTHORIZE for post-authentication authorization. In Java, select the SDK [ResultCodeApi](guide/reference/models/ResultCodeApi.md) constant for the operation. Its configuration key is independent of the catalog section heading. Non-card order creation through `pay` needs its own confirmed result-code rules.
 Document and confirm the relationships at delivery; do not rename automatically or merely change case.
 
 The table primarily covers card interactions. Ask the platform to confirm combinations for non-card or uncovered scenarios; do not extend standard codes yourself.
@@ -62,6 +62,25 @@ Accepted, awaiting authentication and processing do not always map one-to-one to
 
 ## Calling the platform mapper
 
+The platform registers the static SDK helper. In each SPI implementation, pass the corresponding `ResultCodeApi` constant as the final argument. Select the overload that matches the number of raw institution code levels.
+
+```java
+import com.alipay.iacqintegrationhub.channel.sdk.api.error.ResultCodeApi;
+import com.alipay.iacqintegrationhub.channel.sdk.api.error.ResultCodeHelper;
+
+// In initPayment, for a single institution code
+ResultCodeHelper.mapping(channelCode, primaryCode, message, ResultCodeApi.INIT_PAYMENT);
+
+// In refund, for a primary and secondary institution code
+ResultCodeHelper.mapping(channelCode, primaryCode, secondaryCode, message, ResultCodeApi.REFUND);
+
+// In notifyPayment, for three institution code levels
+ResultCodeHelper.mapping(channelCode, primaryCode, secondaryCode, thirdCode, message,
+        ResultCodeApi.PAYMENT_NOTIFY);
+```
+
+The injected `ResultCodeService` accepts the underlying string configuration key. When calling that service directly, pass `ResultCodeApi.INIT_PAYMENT.getCode()` for the initialization SPI. Its signatures are:
+
 ```java
 Result mapping(String channelCode, String channelResultCode,
                String channelResultMsg, String api);
@@ -79,7 +98,7 @@ Result mapping(String channelCode, String channelResultCode,
 | channelCode | Platform-provided identity, not replaced with an institution-returned value |
 | channelResultCode / secondResultCode / thirdResultCode | Raw institution codes; preserve leading zeros/case; do not supply target platform codes |
 | channelResultMsg | Safe institution description; do not append keys, card numbers or full payloads |
-| api | Parameter-center-confirmed contract scope, not implicitly the Java method name |
+| api | SDK result-code key, for example `ResultCodeApi.AUTHENTICATE_AUTHORIZE.getCode()` |
 | Returned Result | Configured aisResultStatus/aisResultCode; matched results retain institution message |
 
 Multi-level codes are joined with pipes into one lookup, such as primary|secondary|tertiary; they do not produce three separately mapped Results.
@@ -88,7 +107,7 @@ Record both original levels and the actual combined value. Do not pass target S 
 With no matching configuration or a query result indicating failure, the platform returns U / UNKNOWN_EXCEPTION. Actual thrown query exceptions may propagate.
 Matches are filtered by API scope. Avoid overlapping wildcard/specific configurations with conflicting meanings; do not assume specific entries automatically win.
 
-The CLI generates neither a universal ChannelResultMapper nor example success codes. Implement confirmed rules in each SPI method's anonymous ChannelApiExtension or ChannelNotificationExtension; inject ResultCodeService into the enclosing service with test mocks when needed.
+The CLI generates neither a universal ChannelResultMapper nor example success codes. Implement confirmed rules in the selected `ChannelApiExtension` or `ChannelNotificationExtension`. Select the SDK constant directly in each SPI implementation. For `initPayment`, call `resultMapper.map(code, message, ResultCodeApi.INIT_PAYMENT)` when the scaffold provides `ChannelResultMapper`. For a direct service call, use `resultCodes.mapping(channelCode, code, message, ResultCodeApi.INIT_PAYMENT.getCode())` and mock that key in local tests.
 For a query requiring APPROVED, do not call Result.success(), which always returns SUCCESS.
 
 ## Framework error codes are separate from institution business codes
