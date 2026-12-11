@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setLocale } from '../assets/workbench/i18n.mjs';
 import { createDeliveryInformation } from '../assets/workbench/delivery.mjs';
+import { renderBillingFormat } from '../assets/workbench/billing-format.mjs';
 import { scopeDraft, scopeImpact, selectedMethods, sharedWebhookMethods } from '../assets/workbench/scope-options.mjs';
 
 // Run the real workflow handlers against an in-memory project. No HTTP server or browser is needed.
-async function openWorkbench(t, { hash = '#scope', hasScope = false, runtimeReady = true, projectData = {} } = {}) {
+async function openWorkbench(t, { hash = '#scope', hasScope = false, runtimeReady = true, projectData = {}, billingFormat } = {}) {
   const location = new URL('http://localhost/' + hash);
   const handlers = {};
   const app = { querySelector:() => null, addEventListener:(event, fn) => { handlers[event] = fn; } };
@@ -24,6 +25,7 @@ async function openWorkbench(t, { hash = '#scope', hasScope = false, runtimeRead
   const fetch = async (endpoint, options) => {
     if (endpoint === '/api/projects') return response({defaultProjectId:project.id,projects:[{id:project.id}]});
     if (endpoint === '/api/projects/sample/state') return response(state);
+    if (endpoint === '/billing-format.json' && billingFormat) return response(billingFormat);
     const body = JSON.parse(options.body);
     requests.push({endpoint,body});
     if (endpoint === '/api/projects/sample/scope') {
@@ -58,6 +60,31 @@ async function openWorkbench(t, { hash = '#scope', hasScope = false, runtimeRead
     },
   };
 }
+
+test('the billing reference supports chapter links, locale switching and return to the project', async t => {
+  t.after(() => setLocale('zh-CN'));
+  const billingFormat = {sections:[
+    {id:'file', title:{zh:'文件',en:'Files'}, paragraphs:[{zh:'测试说明',en:'File instructions'}]},
+    {id:'fields', title:{zh:'字段',en:'Fields'}, table:{headers:[{zh:'字段名',en:'Field name'}],rows:[['<sample>']]}},
+    {id:'example', title:{zh:'样例',en:'Example'}, example:'<sample>,100\n'},
+  ]};
+  const {app, click, location} = await openWorkbench(t, {hash:'?section=fields#billing',billingFormat});
+  assert.match(app.innerHTML, /<h1>账单格式规范<\/h1>/);
+  assert.match(app.innerHTML, /data-billing-section="fields"\s+aria-current="page"/);
+  assert.match(app.innerHTML, /<td><code>&lt;sample&gt;<\/code><\/td>/);
+  await click({locale:'en'});
+  assert.match(app.innerHTML, /Field name/);
+  await click({billingSection:'example'});
+  assert.equal(location.searchParams.get('section'), 'example');
+  assert.match(app.innerHTML, /<code>&lt;sample&gt;,100\n<\/code>/);
+  assert.doesNotMatch(app.innerHTML, /<sample>/);
+  await click({action:'return-workflow'});
+  assert.equal(location.hash, '#scope');
+  assert.equal(location.searchParams.has('section'), false);
+  await click({action:'billing'});
+  assert.match(app.innerHTML, /data-billing-section="example"\s+aria-current="page"/);
+  assert.match(renderBillingFormat(billingFormat, 'missing'), /File instructions/);
+});
 
 test('confirming capabilities saves the scope and starts generation once, with retry on the source page', async t => {
   const {app, location, requests, submit, click} = await openWorkbench(t);

@@ -23,6 +23,7 @@ See [payment field definitions](reference/payment-sources.md) and [refund field 
 | Reading channel, merchant and environment | [Invocation context](reference/context.md) → [test identity simulation](../TESTING.md) |
 | Addresses, sandbox or HTTP properties | [Domains, sandbox and HTTP](06-routing-and-http.md) → [HTTP contracts](reference/http.md) |
 | Notifications/browser callbacks | [Notifications and callbacks](07-notifications-and-callbacks.md) → selected notification SPI |
+| Acquirer billing and reconciliation | [Settlement file format](settlement-file.md) for the daily CSV, its fields and examples |
 | Platform assembly and rollout | [Platform handoff](09-platform-handoff.md) → [testing and delivery](08-testing-and-delivery.md) |
 | LLM/Agent | [Skill entry point](../../SKILL.md) → [implementation workflow](../implementation-workflow.md) for code tasks → selected [SPI method](reference/spi/README.md) → linked models → applicable business notes; query machine contracts only for the selected types |
 
