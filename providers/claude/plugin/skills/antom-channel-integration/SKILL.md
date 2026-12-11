@@ -1,6 +1,6 @@
 ---
 name: antom-channel-integration
-description: Learn Antom reverse channel integration and develop, test and package AIS Java adapters in the current project from institution API documentation or user-specified rules, including plain-language field and security logic. Use for channel onboarding, SPI selection, request and response mapping, result codes, encryption and decryption, signing and verification, notifications, tests, adapter JARs, the ACI workbench, UAT and troubleshooting.
+description: Learn Antom reverse channel integration and develop, test and package AIS Java adapters in the current project from institution API documentation or user-specified rules, including plain-language field and security logic. Use for channel onboarding, SPI selection, request and response mapping, result codes, encryption and decryption, signing and verification, notifications, acquirer settlement file formats and reconciliation fields, tests, adapter JARs, the ACI workbench, UAT and troubleshooting.
 license: Apache-2.0
 ---
 
@@ -70,6 +70,7 @@ Use the browser form for default onboarding. In terminal/chat intake, use the av
 | Identify the channel, merchant and runtime environment | [Platform invocation context](references/guide/reference/context.md) | [Flows](references/guide/02-flows.md) |
 | Resolve request addresses and use HTTP | [Routing and HTTP](references/guide/06-routing-and-http.md) | [HTTP APIs](references/guide/reference/http.md) |
 | Process notifications and callbacks | [Notification guide](references/guide/07-notifications-and-callbacks.md) | Selected notification SPI pages |
+| Prepare or read an acquirer settlement CSV | [Settlement file format](references/guide/settlement-file.md) | [Bilingual field dictionary, transaction types and sample files](assets/workbench/billing-format.json) |
 | Map result codes | [Mapping rules](references/result-code-rules.md) | Target API in the [standard code catalog](references/result-code-catalog.md) |
 | Test and troubleshoot | [Testing workflow](references/TESTING.md) | Relevant protocol, security and API references |
 | Package and deliver | [Delivery checklist](references/delivery.md) | [Platform handoff](references/guide/09-platform-handoff.md) |

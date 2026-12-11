@@ -1,0 +1,1067 @@
+{
+  "sections": [
+    {
+      "id": "file",
+      "title": {
+        "zh": "文件与交付",
+        "en": "File and delivery"
+      },
+      "paragraphs": [
+        {
+          "zh": "收单机构按商户、按日生成结算明细，上传到 APO 指定的 SFTP 目录，供双方对账。",
+          "en": "The acquirer prepares a daily settlement detail file for each merchant and uploads it to the SFTP directory designated by APO for reconciliation."
+        }
+      ],
+      "table": {
+        "headers": [
+          {
+            "zh": "项目",
+            "en": "Item"
+          },
+          {
+            "zh": "规范",
+            "en": "Rule"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "zh": "格式",
+              "en": "Format"
+            },
+            {
+              "zh": "UTF-8 编码的 CSV，文件扩展名为 .csv。",
+              "en": "UTF-8 CSV with the .csv extension."
+            }
+          ],
+          [
+            {
+              "zh": "文件名",
+              "en": "Filename"
+            },
+            "settlement_detail_{settlementCurrency}_{settlementBatchId}_{settlementDate}.csv"
+          ],
+          [
+            {
+              "zh": "命名参数",
+              "en": "Filename values"
+            },
+            {
+              "zh": "结算币种、结算批次号与明细一致。结算日使用 yyyyMMdd，例如 settlement_detail_USD_BATCH001_20260313.csv。",
+              "en": "Use the currency and batch ID from the detail file. Format the settlement date as yyyyMMdd, as in settlement_detail_USD_BATCH001_20260313.csv."
+            }
+          ],
+          [
+            {
+              "zh": "文件结构",
+              "en": "Records"
+            },
+            {
+              "zh": "首行为表头，随后每行一条明细。最后一行首列为 <END>，其余列可留空。无交易时，只写表头和结束行。",
+              "en": "Write the header, then one row per detail record. The final row starts with <END> and can have trailing empty cells. On a day without transactions, write only the header and end row."
+            }
+          ],
+          [
+            {
+              "zh": "解析方式",
+              "en": "Parsing"
+            },
+            {
+              "zh": "按表头字段名解析。SFTP 和 APO Dashboard 导出的文件可能采用不同列序。",
+              "en": "Read columns by header name. Column order can differ between SFTP files and APO Dashboard exports."
+            }
+          ],
+          [
+            {
+              "zh": "金额与币种",
+              "en": "Amounts and currencies"
+            },
+            {
+              "zh": "金额以主币单位表示，使用正负号表达方向。transactionAmountValue 为交易金额，settlementAmountValue 为净结算金额。币种用 ISO 4217 三位字母代码。",
+              "en": "Amounts use major currency units and their signs indicate direction. transactionAmountValue is the transaction amount and settlementAmountValue is the net settlement amount. Use three-letter ISO 4217 currency codes."
+            }
+          ],
+          [
+            {
+              "zh": "费用归属",
+              "en": "Fee placement"
+            },
+            {
+              "zh": "与交易相关的费用填在该交易行。独立结算手续费使用单独的 SETTLEMENT_FEE 行，填写净结算金额和结算币种。",
+              "en": "Record transaction fees on the transaction row. Use a separate SETTLEMENT_FEE row for a standalone settlement fee and provide the net settlement amount and settlement currency."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fields",
+      "title": {
+        "zh": "交易与结算字段",
+        "en": "Transaction and settlement fields"
+      },
+      "table": {
+        "headers": [
+          {
+            "zh": "字段",
+            "en": "Field"
+          },
+          {
+            "zh": "类型",
+            "en": "Type"
+          },
+          {
+            "zh": "必填性",
+            "en": "Requirement"
+          },
+          {
+            "zh": "填写规则",
+            "en": "Population rule"
+          }
+        ],
+        "rows": [
+          [
+            "settlementBatchId",
+            "String (64)",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "与结算汇总文件和文件名使用同一批次号。收单机构未分配时由 APO 生成。",
+              "en": "Use the same batch ID in the detail file, summary file and filename. APO generates this ID if the acquirer does not assign one."
+            }
+          ],
+          [
+            "customerId",
+            "String (64)",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "收单机构分配给商户的唯一标识。",
+              "en": "Unique merchant ID assigned by the acquirer."
+            }
+          ],
+          [
+            "acquirer",
+            "String (64)",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "为商户处理交易和结算资金的收单机构名称。",
+              "en": "Name of the acquirer that processes and settles the merchant’s transactions."
+            }
+          ],
+          [
+            "acquirerReferenceNo",
+            "String (64)",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "由 Antom 以外的收单机构结算时，填写该机构分配的交易流水号。",
+              "en": "For settlement by an acquirer other than Antom, enter the unique transaction reference that acquirer assigned."
+            }
+          ],
+          [
+            "transactionRequestId",
+            "String (64)",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "iPay 交易请求号。支付取 paymentRequestId，退款取 refundRequestId。DISPUTE 留空。",
+              "en": "iPay request ID. Use paymentRequestId for a payment or refundRequestId for a refund. Leave blank for DISPUTE."
+            }
+          ],
+          [
+            "originalTransactionRequestId",
+            "String (64)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "REFUND、CANCEL、CAPTURE 填原支付请求号，其他类型留空。",
+              "en": "Original payment request ID for REFUND, CANCEL and CAPTURE. Leave blank for other types."
+            }
+          ],
+          [
+            "acquirerPaymentMethodType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "与原支付或授权请求的 paymentMethodType 一致。",
+              "en": "Use paymentMethodType from the original payment or authorization request."
+            }
+          ],
+          [
+            "transactionType",
+            "String",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "取本规范「交易类型」表中的值。",
+              "en": "Use a value from the transaction types table."
+            }
+          ],
+          [
+            "acquirerTransactionType",
+            "String",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "收单机构记录的原始交易类型。",
+              "en": "Original transaction type recorded by the acquirer."
+            }
+          ],
+          [
+            "paymentTime",
+            "String (64)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "交易达到成功或失败终态的时间。使用带时区偏移的 ISO 8601 格式 YYYY-MM-DDTHH:MM:SS+hh:mm。",
+              "en": "Time the transaction reached its final success or failure state. Use ISO 8601 with an offset, YYYY-MM-DDTHH:MM:SS+hh:mm."
+            }
+          ],
+          [
+            "settlementTime",
+            "String (64)",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "收单机构的结算时间。使用 ISO 8601 格式 YYYY-MM-DDTHH:MM:SS+00:00，固定 UTC。",
+              "en": "Time the acquirer settled the funds. Use ISO 8601 in UTC, YYYY-MM-DDTHH:MM:SS+00:00."
+            }
+          ],
+          [
+            "transactionAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "以交易币种主单位表示的交易金额。独立费用行可留空。",
+              "en": "Transaction amount in major currency units. May be blank for a standalone fee."
+            }
+          ],
+          [
+            "transactionCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "交易金额的 ISO 4217 三字母币种代码。独立费用行可留空。",
+              "en": "Three-letter ISO 4217 transaction currency. May be blank for a standalone fee."
+            }
+          ],
+          [
+            "settlementAmountValue",
+            "String (16)",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "以结算币种主单位表示的净结算额，已计入适用费用。",
+              "en": "Net settlement amount in major units of the settlement currency, including applicable fees."
+            }
+          ],
+          [
+            "settlementCurrency",
+            "String (3)",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "净结算额的 ISO 4217 三字母币种代码，与文件名币种一致。",
+              "en": "Three-letter ISO 4217 currency of the net settlement amount. It matches the currency in the filename."
+            }
+          ],
+          [
+            "quoteCurrencyPair",
+            "String (16)",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "按外汇合作机构的报价顺序，用斜线连接两个 ISO 4217 币种代码，如 USD/IDR。交易与结算同币种时留空。",
+              "en": "Two ISO 4217 codes separated by a slash in the FX partner’s quotation order, e.g. USD/IDR. Leave blank for same-currency settlement."
+            }
+          ],
+          [
+            "quotePrice",
+            "Decimal (20)",
+            {
+              "zh": "必填",
+              "en": "Required"
+            },
+            {
+              "zh": "quoteCurrencyPair 对应的报价汇率。交易与结算同币种时留空。",
+              "en": "Exchange rate for quoteCurrencyPair. Leave blank when the transaction and settlement currencies match."
+            }
+          ],
+          [
+            "cardBrand",
+            "String (256)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "paymentMethodType 为 CARD 时，取原支付或授权请求中的 cardBrand。",
+              "en": "For paymentMethodType CARD, use cardBrand from the original payment or authorization request."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fees",
+      "paragraphs": [
+        {
+          "zh": "字段表将 collateralFeeAmountValue 称为预留金、reserveFeeAmountValue 称为保证金，而交易类型使用 COLLATERAL_* 表示保证金、RESERVE_* 表示预留金。需要关联两者时，请先与结算对接方确认科目。",
+          "en": "The field table describes collateralFeeAmountValue as a reserve fund and reserveFeeAmountValue as margin. The transaction types use COLLATERAL_* for collateral and RESERVE_* for reserves. Confirm the accounting correspondence with the settlement team when mapping these fields to transaction types."
+        }
+      ],
+      "title": {
+        "zh": "费用字段",
+        "en": "Fee fields"
+      },
+      "table": {
+        "headers": [
+          {
+            "zh": "字段",
+            "en": "Field"
+          },
+          {
+            "zh": "类型",
+            "en": "Type"
+          },
+          {
+            "zh": "必填性",
+            "en": "Requirement"
+          },
+          {
+            "zh": "填写规则",
+            "en": "Population rule"
+          }
+        ],
+        "rows": [
+          [
+            "schemeFeeAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "卡组织费用，以币种主单位表示。适用于 CARD 的 Interchange++ 计价。明细精确到 8 位小数，汇总按银行家舍入法保留 2 位小数。",
+              "en": "Card scheme fee in major currency units. Applies to CARD with Interchange++ pricing. Use eight decimal places in detail reports and round half to even to two decimal places in summary reports."
+            }
+          ],
+          [
+            "schemeFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "schemeFeeAmountValue 对应的币种。适用于 CARD 的 Interchange++ 计价。",
+              "en": "Currency of schemeFeeAmountValue. Applies to CARD with Interchange++ pricing."
+            }
+          ],
+          [
+            "originalSchemeFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "commissionFeeAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "Blended 计价下的总收单费，以币种主单位表示。",
+              "en": "Total acquiring fee under blended pricing, in major currency units."
+            }
+          ],
+          [
+            "commissionFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "commissionFeeAmountValue 对应的 ISO 4217 三字母币种代码。",
+              "en": "Three-letter ISO 4217 currency of commissionFeeAmountValue."
+            }
+          ],
+          [
+            "originalCommissionFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "interchangeFeeAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "发卡行收取的交换费，以币种主单位表示。适用于 CARD 的 Interchange++ 计价。明细精确到 8 位小数，汇总按银行家舍入法保留 2 位小数。",
+              "en": "Interchange fee charged by the issuer, in major currency units. Applies to CARD with Interchange++ pricing. Use eight decimal places in detail reports and round half to even to two decimal places in summary reports."
+            }
+          ],
+          [
+            "interchangeFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "interchangeFeeAmountValue 对应的币种。适用于 CARD 的 Interchange++ 计价。",
+              "en": "Currency of interchangeFeeAmountValue. Applies to CARD with Interchange++ pricing."
+            }
+          ],
+          [
+            "originalInterchangeFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "markupFeeAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "收单机构加价费用，以币种主单位表示。适用于 CARD 的 Interchange++ 计价。",
+              "en": "Acquirer markup in major currency units. Applies to CARD with Interchange++ pricing."
+            }
+          ],
+          [
+            "markupFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "markupFeeAmountValue 对应的币种。适用于 CARD 的 Interchange++ 计价。",
+              "en": "Currency of markupFeeAmountValue. Applies to CARD with Interchange++ pricing."
+            }
+          ],
+          [
+            "originalMarkupFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "withholdingTaxFeeAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "付款方按当地税率从交易金额中代扣并向税务机关缴纳的税额。",
+              "en": "Tax withheld from the transaction by the payer and remitted to the tax authority under local rules."
+            }
+          ],
+          [
+            "withholdingTaxFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "withholdingTaxFeeAmountValue 对应的 ISO 4217 三字母币种代码。",
+              "en": "Three-letter ISO 4217 currency of withholdingTaxFeeAmountValue."
+            }
+          ],
+          [
+            "originalWithholdingTaxFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "refundFeeAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "收单机构收取的退款费用，以币种主单位表示。REFUND 交易可能有值。",
+              "en": "Acquirer refund fee in major currency units. May be present for REFUND."
+            }
+          ],
+          [
+            "refundFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "refundFeeAmountValue 对应的币种。REFUND 交易可能有值。",
+              "en": "Currency of refundFeeAmountValue. May be present for REFUND."
+            }
+          ],
+          [
+            "originalRefundFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "disputeHandlingFee",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "收单机构向商户收取的拒付处理费，以币种主单位表示。",
+              "en": "Chargeback processing fee the acquirer charges the merchant, in major currency units."
+            }
+          ],
+          [
+            "disputeHandlingFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "disputeHandlingFee 对应的 ISO 4217 三字母币种代码。",
+              "en": "Three-letter ISO 4217 currency of disputeHandlingFee."
+            }
+          ],
+          [
+            "originalDisputeHandlingFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "disputeReverseFee",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "收单机构向商户收取的拒付反转处理费，以币种主单位表示。",
+              "en": "Chargeback reversal fee the acquirer charges the merchant, in major currency units."
+            }
+          ],
+          [
+            "disputeReverseFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "disputeReverseFee 对应的 ISO 4217 三字母币种代码。",
+              "en": "Three-letter ISO 4217 currency of disputeReverseFee."
+            }
+          ],
+          [
+            "originalDisputeReverseFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "taxFeeAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "以币种主单位表示的税费。恒生收单的取值可能有差异，参照该机构的收单规范。",
+              "en": "Tax in major currency units. Values may differ for Hang Seng. Consult its acquiring documentation."
+            }
+          ],
+          [
+            "taxFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "taxFeeAmountValue 对应的 ISO 4217 三字母币种代码。",
+              "en": "Three-letter ISO 4217 currency of taxFeeAmountValue."
+            }
+          ],
+          [
+            "originalTaxFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "serviceCollectingFeeAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "以币种主单位表示的 CPS 费。",
+              "en": "CPS fee in major currency units."
+            }
+          ],
+          [
+            "serviceCollectingFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "serviceCollectingFeeAmountValue 对应的 ISO 4217 三字母币种代码。",
+              "en": "Three-letter ISO 4217 currency of serviceCollectingFeeAmountValue."
+            }
+          ],
+          [
+            "originalServiceCollectingFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "collateralFeeAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "字段表定义为预留金，以币种主单位表示。",
+              "en": "Reserve funds, as defined in the field table, in major currency units."
+            }
+          ],
+          [
+            "collateralFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "collateralFeeAmountValue 对应的 ISO 4217 三字母币种代码。",
+              "en": "Three-letter ISO 4217 currency of collateralFeeAmountValue."
+            }
+          ],
+          [
+            "originalCollateralFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "reserveFeeAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "字段表定义为保证金，以币种主单位表示。",
+              "en": "Margin, as defined in the field table, in major currency units."
+            }
+          ],
+          [
+            "reserveFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "reserveFeeAmountValue 对应的 ISO 4217 三字母币种代码。",
+              "en": "Three-letter ISO 4217 currency of reserveFeeAmountValue."
+            }
+          ],
+          [
+            "originalReserveFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ],
+          [
+            "othersFeeAmountValue",
+            "String (16)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "以币种主单位表示的其他费用。",
+              "en": "Other fees in major currency units."
+            }
+          ],
+          [
+            "othersFeeCurrency",
+            "String (3)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "othersFeeAmountValue 对应的 ISO 4217 三字母币种代码。",
+              "en": "Three-letter ISO 4217 currency of othersFeeAmountValue."
+            }
+          ],
+          [
+            "originalOthersFeeType",
+            "String (32)",
+            {
+              "zh": "可选",
+              "en": "Optional"
+            },
+            {
+              "zh": "规范未列出此类型的取值。",
+              "en": "The guide does not specify values for this fee type."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "extensions",
+      "title": {
+        "zh": "扩展字段",
+        "en": "Extension fields"
+      },
+      "table": {
+        "headers": [
+          {
+            "zh": "字段",
+            "en": "Field"
+          },
+          {
+            "zh": "类型",
+            "en": "Type"
+          },
+          {
+            "zh": "必填性",
+            "en": "Requirement"
+          },
+          {
+            "zh": "填写规则",
+            "en": "Population rule"
+          }
+        ],
+        "rows": [
+          [
+            "ext1",
+            {
+              "zh": "未说明",
+              "en": "Unspecified"
+            },
+            {
+              "zh": "未说明",
+              "en": "Unspecified"
+            },
+            {
+              "zh": "规范仅列出字段名。",
+              "en": "Only the header name is specified."
+            }
+          ],
+          [
+            "ext2",
+            {
+              "zh": "未说明",
+              "en": "Unspecified"
+            },
+            {
+              "zh": "未说明",
+              "en": "Unspecified"
+            },
+            {
+              "zh": "规范仅列出字段名。",
+              "en": "Only the header name is specified."
+            }
+          ],
+          [
+            "ext3",
+            {
+              "zh": "未说明",
+              "en": "Unspecified"
+            },
+            {
+              "zh": "未说明",
+              "en": "Unspecified"
+            },
+            {
+              "zh": "规范仅列出字段名。",
+              "en": "Only the header name is specified."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transaction-types",
+      "title": {
+        "zh": "交易类型",
+        "en": "Transaction types"
+      },
+      "table": {
+        "headers": [
+          {
+            "zh": "取值",
+            "en": "Value"
+          },
+          {
+            "zh": "含义",
+            "en": "Meaning"
+          }
+        ],
+        "rows": [
+          [
+            "PAYMENT",
+            {
+              "zh": "支付。",
+              "en": "Payment."
+            }
+          ],
+          [
+            "REFUND",
+            {
+              "zh": "退款。",
+              "en": "Refund."
+            }
+          ],
+          [
+            "CANCEL",
+            {
+              "zh": "取消交易。",
+              "en": "Transaction cancellation."
+            }
+          ],
+          [
+            "AUTHORIZATION",
+            {
+              "zh": "卡支付预授权。该操作不结算交易本金，但可能产生费用。",
+              "en": "Card preauthorization. The principal does not settle at this stage. Fees can apply."
+            }
+          ],
+          [
+            "CAPTURE",
+            {
+              "zh": "卡支付授权后请款。",
+              "en": "Capture after card authorization."
+            }
+          ],
+          [
+            "VOID",
+            {
+              "zh": "解除卡支付预授权。",
+              "en": "Release of a card preauthorization."
+            }
+          ],
+          [
+            "DISPUTE",
+            {
+              "zh": "拒付。",
+              "en": "Chargeback."
+            }
+          ],
+          [
+            "REFUND_REVERSAL",
+            {
+              "zh": "支付方式无法处理退款时，退款失败，资金退回账户。",
+              "en": "Funds returned to the account after the payment method could not process a refund."
+            }
+          ],
+          [
+            "DISPUTE_REVERSAL",
+            {
+              "zh": "抗辩成功，拒付反转。",
+              "en": "Chargeback reversed following a successful defense."
+            }
+          ],
+          [
+            "COLLATERAL_WITHHOLDING",
+            {
+              "zh": "保证金留存。",
+              "en": "Collateral withheld."
+            }
+          ],
+          [
+            "RESERVE_WITHHOLDING",
+            {
+              "zh": "预留金留存。",
+              "en": "Reserve withheld."
+            }
+          ],
+          [
+            "RESERVE_RELEASE",
+            {
+              "zh": "预留金释放。",
+              "en": "Reserve released."
+            }
+          ],
+          [
+            "COLLATERAL_RELEASE",
+            {
+              "zh": "保证金释放。",
+              "en": "Collateral released."
+            }
+          ],
+          [
+            "SETTLEMENT_FEE",
+            {
+              "zh": "收单机构收取的独立结算手续费。此项单独成行，费用通过 settlementAmountValue 和 settlementCurrency 表示。",
+              "en": "Standalone settlement fee charged by the acquirer. Record it on its own row using settlementAmountValue and settlementCurrency."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "standard-example",
+      "title": {
+        "zh": "示例 · 支付与退款",
+        "en": "Example · Payment and refund"
+      },
+      "paragraphs": [
+        {
+          "zh": "模拟账单 settlement_detail_USD_BATCH001_20260313.csv。支付 100.00 USD，扣费 1.00 USD 后净额为 +99.00 USD。部分退款 20.00 USD，另扣退款费 0.20 USD，净额为 -20.20 USD。退款通过 originalTransactionRequestId 关联原支付 PAY001。",
+          "en": "Synthetic file settlement_detail_USD_BATCH001_20260313.csv. A USD 100.00 payment settles at +99.00 after a 1.00 fee. A partial refund of USD 20.00 settles at -20.20 after a 0.20 refund fee. The refund references PAY001 in originalTransactionRequestId."
+        }
+      ],
+      "example": "settlementBatchId,customerId,acquirer,acquirerReferenceNo,transactionRequestId,originalTransactionRequestId,acquirerPaymentMethodType,transactionType,acquirerTransactionType,paymentTime,settlementTime,transactionAmountValue,transactionCurrency,settlementAmountValue,settlementCurrency,quoteCurrencyPair,quotePrice,cardBrand,schemeFeeAmountValue,schemeFeeCurrency,originalSchemeFeeType,commissionFeeAmountValue,commissionFeeCurrency,originalCommissionFeeType,interchangeFeeAmountValue,interchangeFeeCurrency,originalInterchangeFeeType,markupFeeAmountValue,markupFeeCurrency,originalMarkupFeeType,withholdingTaxFeeAmountValue,withholdingTaxFeeCurrency,originalWithholdingTaxFeeType,refundFeeAmountValue,refundFeeCurrency,originalRefundFeeType,disputeHandlingFee,disputeHandlingFeeCurrency,originalDisputeHandlingFeeType,disputeReverseFee,disputeReverseFeeCurrency,originalDisputeReverseFeeType,taxFeeAmountValue,taxFeeCurrency,originalTaxFeeType,serviceCollectingFeeAmountValue,serviceCollectingFeeCurrency,originalServiceCollectingFeeType,collateralFeeAmountValue,collateralFeeCurrency,originalCollateralFeeType,reserveFeeAmountValue,reserveFeeCurrency,originalReserveFeeType,othersFeeAmountValue,othersFeeCurrency,originalOthersFeeType,ext1,ext2,ext3\nBATCH001,MERCHANT001,EXAMPLE_ACQUIRER,ACQ-P001,PAY001,,CARD,PAYMENT,SALE,2026-03-12T16:00:00+08:00,2026-03-13T09:00:00+00:00,+100.00,USD,+99.00,USD,,,VISA,,,,-1.00,USD,BLENDED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\nBATCH001,MERCHANT001,EXAMPLE_ACQUIRER,ACQ-R001,REF001,PAY001,CARD,REFUND,REFUND,2026-03-12T17:00:00+08:00,2026-03-13T09:00:00+00:00,-20.00,USD,-20.20,USD,,,VISA,,,,,,,,,,,,,,,,-0.20,USD,REFUND_FEE,,,,,,,,,,,,,,,,,,,,,,,,\n<END>,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    },
+    {
+      "id": "empty-example",
+      "title": {
+        "zh": "示例 · 当日无交易",
+        "en": "Example · No transactions"
+      },
+      "paragraphs": [
+        {
+          "zh": "保留相同的表头，下一行写 <END>。",
+          "en": "Keep the same header and write <END> on the next line."
+        }
+      ],
+      "example": "settlementBatchId,customerId,acquirer,acquirerReferenceNo,transactionRequestId,originalTransactionRequestId,acquirerPaymentMethodType,transactionType,acquirerTransactionType,paymentTime,settlementTime,transactionAmountValue,transactionCurrency,settlementAmountValue,settlementCurrency,quoteCurrencyPair,quotePrice,cardBrand,schemeFeeAmountValue,schemeFeeCurrency,originalSchemeFeeType,commissionFeeAmountValue,commissionFeeCurrency,originalCommissionFeeType,interchangeFeeAmountValue,interchangeFeeCurrency,originalInterchangeFeeType,markupFeeAmountValue,markupFeeCurrency,originalMarkupFeeType,withholdingTaxFeeAmountValue,withholdingTaxFeeCurrency,originalWithholdingTaxFeeType,refundFeeAmountValue,refundFeeCurrency,originalRefundFeeType,disputeHandlingFee,disputeHandlingFeeCurrency,originalDisputeHandlingFeeType,disputeReverseFee,disputeReverseFeeCurrency,originalDisputeReverseFeeType,taxFeeAmountValue,taxFeeCurrency,originalTaxFeeType,serviceCollectingFeeAmountValue,serviceCollectingFeeCurrency,originalServiceCollectingFeeType,collateralFeeAmountValue,collateralFeeCurrency,originalCollateralFeeType,reserveFeeAmountValue,reserveFeeCurrency,originalReserveFeeType,othersFeeAmountValue,othersFeeCurrency,originalOthersFeeType,ext1,ext2,ext3\n<END>,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    }
+  ]
+}

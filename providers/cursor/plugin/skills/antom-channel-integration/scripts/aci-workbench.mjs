@@ -32,9 +32,9 @@ const STATIC_ROOT = path.join(SKILL_ROOT, 'assets/workbench');
 const CLI_ROOT = path.join(SKILL_ROOT, 'scripts/aci-cli');
 const CLI_JAR = path.join(CLI_ROOT, 'aci-cli.jar');
 const javaCommand = process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin/java') : 'java';
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json; charset=utf-8' };
 async function publicAssets() {
-  const files = new Set(['index.html']);
+  const files = new Set(['index.html', 'billing-format.json']);
   for (const [dir, extensions] of [['', ['.css', '.mjs']], ['fonts', ['.woff2']], ['brand', ['.svg']]]) {
     const entries = await readdir(path.join(STATIC_ROOT, dir), {withFileTypes:true});
     for (const entry of entries) {
