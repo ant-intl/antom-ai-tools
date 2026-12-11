@@ -20,6 +20,8 @@ export const messages = {
   '渠道集成':'Channel integration','帮助与文档':'Help and documentation','文档中心':'Documentation','使用说明':'User guide',
   '工作台导航':'Workbench navigation','渠道集成流程':'Integration projects','新建流程':'Create integration project','新建':'New',
   '集成文档':'Integration reference','字段契约':'Field contracts','本地工作空间':'Local workspace',
+  '账单格式规范':'Settlement file format','正在加载账单格式规范':'Loading the settlement file format…',
+  '账单规范目录':'Specification contents','CSV 示例':'CSV example',
   '返回流程':'Back to project','返回当前流程':'Back to project','导出项目':'Export project','正在打开渠道集成流程':'Opening integration project…',
   '界面语言':'Interface language','关闭':'Close','已复制':'Copied.','复制失败，请手动复制':'Could not copy. Select and copy the text manually.',
   '复制 Prompt':'Copy prompt','手动复制 Prompt':'Copy prompt manually','请重新启动本地工作台，然后选择桌面应用。':'Restart the local workbench, then select a desktop app.',

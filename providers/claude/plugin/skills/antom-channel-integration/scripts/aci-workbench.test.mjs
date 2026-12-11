@@ -2004,6 +2004,19 @@ test('bundled field contracts and their renderer are available on the local work
   });
 });
 
+test('the local workbench serves the bundled reconciliation file specification', async () => {
+  await withServer(async ({request}) => {
+    const response = await request('/billing-format.json');
+    assert.match(response.headers.get('content-type'), /application\/json/);
+    const {sections} = await jsonResponse(response);
+    const fields = sections.filter(section => ['fields', 'fees', 'extensions'].includes(section.id)).flatMap(section => section.table.rows);
+    assert.equal(new Set(fields.map(row => row[0])).size, 60);
+    assert.ok(sections.some(section => section.id === 'empty-example' && section.example));
+    assert.equal((await request('/billing-format.mjs')).status, 200);
+    assert.equal((await request('/project.json')).status, 404);
+  });
+});
+
 test('Chrome may navigate to the local entry page without allowing cross-site API access', async () => {
   await withServer(async ({ origin }) => {
     // Node fetch overwrites Sec-Fetch-Mode with "cors"; use raw HTTP to

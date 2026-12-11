@@ -272,6 +272,15 @@ code, pre, .mono { font-family: var(--font-mono); }
 .contract-table th { padding: 8px 10px; background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--border); }
 .contract-table td { padding: 10px; vertical-align: top; color: var(--ink); border-top: 1px solid var(--border); overflow-wrap: anywhere; }
 .contract-table tbody tr:first-child td { border-top: 0; }
+.billing-reference .contract-nav { top: calc(var(--header-height) + 8px); display: block; }
+.billing-reference .contract-nav-button { padding-left: 12px; }
+.billing-reference .contract-main > :is(p, .contract-table-wrap, pre) { margin-top: 14px; }
+.billing-reference .contract-main > h2 { scroll-margin-top: calc(var(--header-height) + 12px); }
+.billing-table td { white-space: pre-line; }
+.billing-table td:first-child { color: var(--ink); font-weight: 600; }
+.billing-table td:first-child code { white-space: nowrap; }
+.billing-example { max-width: 100%; padding: 12px 16px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--soft); line-height: 1.65; }
+.billing-example code { white-space: pre; overflow-wrap: normal; }
 .contract-field-table { table-layout: fixed; }
 .contract-field-table th:first-child { width: 27%; }
 .contract-field-table th:nth-child(2) { width: 21%; }

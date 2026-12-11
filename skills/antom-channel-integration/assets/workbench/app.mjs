@@ -1,5 +1,6 @@
 import {getLocale, setLocale, t, msg, translateError} from './i18n.mjs';
 import { renderContracts } from './contracts.mjs';
+import { renderBillingFormat } from './billing-format.mjs';
 import { formatDeliveryActivity, formatDeliveryError } from './i18n-delivery.mjs';
 import { readReviewReceipt } from './review-receipt.mjs';
 import { createDeliveryInformation, deliverySdkIssue, deliveryProposalPrompt, missingInterfaceSections, planDeliverySupplement, DELIVERY_ADAPTER_FIELDS, DELIVERY_INFORMATION_FIELDS, DELIVERY_TABLES } from './delivery.mjs';
@@ -39,10 +40,12 @@ let projectList = [];
 let selectedProjectId = '';
 let selectionVersion = 0;
 let switchingProject = false;
-let activeView = location.hash.startsWith('#contracts') ? 'contracts' : 'workflow';
-let contractsData;
-let contractsRequest;
-let contractsError = '';
+const references = new Map([
+  ['contracts', {title:'字段契约', icon:'book', endpoint:'/api/contracts', loading:'正在加载字段契约'}],
+  ['billing', {title:'账单格式规范', icon:'document', endpoint:'/billing-format.json', loading:'正在加载账单格式规范'}],
+]);
+let activeView = references.has(location.hash.slice(1)) ? location.hash.slice(1) : 'workflow';
+let billingSection = activeView === 'billing' ? new URL(location.href).searchParams.get('section') || '' : '';
 function readContractRoute(url) {
   const get = key => url.searchParams.get(key) || '';
   return {method:get('method') || 'pay', model:get('model'), path:get('field'), section:get('section'),
@@ -231,11 +234,11 @@ function updateLocation(mode='replaceState') {
   const url=new URL(location.href);
   if(selectedProjectId) url.searchParams.set('project',selectedProjectId);
   const {method,model,path:field,section,target,group,query:q} = contractRoute;
-  const contractParams = activeView==='contracts' ? {method,model,field,section,target,group,q} : {};
+  const contractParams = activeView==='contracts' ? {method,model,field,section,target,group,q} : {section:activeView==='billing' && billingSection};
   for(const key of ['method','model','field','section','target','group','q']) {
     if(contractParams[key]) url.searchParams.set(key,contractParams[key]); else url.searchParams.delete(key);
   }
-  url.hash=activeView==='contracts'?'contracts':stages[activeStage].key;
+  url.hash=references.has(activeView)?activeView:stages[activeStage].key;
   if (url.href!==location.href) history[mode](null,'',url);
 }
 
@@ -282,31 +285,34 @@ function resetProjectDrafts(){editingUatRange=false;if(polling){clearTimeout(pol
 async function switchProject(id,{stage,preserveView=false,historyMode='pushState'}={}){if(busy||!projectList.some(item=>item.id===id))return;closeWorkItemDialog();saveProjectDraft();const previousId=selectedProjectId,previousState=state,previousStage=activeStage,previousView=activeView;const version=++selectionVersion;busy=true;switchingProject=true;resetProjectDrafts();selectedProjectId=id;activeStage=stage??projectDrafts.get(id)?.stage??0;if(!preserveView)activeView='workflow';render();try{const result=await requestApi(projectUrl('/api/state',id));if(version!==selectionVersion)return;applyState(result,{resetScope:true});restoreProjectDraft(id);updateLocation(historyMode);return true;}catch(error){if(version===selectionVersion){selectedProjectId=previousId;activeStage=previousStage;activeView=previousView;applyState(previousState,{resetScope:true});restoreProjectDraft(previousId);updateLocation();toast(error.message,true);}}finally{if(version===selectionVersion){busy=false;switchingProject=false;render();}}}
 
 async function newProject(){if(busy)return;captureDraft();busy=true;render();try{const result=await requestApi('/api/projects',{});projectList=result.projects;busy=false;if(await switchProject(result.projectId))toast('已新建渠道集成流程');}catch(error){busy=false;toast(error.message,true);render();}}
-async function loadContracts(retry=false){
-  if (contractsData || (contractsError && !retry)) return;
-  if (!contractsRequest) {
-    contractsError = '';
-    contractsRequest = requestApi('/api/contracts')
-      .then(data => { contractsData = data; })
-      .catch(error => { contractsError = error.message; })
-      .finally(() => { contractsRequest = undefined; render(); });
+async function loadReference(key) {
+  const ref = references.get(key);
+  if (ref.data) return;
+  if (!ref.request) {
+    ref.error = '';
+    ref.request = requestApi(ref.endpoint)
+      .then(data => { ref.data = data; })
+      .catch(error => { ref.error = error.message; })
+      .finally(() => { ref.request = undefined; if (activeView === key) render(); });
   }
-  return contractsRequest;
+  return ref.request;
 }
-async function showContracts(historyMode='pushState'){
-  const entering=activeView!=='contracts';
+async function showReference(key,historyMode='pushState'){
+  const entering=activeView!==key;
   closeWorkItemDialog();
-  captureDraft();
-  activeView='contracts';
+  if(activeView === 'workflow') captureDraft();
+  activeView=key;
   updateLocation(historyMode);
   render();
   if(entering)window.scrollTo({top:0,behavior:'instant'});
-  await loadContracts(true);
-  if(activeView !== 'contracts') return;
-  revealContractNavigation();
-  if (contractRoute.query) app.querySelector('[data-contract-search]')?.focus({preventScroll:true});
-  else if (contractRoute.target || !entering) focusContractContent();
-  else app.querySelector('#main-content')?.focus({preventScroll:true});
+  await loadReference(key);
+  if(activeView !== key) return;
+  if(key === 'contracts') {
+    revealContractNavigation();
+    if (contractRoute.query) { app.querySelector('[data-contract-search]')?.focus({preventScroll:true}); return; }
+    if (contractRoute.target || !entering) { focusContractContent(); return; }
+  }
+  app.querySelector('#main-content')?.focus({preventScroll:true});
 }
 
 function openContract({method=contractRoute.method,model='',path='',section='',target='',group=''}={}) {
@@ -568,9 +574,14 @@ function render({preserveCredentials=false}={}){
   const previousSigning=preserveCredentials&&app.querySelector('[data-signing-scope]');
   const scope = project().scope || {};
   const title = scope.displayName || scope.institutionCode || t('新渠道集成');
-  const isContracts = activeView === 'contracts';
-  const workflow = isContracts || switchingProject ? '' : renderWorkflow();
-  const contracts=!isContracts?'':contractsData?renderContracts(contractsData,{...contractRoute,expanded:contractExpanded,limit:contractLimit,openGroups}):contractsError?`<div class="notice warning"><p>${esc(translateError(contractsError))}</p></div><div class="spacer-16"></div>${btn('重新加载','reload-contracts','refresh','','secondary')}`:`<div class="contracts-loading"><span class="spinner"></span><p>${t('正在加载字段契约')}</p></div>`;
+  const ref = references.get(activeView);
+  let content;
+  if (switchingProject) content = `<div class="contracts-loading"><span class="spinner"></span><p>${t('正在打开渠道集成流程')}</p></div>`;
+  else if (!ref) content = renderWorkflow();
+  else if (ref.error) content = `<div class="notice warning"><p>${esc(translateError(ref.error))}</p></div>${btn('重新加载','reload-reference','refresh','','secondary')}`;
+  else if (!ref.data) content = `<div class="contracts-loading"><span class="spinner"></span><p>${t(ref.loading)}</p></div>`;
+  else if (activeView === 'billing') content = renderBillingFormat(ref.data, billingSection);
+  else content = renderContracts(ref.data,{...contractRoute,expanded:contractExpanded,limit:contractLimit,openGroups});
   app.innerHTML=`
     <header class="global-header">
       <a class="brand" href="#scope" aria-label="${t('Antom 渠道集成')}"><img class="brand-logo" src="/brand/antom-logo.svg" alt="Antom" width="119" height="26"><span class="product-name">${t('渠道集成')}</span></a>
@@ -580,14 +591,14 @@ function render({preserveCredentials=false}={}){
       <div class="sidebar-body"><div class="project-nav-heading"><h2>${t('渠道集成流程')} <span data-project-count>${projectList.length}</span></h2>
         <button type="button" class="new-project-button" data-action="new-project" aria-label="${t('新建流程')}" ${busy?'disabled':''}>${icon('plus')}${t('新建')}</button></div>
         <nav class="side-nav project-nav" aria-label="${t('渠道集成流程')}">${projectNavItems()}</nav>
-        <div class="reference-nav"><p class="nav-label">${t('集成文档')}</p><nav class="side-nav" aria-label="${t('集成文档')}"><button type="button" data-action="contracts" class="${isContracts?'active':''}" ${busy?'disabled':''} ${isContracts?'aria-current="page"':''}>${icon('book')}<span>${t('字段契约')}</span></button></nav></div>
+        <div class="reference-nav"><p class="nav-label">${t('集成文档')}</p><nav class="side-nav" aria-label="${t('集成文档')}">${[...references].map(([key,item]) => `<button type="button" data-action="${key}" class="${key===activeView?'active':''}" ${busy?'disabled':''} ${key===activeView?'aria-current="page"':''}>${icon(item.icon)}<span>${t(item.title)}</span></button>`).join('')}</nav></div>
       </div><div class="sidebar-context">${icon('monitor')}${t('本地工作空间')}</div>
     </aside>
     <div class="app-shell">
-      <div class="mobile-workspace-nav"><label class="visually-hidden" for="project-switcher">${t('渠道集成流程')}</label><select id="project-switcher" ${busy?'disabled':''}>${projectOptions()}</select><button type="button" class="btn btn-secondary btn-small" data-action="new-project" ${busy?'disabled':''}>${icon('plus')}${t('新建')}</button><button type="button" class="btn btn-secondary btn-small" data-action="${isContracts?'return-workflow':'contracts'}" ${busy?'disabled':''}>${t(isContracts?'返回流程':'字段契约')}</button></div>
-      <main class="main ${isContracts?'contracts-page':''}" id="main-content" tabindex="-1">
-        <div class="page-intro"><div><h1>${esc(isContracts?t('字段契约'):title)}</h1></div><div class="intro-actions">${isContracts?btn('返回当前流程','return-workflow','back','','secondary'):btn('导出项目','export-project','download','','secondary')}</div></div>
-        ${switchingProject?`<div class="contracts-loading"><span class="spinner"></span><p>${t('正在打开渠道集成流程')}</p></div>`:isContracts?contracts:workflow}
+      <div class="mobile-workspace-nav"><label class="visually-hidden" for="project-switcher">${t('渠道集成流程')}</label><select id="project-switcher" ${busy?'disabled':''}>${projectOptions()}</select><button type="button" class="btn btn-secondary btn-small" data-action="new-project" ${busy?'disabled':''}>${icon('plus')}${t('新建')}</button>${[...references].filter(([key])=>key!==activeView).map(([key,item])=>btn(item.title,key,item.icon,'','secondary')).join('')}</div>
+      <main class="main ${ref?'contracts-page':''}" id="main-content" tabindex="-1">
+        <div class="page-intro"><div><h1>${esc(ref?t(ref.title):title)}</h1></div><div class="intro-actions">${ref?btn('返回当前流程','return-workflow','back','','secondary'):btn('导出项目','export-project','download','','secondary')}</div></div>
+        ${content}
       </main>
     </div>`;
   if (contractNavScroll) {
@@ -2268,6 +2279,12 @@ app.addEventListener('click',async event=>{
   if(target.disabled)return;
   if(target.dataset.locale){changeLanguage(target.dataset.locale);return;}
   if(target.dataset.projectId){if(busy)return;if(target.dataset.projectId===selectedProjectId)setStage(activeStage);else await switchProject(target.dataset.projectId);return;}
+  if(target.dataset.billingSection && activeView==='billing'){
+    billingSection=target.dataset.billingSection;
+    updateLocation('pushState'); render();
+    app.querySelector('#billing-section-title')?.focus();
+    return;
+  }
   if (target.closest('.contract-browser') && contractControl(target)) return;
   if(target.dataset.stage!==undefined){setStage(Number(target.dataset.stage));return;}
   if(target.dataset.notificationTask){showNotificationEvidence(target.dataset.notificationTask);return;}
@@ -2303,8 +2320,8 @@ app.addEventListener('click',async event=>{
   if(action==='guide'){showGuide();return;}
   if(action==='choose-adapter'){document.getElementById('delivery-adapter-file')?.click();return;}
   if(action==='new-project'){await newProject();return;}
-  if(action==='contracts'){await showContracts();return;}
-  if(action==='reload-contracts'){contractsData=undefined;await loadContracts(true);return;}
+  if(references.has(action)){await showReference(action);return;}
+  if(action==='reload-reference' && references.has(activeView)){await showReference(activeView,'replaceState');return;}
   if(action==='return-workflow'){setStage(activeStage);return;}
   if(action==='new-scenario-run'){await newScenarioRun();return;}
   if(action==='reload-scenario-run'){loadScenarioRun(true);return;}
@@ -2639,17 +2656,20 @@ window.addEventListener('popstate', async () => {
   if (busy) { updateLocation(); return; }
   const url = new URL(location.href);
   const id = url.searchParams.get('project');
-  const contracts = url.hash === '#contracts';
+  const view = url.hash.slice(1);
+  const reference = references.has(view);
   const stage = stageFromHash(url.hash);
-  if (!contracts && stage < 0) return;
+  if (!reference && stage < 0) return;
   if (id && id !== selectedProjectId && projectList.some(item=>item.id===id)) {
-    if (!await switchProject(id,{stage:contracts?undefined:stage,historyMode:'replaceState',preserveView:true})) return;
+    if (!await switchProject(id,{stage:reference?undefined:stage,historyMode:'replaceState',preserveView:true})) return;
   }
-  if (contracts) {
-    contractRoute = readContractRoute(url);
-    contractExpanded = new Set();
-    contractLimit = contractPageSize;
-    await showContracts('replaceState');
+  if (reference) {
+    if (view === 'contracts') {
+      contractRoute = readContractRoute(url);
+      contractExpanded = new Set();
+      contractLimit = contractPageSize;
+    } else billingSection = url.searchParams.get('section') || '';
+    await showReference(view,'replaceState');
   } else setStage(stage,'replaceState');
 });
 async function boot() {
@@ -2660,7 +2680,7 @@ async function boot() {
     selectedProjectId=projectList.some(item=>item.id===requested)?requested:list.defaultProjectId;
     applyState(await requestApi(projectUrl('/api/state')));
     updateLocation(); render(); startProjectListPoll();
-    if(activeView==='contracts') await showContracts('replaceState');
+    if(references.has(activeView)) await showReference(activeView,'replaceState');
   } catch(error) {
     app.innerHTML=`<main class="error-page"><img class="boot-logo" src="/brand/antom-logo.svg" alt="Antom" width="119" height="26">
       <h1>${t('无法连接本地工作台')}</h1><p>${esc(translateError(error.message))}</p>${languageControl()}<button type="button" class="btn btn-primary" id="reconnect">${icon('refresh')}${t('重新连接')}</button></main>`;
