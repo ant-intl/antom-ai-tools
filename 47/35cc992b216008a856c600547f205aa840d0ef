@@ -1,0 +1,38 @@
+README.zh-CN.md
+  s_390012e5647bb1::t_718fd5980aab89 26,38,42
+  s_390012e5647bb1::t_3a81b033ca42d5 29
+  s_390012e5647bb1::t_cb5c6afe845e61 56,60-63
+  s_390012e5647bb1::t_a6b0feddf77ec0 30-36
+  s_390012e5647bb1::t_d9f1efcc581079 28
+  s_390012e5647bb1::t_f26dfbf52003b0 65
+README.md
+  s_390012e5647bb1::t_cb5c6afe845e61 56,60-63
+  s_390012e5647bb1::t_a6b0feddf77ec0 30-36
+  s_390012e5647bb1::t_f26dfbf52003b0 65
+  s_390012e5647bb1::t_718fd5980aab89 26,28,38,42
+  s_390012e5647bb1::t_3a81b033ca42d5 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4735cc992b216008a856c600547f205aa840d0ef",
+  "prompts": {},
+  "sessions": {
+    "s_390012e5647bb1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27334-d7a2-7611-b3fb-7f976f1bbd5e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "yanhong <yanhong.yan@alibaba-inc.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3a81b033ca42d5": 52,
+    "t_718fd5980aab89": 54,
+    "t_a6b0feddf77ec0": 55,
+    "t_cb5c6afe845e61": 49,
+    "t_d9f1efcc581079": 53,
+    "t_f26dfbf52003b0": 56
+  }
+}
