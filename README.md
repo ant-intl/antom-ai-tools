@@ -202,16 +202,16 @@ Antom AI tools help you generate payment integration code, test payments in the 
 
 See the [official Antom AI Tools documentation](https://docs.antom.com/ac/ref/ai-tools?portal_channel=Antom_Website_WeChat_Owned&utm_campaign=product_innovation&utm_content=daiding&utm_medium=article&utm_source=wechat) to find which Antom capabilities each platform supports and how to install the tools.
 
-| Platform | Where to install | Command or installation link |
+| Platform | Installation method | Steps |
 |---|---|---|
-| Codex CLI | Terminal, in order | `codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` |
-| Claude Code | Claude Code session, in order | `/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` |
-| Cursor | Cursor chat | `/add-plugin antom` or [Cursor Marketplace](https://cursor.com/marketplace/antom) |
-| Gemini CLI | Terminal | `gemini extensions install https://github.com/ant-intl/antom-ai-tools` |
-| Antigravity | Terminal at the root of a local checkout | `agy plugin install ./providers/antigravity/plugin` |
-| ChatGPT | Plugin directory, installed separately | [Antom Integration](https://chatgpt.com/plugins/plugins_6a96e1a333088191a3d94d8e5d379c10) · [Antom Reconciliation Expert](https://chatgpt.com/plugins/plugins_6a979109d2ac8191b059c526f9303693) |
-| Qoder | Skill marketplace, installed separately | [Antom CLI](https://qoder.com/marketplace/skill?id=abafa126-8fde-4bde-a2bd-419bd297fe31) · [Payment Integration](https://qoder.com/marketplace/skill?id=b6f6c385-abb1-4be9-b8aa-d0d7a3c78488) · [Reconciliation Expert](https://qoder.com/marketplace/skill?id=cfa3c2f8-5b38-4665-831d-0a3ca8fdac8e) |
-| Agent Plugins 1.0 clients | Client plugin installer | Select [`providers/agent-plugins/plugin`](providers/agent-plugins/plugin/) in `ant-intl/antom-ai-tools` |
+| Cursor | **One command** | Enter `/add-plugin antom` in Cursor chat or install from the [Cursor Marketplace](https://cursor.com/marketplace/antom). |
+| Gemini CLI | **One command** | Run `gemini extensions install https://github.com/ant-intl/antom-ai-tools` in a terminal. |
+| Codex CLI | **Two commands** | In a terminal, add the marketplace and install the Antom plugin in order.<br>`codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` |
+| Claude Code | **Two commands** | Enter these commands in order in a Claude Code session.<br>`/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` |
+| ChatGPT desktop (Work mode or Codex) | **Command and app** | Run `codex plugin marketplace add ant-intl/antom-ai-tools` in a terminal. Restart the desktop app, open the Plugins Directory, choose **Antom AI Tools** as the source, and install **Antom**. |
+| Qoder | **Manual skill installation** | Choose individual skills in the marketplace. [Antom CLI](https://qoder.com/marketplace/skill?id=abafa126-8fde-4bde-a2bd-419bd297fe31) · [Payment Integration](https://qoder.com/marketplace/skill?id=b6f6c385-abb1-4be9-b8aa-d0d7a3c78488) · [Reconciliation Expert](https://qoder.com/marketplace/skill?id=cfa3c2f8-5b38-4665-831d-0a3ca8fdac8e) |
+| Antigravity | **Manual download and local install** | Download a revision that includes the [Antigravity plugin](providers/antigravity/plugin/). From the repository root, run `agy plugin install ./providers/antigravity/plugin`. |
+| Agent Plugins 1.0 clients | **Manual directory selection** | In the client, select repository `ant-intl/antom-ai-tools` and subdirectory [`providers/agent-plugins/plugin`](providers/agent-plugins/plugin/). |
 
 ### Install from GitHub
 
