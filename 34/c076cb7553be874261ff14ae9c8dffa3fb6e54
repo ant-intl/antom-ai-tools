@@ -1,0 +1,24 @@
+README.md
+  s_390012e5647bb1::t_0ef38687452327 205,207-214
+README.zh-CN.md
+  s_390012e5647bb1::t_0ef38687452327 188,190-197
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "34c076cb7553be874261ff14ae9c8dffa3fb6e54",
+  "prompts": {},
+  "sessions": {
+    "s_390012e5647bb1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27334-d7a2-7611-b3fb-7f976f1bbd5e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "yanhong <yanhong.yan@alibaba-inc.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0ef38687452327": 24
+  }
+}
