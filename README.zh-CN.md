@@ -189,12 +189,10 @@ Antom 的 AI 工具可以帮你生成支付接入代码、在沙箱测试支付�
 |---|---|---|
 | Cursor | **一条命令** | 在 Cursor 聊天窗口输入 `/add-plugin antom`，也可从 [Cursor 市场](https://cursor.com/marketplace/antom) 安装。 |
 | Gemini CLI | **一条命令** | 在终端运行 `gemini extensions install https://github.com/ant-intl/antom-ai-tools` |
-| Codex CLI | **两条命令** | 在终端依次添加插件市场、安装 Antom 插件。<br>`codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` |
+| Codex CLI / ChatGPT 桌面端（Codex） | **两条命令** | 在终端依次运行以下命令。桌面端如与 CLI 共用 Codex 配置，重启后在插件目录中确认 **Antom** 已启用。<br>`codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` |
 | Claude Code | **两条命令** | 在 Claude Code 会话中依次输入以下命令。<br>`/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` |
-| ChatGPT 桌面端（工作模式或 Codex） | **命令添加市场，界面安装** | 在终端运行 `codex plugin marketplace add ant-intl/antom-ai-tools`。重启桌面端，打开插件目录，选择 **Antom AI Tools** 来源，安装 **Antom**。 |
-| Qoder | **手动安装单个技能** | 在技能市场按需选择 [Antom CLI](https://qoder.cn/marketplace/skill?id=26d12b83-481d-4988-a7fc-0e9e6c442384) · [支付接入](https://qoder.cn/marketplace/skill?id=82012ef1-e8ac-4ded-965a-95f9dd4ee5e7) · [对账专家](https://qoder.cn/marketplace/skill?id=83b8dd88-6ccf-4d02-87bf-27664242e62d)。 |
 | Antigravity | **手动下载后本地安装** | 将包含 [Antigravity 插件](providers/antigravity/plugin/) 的仓库版本下载到本地，在仓库根目录运行 `agy plugin install ./providers/antigravity/plugin`。 |
-| Agent Plugins 1.0 兼容客户端 | **手动选择插件目录** | 在客户端中指定仓库 `ant-intl/antom-ai-tools` 和子目录 [`providers/agent-plugins/plugin`](providers/agent-plugins/plugin/)。 |
+| 其他兼容 Agent Plugins 1.0 的客户端 | **依客户端而定** | 按客户端支持的命令或界面安装。仓库为 `ant-intl/antom-ai-tools`，插件目录为 [`providers/agent-plugins/plugin`](providers/agent-plugins/plugin/)。 |
 
 ### 从 GitHub 安装
 
