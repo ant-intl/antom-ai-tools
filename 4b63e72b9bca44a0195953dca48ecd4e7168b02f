@@ -1,0 +1,812 @@
+.github/workflows/skills-sync-check.yml
+  h_ece1d2d7cab43f 52-53
+README.md
+  h_ece1d2d7cab43f 212,258-265
+README.zh-CN.md
+  h_ece1d2d7cab43f 195,241-248
+providers/README.md
+  h_ece1d2d7cab43f 7
+providers/antigravity/plugin/README.md
+  h_ece1d2d7cab43f 1-39
+providers/antigravity/plugin/mcp_config.json
+  h_ece1d2d7cab43f 1-7
+providers/antigravity/plugin/plugin.json
+  h_ece1d2d7cab43f 1-28
+providers/antigravity/plugin/skills/antom-channel-integration/SKILL.md
+  h_ece1d2d7cab43f 1-104
+providers/antigravity/plugin/skills/antom-channel-integration/agents/openai.yaml
+  h_ece1d2d7cab43f 1-4
+providers/antigravity/plugin/skills/antom-channel-integration/assets/integration-rules-template.md
+  h_ece1d2d7cab43f 1-79
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/ais-field-tree.mjs
+  h_ece1d2d7cab43f 1-52
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/app.mjs
+  h_ece1d2d7cab43f 1-2691
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/billing-format.json
+  h_ece1d2d7cab43f 1-1067
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/billing-format.mjs
+  h_ece1d2d7cab43f 1-27
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/brand/NOTICE.md
+  h_ece1d2d7cab43f 1-5
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/brand/antom-logo.svg
+  h_ece1d2d7cab43f 1-28
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/brand/antom-mark.svg
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/checkout-templates.mjs
+  h_ece1d2d7cab43f 1-322
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/contracts.mjs
+  h_ece1d2d7cab43f 1-440
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/delivery.mjs
+  h_ece1d2d7cab43f 1-227
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/fonts/NOTICE.md
+  h_ece1d2d7cab43f 1-14
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/fonts/OFL.txt
+  h_ece1d2d7cab43f 1-88
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/i18n-delivery.mjs
+  h_ece1d2d7cab43f 1-335
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/i18n-scope.mjs
+  h_ece1d2d7cab43f 1-283
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/i18n-shell.mjs
+  h_ece1d2d7cab43f 1-70
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/i18n-uat.mjs
+  h_ece1d2d7cab43f 1-329
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/i18n.mjs
+  h_ece1d2d7cab43f 1-60
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/index.html
+  h_ece1d2d7cab43f 1-27
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/json-editor.mjs
+  h_ece1d2d7cab43f 1-264
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/mapping-array-rules.mjs
+  h_ece1d2d7cab43f 1-40
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/mapping-connections.mjs
+  h_ece1d2d7cab43f 1-256
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/mapping-design.mjs
+  h_ece1d2d7cab43f 1-756
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/mapping-directions.mjs
+  h_ece1d2d7cab43f 1-30
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/mapping-drag.mjs
+  h_ece1d2d7cab43f 1-278
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/mapping-recommendations.mjs
+  h_ece1d2d7cab43f 1-51
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/review-receipt.mjs
+  h_ece1d2d7cab43f 1-18
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/scope-options.mjs
+  h_ece1d2d7cab43f 1-163
+providers/antigravity/plugin/skills/antom-channel-integration/assets/workbench/styles.css
+  h_ece1d2d7cab43f 1-1637
+providers/antigravity/plugin/skills/antom-channel-integration/references/TESTING.md
+  h_ece1d2d7cab43f 1-195
+providers/antigravity/plugin/skills/antom-channel-integration/references/agent-delivery-assistance.md
+  h_ece1d2d7cab43f 1-55
+providers/antigravity/plugin/skills/antom-channel-integration/references/baseline-scaffold.md
+  h_ece1d2d7cab43f 1-26
+providers/antigravity/plugin/skills/antom-channel-integration/references/delivery.md
+  h_ece1d2d7cab43f 1-206
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/01-system-and-boundaries.md
+  h_ece1d2d7cab43f 1-43
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/02-flows.md
+  h_ece1d2d7cab43f 1-102
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/03-start-and-tailor.md
+  h_ece1d2d7cab43f 1-55
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/04-mapping-and-results.md
+  h_ece1d2d7cab43f 1-86
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/05-security.md
+  h_ece1d2d7cab43f 1-56
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/06-routing-and-http.md
+  h_ece1d2d7cab43f 1-136
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/07-notifications-and-callbacks.md
+  h_ece1d2d7cab43f 1-60
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/08-testing-and-delivery.md
+  h_ece1d2d7cab43f 1-74
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/09-platform-handoff.md
+  h_ece1d2d7cab43f 1-62
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/11-current-limits.md
+  h_ece1d2d7cab43f 1-38
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/12-evidence-and-maintenance.md
+  h_ece1d2d7cab43f 1-47
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/README.md
+  h_ece1d2d7cab43f 1-46
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/context.md
+  h_ece1d2d7cab43f 1-73
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/contracts.json
+  h_ece1d2d7cab43f 1-9811
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/enums.md
+  h_ece1d2d7cab43f 1-156
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/http.md
+  h_ece1d2d7cab43f 1-168
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/AcquirerInfo.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/AcsUrlCallbackRequest.md
+  h_ece1d2d7cab43f 1-26
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/AcsUrlCallbackResponse.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ActionForm.md
+  h_ece1d2d7cab43f 1-19
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ActionFormType.md
+  h_ece1d2d7cab43f 1-31
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/Address.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/Amount.md
+  h_ece1d2d7cab43f 1-20
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ApplyTokenRequest.md
+  h_ece1d2d7cab43f 1-37
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ApplyTokenResponse.md
+  h_ece1d2d7cab43f 1-33
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/AuthenticateAuthorizeRequest.md
+  h_ece1d2d7cab43f 1-40
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/AuthenticateAuthorizeResponse.md
+  h_ece1d2d7cab43f 1-32
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/AuthorizeRequest.md
+  h_ece1d2d7cab43f 1-42
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/AuthorizeResponse.md
+  h_ece1d2d7cab43f 1-34
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/BaseChannelRequest.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/BaseIpayRequest.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/BaseResponse.md
+  h_ece1d2d7cab43f 1-19
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/BrowserInfo.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/Buyer.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/CacheService.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/CancelNotifyRequest.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/CancelRequest.md
+  h_ece1d2d7cab43f 1-37
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/CancelResponse.md
+  h_ece1d2d7cab43f 1-28
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/CaptureMode.md
+  h_ece1d2d7cab43f 1-30
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/CaptureNotifyRequest.md
+  h_ece1d2d7cab43f 1-28
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/CaptureRequest.md
+  h_ece1d2d7cab43f 1-39
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/CaptureResponse.md
+  h_ece1d2d7cab43f 1-30
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ChallengeActionForm.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ChannelFacade.md
+  h_ece1d2d7cab43f 1-36
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ChannelLogger.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ChannelNotificationReply.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ChannelRequestContext.md
+  h_ece1d2d7cab43f 1-32
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ChannelRoute.md
+  h_ece1d2d7cab43f 1-22
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ChannelRouteKey.md
+  h_ece1d2d7cab43f 1-39
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ChannelRouteService.md
+  h_ece1d2d7cab43f 1-22
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/CodeDetail.md
+  h_ece1d2d7cab43f 1-20
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/CommonConstant.md
+  h_ece1d2d7cab43f 1-21
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ConsultRequest.md
+  h_ece1d2d7cab43f 1-37
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ConsultResponse.md
+  h_ece1d2d7cab43f 1-29
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ContentType.md
+  h_ece1d2d7cab43f 1-31
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/CreditPayPlan.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/DisputeNotificationService.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/DisputeNotifyRequest.md
+  h_ece1d2d7cab43f 1-33
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/Env.md
+  h_ece1d2d7cab43f 1-29
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/Good.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/GrantType.md
+  h_ece1d2d7cab43f 1-30
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/HttpRequest.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/HttpResponse.md
+  h_ece1d2d7cab43f 1-27
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/InitPaymentRequest.md
+  h_ece1d2d7cab43f 1-35
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/InitPaymentResponse.md
+  h_ece1d2d7cab43f 1-36
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/InquiryPaymentRequest.md
+  h_ece1d2d7cab43f 1-36
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/InquiryPaymentResponse.md
+  h_ece1d2d7cab43f 1-33
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/InquiryRefundRequest.md
+  h_ece1d2d7cab43f 1-36
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/InquiryRefundResponse.md
+  h_ece1d2d7cab43f 1-26
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/IpayChannelIdentity.md
+  h_ece1d2d7cab43f 1-28
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/IpayGatewayService.md
+  h_ece1d2d7cab43f 1-29
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/JsonUtil.md
+  h_ece1d2d7cab43f 1-37
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/Merchant.md
+  h_ece1d2d7cab43f 1-26
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/MessageService.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/NotificationAck.md
+  h_ece1d2d7cab43f 1-18
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/NotificationService.md
+  h_ece1d2d7cab43f 1-33
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/NotifyFacade.md
+  h_ece1d2d7cab43f 1-32
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/NotifyResponse.md
+  h_ece1d2d7cab43f 1-22
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/NotifyRouteOperation.md
+  h_ece1d2d7cab43f 1-18
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/NotifyType.md
+  h_ece1d2d7cab43f 1-34
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/OnlineBankUrlCallbackRequest.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/Order.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/OrderCodeForm.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PayRequest.md
+  h_ece1d2d7cab43f 1-35
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PayResponse.md
+  h_ece1d2d7cab43f 1-34
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PaymentCodeForm.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PaymentFactor.md
+  h_ece1d2d7cab43f 1-29
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PaymentMethod.md
+  h_ece1d2d7cab43f 1-20
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PaymentMethodMetadata.md
+  h_ece1d2d7cab43f 1-47
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PaymentMethodType.md
+  h_ece1d2d7cab43f 1-49
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PaymentNotifyRequest.md
+  h_ece1d2d7cab43f 1-36
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PaymentResultInfo.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PaymentService.md
+  h_ece1d2d7cab43f 1-28
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PlatformChannelHttpService.md
+  h_ece1d2d7cab43f 1-37
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PlatformChannelSecurityService.md
+  h_ece1d2d7cab43f 1-36
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/PspCustomerInfo.md
+  h_ece1d2d7cab43f 1-21
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/README.md
+  h_ece1d2d7cab43f 1-136
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/RedirectActionForm.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/RefundNotifyRequest.md
+  h_ece1d2d7cab43f 1-30
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/RefundRequest.md
+  h_ece1d2d7cab43f 1-39
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/RefundResponse.md
+  h_ece1d2d7cab43f 1-31
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/RefundService.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/Result.md
+  h_ece1d2d7cab43f 1-27
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ResultCodeApi.md
+  h_ece1d2d7cab43f 1-38
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ResultCodeHelper.md
+  h_ece1d2d7cab43f 1-57
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ResultCodeService.md
+  h_ece1d2d7cab43f 1-47
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ResultStatusType.md
+  h_ece1d2d7cab43f 1-31
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/RevokeRequest.md
+  h_ece1d2d7cab43f 1-34
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/RevokeResponse.md
+  h_ece1d2d7cab43f 1-21
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/RoutingConstant.md
+  h_ece1d2d7cab43f 1-18
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityCipherAlgorithm.md
+  h_ece1d2d7cab43f 1-36
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityCipherMode.md
+  h_ece1d2d7cab43f 1-28
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityCipherPadding.md
+  h_ece1d2d7cab43f 1-32
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityCipherParameters.md
+  h_ece1d2d7cab43f 1-27
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityCipherType.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityDecryptRequest.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityDigestAlgorithm.md
+  h_ece1d2d7cab43f 1-26
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityDigestRequest.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityEncoding.md
+  h_ece1d2d7cab43f 1-26
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityEncryptRequest.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityKeyAlgorithm.md
+  h_ece1d2d7cab43f 1-83
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityKeyMaterial.md
+  h_ece1d2d7cab43f 1-27
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityKeyPurpose.md
+  h_ece1d2d7cab43f 1-31
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityKeyRequest.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityKeyType.md
+  h_ece1d2d7cab43f 1-34
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityPgpCipherAlgorithm.md
+  h_ece1d2d7cab43f 1-37
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityPgpHashAlgorithm.md
+  h_ece1d2d7cab43f 1-35
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityPgpParameters.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecuritySignAlgorithm.md
+  h_ece1d2d7cab43f 1-41
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecuritySignRequest.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/SecurityVerifyRequest.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ServiceDigest.md
+  h_ece1d2d7cab43f 1-30
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/Shipping.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ShippingAddress.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ShippingName.md
+  h_ece1d2d7cab43f 1-22
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/TerminalType.md
+  h_ece1d2d7cab43f 1-31
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/ThreeDSResult.md
+  h_ece1d2d7cab43f 1-29
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/Transaction.md
+  h_ece1d2d7cab43f 1-29
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/TransactionStatusType.md
+  h_ece1d2d7cab43f 1-31
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/TransactionType.md
+  h_ece1d2d7cab43f 1-36
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/TransparentInfoResponse.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/TransparentInfoSource.md
+  h_ece1d2d7cab43f 1-22
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/TransparentInfoSupport.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/UnifiedNotificationHandler.md
+  h_ece1d2d7cab43f 1-20
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/UnifiedNotificationRequest.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/UserName.md
+  h_ece1d2d7cab43f 1-22
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/VaultNotificationService.md
+  h_ece1d2d7cab43f 1-23
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/VaultService.md
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/models/VaultingNotifyRequest.md
+  h_ece1d2d7cab43f 1-31
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/payment-field-notes.json
+  h_ece1d2d7cab43f 1-689
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/payment-sources.md
+  h_ece1d2d7cab43f 1-47
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/refund-field-notes.json
+  h_ece1d2d7cab43f 1-320
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/refund-sources.md
+  h_ece1d2d7cab43f 1-47
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/security.md
+  h_ece1d2d7cab43f 1-321
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/README.md
+  h_ece1d2d7cab43f 1-60
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/applyToken.md
+  h_ece1d2d7cab43f 1-63
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/authenticateAuthorize.md
+  h_ece1d2d7cab43f 1-62
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/authorize.md
+  h_ece1d2d7cab43f 1-65
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/cancel.md
+  h_ece1d2d7cab43f 1-63
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/capture.md
+  h_ece1d2d7cab43f 1-67
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/consult.md
+  h_ece1d2d7cab43f 1-58
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/initPayment.md
+  h_ece1d2d7cab43f 1-66
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/inquiryPayment.md
+  h_ece1d2d7cab43f 1-67
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/inquiryRefund.md
+  h_ece1d2d7cab43f 1-67
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/notifyCancel.md
+  h_ece1d2d7cab43f 1-31
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/notifyCapture.md
+  h_ece1d2d7cab43f 1-64
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/notifyDispute.md
+  h_ece1d2d7cab43f 1-61
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/notifyOnlineBankPayment.md
+  h_ece1d2d7cab43f 1-58
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/notifyPayment.md
+  h_ece1d2d7cab43f 1-67
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/notifyReceivePayment.md
+  h_ece1d2d7cab43f 1-58
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/notifyRefund.md
+  h_ece1d2d7cab43f 1-69
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/notifyVaulting.md
+  h_ece1d2d7cab43f 1-59
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/pay.md
+  h_ece1d2d7cab43f 1-72
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/refund.md
+  h_ece1d2d7cab43f 1-70
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/spi/revoke.md
+  h_ece1d2d7cab43f 1-53
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/reference/vault-dispute-field-notes.json
+  h_ece1d2d7cab43f 1-96
+providers/antigravity/plugin/skills/antom-channel-integration/references/guide/settlement-file.md
+  h_ece1d2d7cab43f 1-25
+providers/antigravity/plugin/skills/antom-channel-integration/references/implementation-workflow.md
+  h_ece1d2d7cab43f 1-167
+providers/antigravity/plugin/skills/antom-channel-integration/references/maintainer-validation.md
+  h_ece1d2d7cab43f 1-76
+providers/antigravity/plugin/skills/antom-channel-integration/references/project-generation.md
+  h_ece1d2d7cab43f 1-150
+providers/antigravity/plugin/skills/antom-channel-integration/references/result-code-catalog.md
+  h_ece1d2d7cab43f 1-561
+providers/antigravity/plugin/skills/antom-channel-integration/references/result-code-rules.md
+  h_ece1d2d7cab43f 1-125
+providers/antigravity/plugin/skills/antom-channel-integration/references/workbench.md
+  h_ece1d2d7cab43f 1-156
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/DISTRIBUTION.md
+  h_ece1d2d7cab43f 1-33
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/README.md
+  h_ece1d2d7cab43f 1-298
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/THIRD-PARTY-NOTICES.md
+  h_ece1d2d7cab43f 1-225
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/bin/aci
+  h_ece1d2d7cab43f 1-14
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/examples/PayProtocolExampleTest.java
+  h_ece1d2d7cab43f 1-186
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/examples/non-card.json
+  h_ece1d2d7cab43f 1-13
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/examples/pay-rules.json
+  h_ece1d2d7cab43f 1-27
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/pom.xml
+  h_ece1d2d7cab43f 1-59
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/scripts/verify-distribution.mjs
+  h_ece1d2d7cab43f 1-68
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/scripts/verify-generated.mjs
+  h_ece1d2d7cab43f 1-634
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/sdk/common-sdk-1.5.5.pom
+  h_ece1d2d7cab43f 1-58
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/assembly/distribution.xml
+  h_ece1d2d7cab43f 1-35
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/AciCli.java
+  h_ece1d2d7cab43f 1-180
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/AdapterImplementation.java
+  h_ece1d2d7cab43f 1-102
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/AdapterPackager.java
+  h_ece1d2d7cab43f 1-245
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/AdapterSpec.java
+  h_ece1d2d7cab43f 1-89
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/Capability.java
+  h_ece1d2d7cab43f 1-119
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/CipherCompatibility.java
+  h_ece1d2d7cab43f 1-49
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/DeliveryEvidence.java
+  h_ece1d2d7cab43f 1-132
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/DependencyAudit.java
+  h_ece1d2d7cab43f 1-138
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/GenerationException.java
+  h_ece1d2d7cab43f 1-12
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/ImplementationReference.java
+  h_ece1d2d7cab43f 1-92
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/InteractivePrompts.java
+  h_ece1d2d7cab43f 1-128
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/JsonFiles.java
+  h_ece1d2d7cab43f 1-31
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/MappingPlan.java
+  h_ece1d2d7cab43f 1-263
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/ProjectGenerator.java
+  h_ece1d2d7cab43f 1-346
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/ProjectIdentity.java
+  h_ece1d2d7cab43f 1-62
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/SdkBundle.java
+  h_ece1d2d7cab43f 1-142
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/SdkDefaults.java
+  h_ece1d2d7cab43f 1-52
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/SpecValidator.java
+  h_ece1d2d7cab43f 1-210
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/java/com/antom/aci/cli/TerminalMenu.java
+  h_ece1d2d7cab43f 1-131
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/META-INF/licenses/jline-BSD-3-Clause.txt
+  h_ece1d2d7cab43f 1-32
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/catalogue.json
+  h_ece1d2d7cab43f 1-127
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/mapping-sdk-fields.json
+  h_ece1d2d7cab43f 1-582
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/platform-dependencies.json
+  h_ece1d2d7cab43f 1-13
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/DELIVERY.md.ftl
+  h_ece1d2d7cab43f 1-14
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/README.md.ftl
+  h_ece1d2d7cab43f 1-197
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/extension/ChannelApiExtension.java.ftl
+  h_ece1d2d7cab43f 1-94
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/extension/ChannelMessageSecurity.java.ftl
+  h_ece1d2d7cab43f 1-44
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/extension/ChannelNotificationExtension.java.ftl
+  h_ece1d2d7cab43f 1-49
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/extension/ChannelRoutes.java.ftl
+  h_ece1d2d7cab43f 1-63
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/extension/ChannelTransport.java.ftl
+  h_ece1d2d7cab43f 1-19
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/extension/message/InboundChannelMessage.java.ftl
+  h_ece1d2d7cab43f 1-121
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/model/ChannelHttpResult.java.ftl
+  h_ece1d2d7cab43f 1-81
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/model/ChannelOperation.java.ftl
+  h_ece1d2d7cab43f 1-55
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/model/ChannelOutboundRequest.java.ftl
+  h_ece1d2d7cab43f 1-269
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/support/ChannelIntegrationException.java.ftl
+  h_ece1d2d7cab43f 1-29
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/support/FieldMappings.java.ftl
+  h_ece1d2d7cab43f 1-159
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/base/template/ChannelInvocationTemplate.java.ftl
+  h_ece1d2d7cab43f 1-235
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/delivery-test.java.ftl
+  h_ece1d2d7cab43f 1-205
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/gitignore.ftl
+  h_ece1d2d7cab43f 1-18
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/mapping.java.ftl
+  h_ece1d2d7cab43f 1-124
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/notification.java.ftl
+  h_ece1d2d7cab43f 1-62
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/pom.xml.ftl
+  h_ece1d2d7cab43f 1-133
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/response-fields.ftl
+  h_ece1d2d7cab43f 1-46
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/scenario.java.ftl
+  h_ece1d2d7cab43f 1-327
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/scenario.json.ftl
+  h_ece1d2d7cab43f 1-17
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/security-test.java.ftl
+  h_ece1d2d7cab43f 1-373
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/security.java.ftl
+  h_ece1d2d7cab43f 1-211
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/spi-only.java.ftl
+  h_ece1d2d7cab43f 1-28
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/spi-structure-test.java.ftl
+  h_ece1d2d7cab43f 1-19
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/spi.java.ftl
+  h_ece1d2d7cab43f 1-60
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/spring.xml.ftl
+  h_ece1d2d7cab43f 1-8
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/static-files.txt
+  h_ece1d2d7cab43f 1-11
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/structure-test.java.ftl
+  h_ece1d2d7cab43f 1-142
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/template-runtime-test.java.ftl
+  h_ece1d2d7cab43f 1-479
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/transport.java.ftl
+  h_ece1d2d7cab43f 1-17
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/main/resources/templates/unified-handler.java.ftl
+  h_ece1d2d7cab43f 1-20
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/ChannelNotificationService.java
+  h_ece1d2d7cab43f 1-32
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/ChannelPaymentService.java
+  h_ece1d2d7cab43f 1-70
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/ChannelSecurityCustomization.java
+  h_ece1d2d7cab43f 1-70
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/ChannelTransportCustomization.java
+  h_ece1d2d7cab43f 1-29
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/DeclaredFieldMappingTest.java
+  h_ece1d2d7cab43f 1-179
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/PayV9ApiCustomization.java
+  h_ece1d2d7cab43f 1-77
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/notifyPayment/invalid-payload.json
+  h_ece1d2d7cab43f 1-24
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/notifyPayment/success.json
+  h_ece1d2d7cab43f 1-29
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/accepted-response.txt
+  h_ece1d2d7cab43f 1
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/bodyless-request.json
+  h_ece1d2d7cab43f 1-99
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/business-rejected.json
+  h_ece1d2d7cab43f 1-97
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/http-client-failed.json
+  h_ece1d2d7cab43f 1-60
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/http-failed.json
+  h_ece1d2d7cab43f 1-59
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/invalid-signature.json
+  h_ece1d2d7cab43f 1-69
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/mapping-failed.json
+  h_ece1d2d7cab43f 1-83
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/missing-context.json
+  h_ece1d2d7cab43f 1-36
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/missing-merchant.json
+  h_ece1d2d7cab43f 1-36
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/missing-required-field.json
+  h_ece1d2d7cab43f 1-35
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/processing.json
+  h_ece1d2d7cab43f 1-97
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/raw-request.json
+  h_ece1d2d7cab43f 1-97
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/second-merchant.json
+  h_ece1d2d7cab43f 1-97
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/signing-failed.json
+  h_ece1d2d7cab43f 1-45
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/success.json
+  h_ece1d2d7cab43f 1-97
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/fixtures/scenarios/pay/v9-dynamic.json
+  h_ece1d2d7cab43f 1-104
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/AdapterPackagerTest.java
+  h_ece1d2d7cab43f 1-243
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/CipherCompatibilityTest.java
+  h_ece1d2d7cab43f 1-150
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/DeliveryEvidenceTest.java
+  h_ece1d2d7cab43f 1-137
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/DependencyAuditTest.java
+  h_ece1d2d7cab43f 1-140
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/GeneratorTest.java
+  h_ece1d2d7cab43f 1-738
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/LicenseResourcesTest.java
+  h_ece1d2d7cab43f 1-29
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/MappingPlanTest.java
+  h_ece1d2d7cab43f 1-109
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/Payment154CapabilitiesTest.java
+  h_ece1d2d7cab43f 1-201
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/ProjectIdentityTest.java
+  h_ece1d2d7cab43f 1-120
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/SecurityFeaturesTest.java
+  h_ece1d2d7cab43f 1-288
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/TemplateContractTest.java
+  h_ece1d2d7cab43f 1-134
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/TerminalMenuTest.java
+  h_ece1d2d7cab43f 1-90
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-cli/src/test/java/com/antom/aci/cli/VaultDisputeCapabilitiesTest.java
+  h_ece1d2d7cab43f 1-138
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-contract.mjs
+  h_ece1d2d7cab43f 1-88
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-contract.test.mjs
+  h_ece1d2d7cab43f 1-93
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-delivery-assist.mjs
+  h_ece1d2d7cab43f 1-150
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-delivery-assist.test.mjs
+  h_ece1d2d7cab43f 1-105
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-workbench-internal.mjs
+  h_ece1d2d7cab43f 1-57
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-workbench.mjs
+  h_ece1d2d7cab43f 1-1256
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/aci-workbench.test.mjs
+  h_ece1d2d7cab43f 1-2383
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/check-content.mjs
+  h_ece1d2d7cab43f 1-122
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/check-content.test.mjs
+  h_ece1d2d7cab43f 1-108
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/check-sdk-contracts.mjs
+  h_ece1d2d7cab43f 1-273
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/check-sdk-contracts.test.mjs
+  h_ece1d2d7cab43f 1-166
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/checkout-request-id.test.mjs
+  h_ece1d2d7cab43f 1-61
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/json-editor.test.mjs
+  h_ece1d2d7cab43f 1-72
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-ais-field-tree.test.mjs
+  h_ece1d2d7cab43f 1-188
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-archive.mjs
+  h_ece1d2d7cab43f 1-82
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-classfile.mjs
+  h_ece1d2d7cab43f 1-121
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-contract-renderer.test.mjs
+  h_ece1d2d7cab43f 1-246
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-contracts.mjs
+  h_ece1d2d7cab43f 1-181
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-contracts.test.mjs
+  h_ece1d2d7cab43f 1-238
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-delivery.mjs
+  h_ece1d2d7cab43f 1-197
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-delivery.test.mjs
+  h_ece1d2d7cab43f 1-172
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-implementation.mjs
+  h_ece1d2d7cab43f 1-175
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-installed-cli.test.mjs
+  h_ece1d2d7cab43f 1-432
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-interface-mapping.mjs
+  h_ece1d2d7cab43f 1-323
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-jar-fixtures.mjs
+  h_ece1d2d7cab43f 1-73
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-jar-implementation.test.mjs
+  h_ece1d2d7cab43f 1-223
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-jar.mjs
+  h_ece1d2d7cab43f 1-393
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-jar.test.mjs
+  h_ece1d2d7cab43f 1-142
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-mapping-import.mjs
+  h_ece1d2d7cab43f 1-502
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-mapping-import.test.mjs
+  h_ece1d2d7cab43f 1-149
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-mapping-recommend.mjs
+  h_ece1d2d7cab43f 1-8
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-mapping-recommendations.test.mjs
+  h_ece1d2d7cab43f 1-97
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-mixed-ui.test.mjs
+  h_ece1d2d7cab43f 1-55
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-model.mjs
+  h_ece1d2d7cab43f 1-1420
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-model.test.mjs
+  h_ece1d2d7cab43f 1-1567
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-pom.mjs
+  h_ece1d2d7cab43f 1-134
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-route-design.test.mjs
+  h_ece1d2d7cab43f 1-116
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-routing-ui.test.mjs
+  h_ece1d2d7cab43f 1-237
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-sdk.mjs
+  h_ece1d2d7cab43f 1-11
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-uat-chain.mjs
+  h_ece1d2d7cab43f 1-193
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-uat-chain.test.mjs
+  h_ece1d2d7cab43f 1-240
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-uat-http.mjs
+  h_ece1d2d7cab43f 1-461
+providers/antigravity/plugin/skills/antom-channel-integration/scripts/workbench-uat-http.test.mjs
+  h_ece1d2d7cab43f 1-338
+providers/antigravity/plugin/skills/antom-docs/SKILL.md
+  h_ece1d2d7cab43f 1-35
+providers/antigravity/plugin/skills/antom-integration/SKILL.md
+  h_ece1d2d7cab43f 1-120
+providers/antigravity/plugin/skills/antom-onboarding/SKILL.md
+  h_ece1d2d7cab43f 1-93
+providers/antigravity/plugin/skills/antom-onboarding/SKILL.zh-CN.md
+  h_ece1d2d7cab43f 1-92
+providers/antigravity/plugin/skills/antom-onboarding/references/agent-form-response.md
+  h_ece1d2d7cab43f 1-85
+providers/antigravity/plugin/skills/antom-onboarding/references/antom-interface-flow.md
+  h_ece1d2d7cab43f 1-34
+providers/antigravity/plugin/skills/antom-onboarding/references/application-recovery.md
+  h_ece1d2d7cab43f 1-27
+providers/antigravity/plugin/skills/antom-onboarding/references/dynamic-form-workflow.md
+  h_ece1d2d7cab43f 1-12
+providers/antigravity/plugin/skills/antom-onboarding/references/form-filling-walkthrough.md
+  h_ece1d2d7cab43f 1-46
+providers/antigravity/plugin/skills/antom-onboarding/references/local-workspace.md
+  h_ece1d2d7cab43f 1-63
+providers/antigravity/plugin/skills/antom-onboarding/references/request-data-examples.md
+  h_ece1d2d7cab43f 1-96
+providers/antigravity/plugin/skills/antom-onboarding/references/settlement-account.md
+  h_ece1d2d7cab43f 1-22
+providers/antigravity/plugin/skills/antom-onboarding/references/validation-scenarios.md
+  h_ece1d2d7cab43f 1-35
+providers/antigravity/plugin/skills/antom-reconciliation-expert/SKILL.md
+  h_ece1d2d7cab43f 1-201
+providers/antigravity/plugin/skills/antom-reconciliation-expert/scripts/cli.py
+  h_ece1d2d7cab43f 1-69
+providers/antigravity/plugin/skills/antom-reconciliation-expert/scripts/core/constants.py
+  h_ece1d2d7cab43f 1-250
+providers/antigravity/plugin/skills/antom-reconciliation-expert/scripts/core/dsl_schema.json
+  h_ece1d2d7cab43f 1-119
+providers/antigravity/plugin/skills/antom-reconciliation-expert/scripts/core/parser.py
+  h_ece1d2d7cab43f 1-781
+providers/antigravity/plugin/skills/antom-reconciliation-expert/scripts/core/validators.py
+  h_ece1d2d7cab43f 1-415
+providers/antigravity/plugin/skills/antom-reconciliation-expert/scripts/io_modules/bill_downloader.py
+  h_ece1d2d7cab43f 1-725
+providers/antigravity/plugin/skills/antom-reconciliation-expert/scripts/io_modules/bill_list_api.py
+  h_ece1d2d7cab43f 1-242
+providers/antigravity/plugin/skills/antom-reconciliation-expert/scripts/io_modules/error_codes.py
+  h_ece1d2d7cab43f 1-146
+providers/antigravity/plugin/skills/antom-reconciliation-expert/scripts/retrieval/base_api_client.py
+  h_ece1d2d7cab43f 1-156
+providers/antigravity/plugin/skills/antom-reconciliation-expert/scripts/retrieval/cdn_loader.py
+  h_ece1d2d7cab43f 1-216
+providers/antigravity/plugin/skills/antom-reconciliation-expert/scripts/retrieval/transaction_detail_query.py
+  h_ece1d2d7cab43f 1-122
+scripts/plugin-packages.test.mjs
+  h_ece1d2d7cab43f 2,10,42-60
+scripts/sync-skills.mjs
+  h_ece1d2d7cab43f 5-6,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4b63e72b9bca44a0195953dca48ecd4e7168b02f",
+  "prompts": {},
+  "humans": {
+    "h_ece1d2d7cab43f": {
+      "author": "yanhong <yanhong.yan@alibaba-inc.com>"
+    }
+  }
+}
