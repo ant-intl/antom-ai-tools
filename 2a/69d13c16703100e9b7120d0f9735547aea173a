@@ -1,0 +1,21 @@
+README.zh-CN.md
+  s_390012e5647bb1::t_d696d67726bae8 54-56,58-66
+README.md
+  s_390012e5647bb1::t_d696d67726bae8 54-56,58-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2a69d13c16703100e9b7120d0f9735547aea173a",
+  "prompts": {},
+  "sessions": {
+    "s_390012e5647bb1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27334-d7a2-7611-b3fb-7f976f1bbd5e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": null
+    }
+  }
+}
