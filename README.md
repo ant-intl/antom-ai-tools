@@ -51,15 +51,19 @@ Send this prompt to your AI assistant or choose your platform in the table below
 
 > Read https://docs.antom.com/ac/ref/agent-setup and check my environment. Help me set up the Antom plugin for this platform. If I need Antom CLI, walk me through installing and verifying it.
 
-| Platform | Command-line installation | Marketplace or other options |
+Enter commands starting with `/` in the platform’s chat. Run all other commands in a terminal. For multiple commands, follow the order shown.
+
+| Platform | Install via command | Alternative installation |
 |---|---|---|
-| Cursor | **One command** in Cursor chat<br>`/add-plugin antom-integration` | Install **Antom** from the [Cursor Marketplace](https://cursor.com/marketplace/antom). |
-| Gemini CLI | **One command** in a terminal<br>`gemini extensions install https://github.com/ant-intl/antom-ai-tools` | Search for `antom-ai-tools` in the [Gemini CLI extension gallery](https://geminicli.com/extensions/) and copy the install command. |
-| Codex CLI / ChatGPT desktop (Codex) | **Two commands** in a terminal, in order<br>`codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` | To install in the desktop app, run the first command to add the marketplace, restart the app, then choose **Antom AI Tools** in the Plugins Directory and install **Antom**. |
-| Claude Code | **Two commands** in a Claude Code session, in order<br>`/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` | After adding the marketplace, you can also open `/plugin` and install `antom` from the `antom` marketplace. |
-| Qoder CLI | **Two commands** in a terminal, in order<br>`qodercli plugins marketplace add ant-intl/antom-ai-tools`<br>`qodercli plugins install antom@antom` | Qoder uses the same Antom marketplace as Claude Code. To test a local checkout, replace `ant-intl/antom-ai-tools` with the absolute path to the repository root. |
-| Antigravity | **Remote installation by command coming soon** | For now, download the repository and follow “Local development and verification” below to install the [local plugin](providers/antigravity/plugin/). |
-| Other Agent Plugins 1.0 clients | Depends on the client | Use repository `ant-intl/antom-ai-tools` and plugin directory [`providers/agent-plugins/plugin`](providers/agent-plugins/plugin/). |
+| Cursor | `/add-plugin antom-integration` | [Cursor Marketplace](https://cursor.com/marketplace/antom) |
+| Gemini CLI | `gemini extensions install https://github.com/ant-intl/antom-ai-tools` | [Gemini CLI Extensions](https://geminicli.com/extensions/) |
+| Codex CLI / ChatGPT desktop (Codex) | `codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` | Plugins Directory → Antom AI Tools → Antom |
+| Claude Code | `/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` | `/plugin` → Discover → Antom |
+| Qoder CLI | `qodercli plugins marketplace add ant-intl/antom-ai-tools`<br>`qodercli plugins install antom@antom` | — |
+| Antigravity | *Remote installation coming soon* | [Local installation](#local-development-and-verification) |
+| Agent Plugins 1.0 clients | Client-specific | [Portable plugin package](providers/agent-plugins/plugin/) |
+
+To install through the plugin directory in ChatGPT desktop or Claude Code, run the first command in the corresponding row to add the Antom marketplace. Restart ChatGPT desktop before opening the Plugins Directory.
 
 Available features may vary by platform and version. See the [Antom AI Tools documentation](https://docs.antom.com/ac/ref/ai-tools).
 

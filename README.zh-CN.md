@@ -51,15 +51,19 @@ Antom AI Tools 提供 **5 个 Agent Skills**，帮助 AI 助手接入支付、�
 
 > 请阅读 https://docs.antom.com/ac/ref/agent-setup 并检查我的环境，帮我配置当前平台的 Antom 插件。需要 Antom CLI 时，请引导我安装并验证。
 
-| 平台 | 命令安装 | 市场或其他安装方式 |
+以 `/` 开头的命令在对应平台的聊天窗口输入，其余命令在终端运行。多条命令按顺序执行。
+
+| 平台 | 安装命令 | 其他安装方式 |
 |---|---|---|
-| Cursor | **一条命令** · 在聊天窗口输入 `/add-plugin antom-integration` | 从 [Cursor 插件市场](https://cursor.com/marketplace/antom) 安装 **Antom**。 |
-| Gemini CLI | **一条命令** · 在终端运行 `gemini extensions install https://github.com/ant-intl/antom-ai-tools` | 在 [Gemini CLI 扩展目录](https://geminicli.com/extensions/) 搜索 `antom-ai-tools`，复制安装命令。 |
-| Codex CLI / ChatGPT 桌面端（Codex） | **两条命令** · 在终端依次运行<br>`codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` | 如使用桌面端安装，先运行第一条命令添加市场，重启应用，在插件目录中选择 **Antom AI Tools** 来源，安装 **Antom**。 |
-| Claude Code | **两条命令** · 在 Claude Code 会话中依次输入<br>`/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` | 也可在添加市场后输入 `/plugin`，从 `antom` 市场选择并安装 `antom`。 |
-| Qoder CLI | **两条命令** · 在终端依次运行<br>`qodercli plugins marketplace add ant-intl/antom-ai-tools`<br>`qodercli plugins install antom@antom` | Qoder 与 Claude Code 共用 Antom 插件市场。测试本地分支时，将第一条命令中的 `ant-intl/antom-ai-tools` 换成仓库根目录的绝对路径。 |
-| Antigravity | **远程命令安装即将推出（Coming soon）** | 目前可下载仓库，按下方「本地开发与验证」中的步骤安装[本地插件](providers/antigravity/plugin/)。 |
-| 其他兼容 Agent Plugins 1.0 的客户端 | 依客户端而定 | 仓库为 `ant-intl/antom-ai-tools`，插件目录为 [`providers/agent-plugins/plugin`](providers/agent-plugins/plugin/)。 |
+| Cursor | `/add-plugin antom-integration` | [Cursor 插件市场](https://cursor.com/marketplace/antom) |
+| Gemini CLI | `gemini extensions install https://github.com/ant-intl/antom-ai-tools` | [Gemini CLI 扩展目录](https://geminicli.com/extensions/) |
+| Codex CLI / ChatGPT 桌面端（Codex） | `codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` | 插件目录 → Antom AI Tools → Antom |
+| Claude Code | `/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` | `/plugin` → Discover → Antom |
+| Qoder CLI | `qodercli plugins marketplace add ant-intl/antom-ai-tools`<br>`qodercli plugins install antom@antom` | — |
+| Antigravity | *远程安装即将推出* | [本地安装](#本地开发与验证) |
+| Agent Plugins 1.0 兼容客户端 | 依客户端而定 | [标准插件包](providers/agent-plugins/plugin/) |
+
+通过 ChatGPT 桌面端或 Claude Code 的插件目录安装时，先运行对应行的第一条命令添加 Antom 市场。ChatGPT 桌面端需重启后再打开插件目录。
 
 各平台支持的能力可能随版本而异，详见 [Antom AI Tools 官方文档](https://docs.antom.com/ac/ref/ai-tools?lang=zh-cn)。
 
