@@ -1,6 +1,6 @@
 # Antom
 
-Integrate Antom payments, search official Antom documentation, check Hong Kong acquiring onboarding requirements, build AIS channel adapters, and reconcile settlement reports directly in Antigravity.
+Integrate Antom payments, search official Antom documentation, prepare for merchant onboarding, build AIS channel adapters, and reconcile settlement reports directly in Antigravity.
 
 ## Included Skills
 
@@ -8,7 +8,7 @@ Integrate Antom payments, search official Antom documentation, check Hong Kong a
 | --- | --- |
 | `antom-integration` | Select payment products and integration modes (One-time Payments, Tokenized Payment, Subscription/Billing, Payment Element, Checkout Page, API-only), generate integration code, test in sandbox, and troubleshoot errors. |
 | `antom-docs` | Search and read official Antom documentation, FAQs, and API references via `antom docs`. |
-| `antom-onboarding` | Check Hong Kong acquiring onboarding requirements, prepare application materials, and track onboarding status. |
+| `antom-onboarding` | Understand Antom merchant onboarding requirements, prepare application materials, and track application progress. |
 | `antom-reconciliation-expert` | Parse, validate, and analyze Antom Settlement Detail reports (`.csv` / `.xlsx`), and retrieve reports online with an authenticated Antom CLI. |
 | `antom-channel-integration` | Build, test, and package institution-side AIS Java channel adapters with the bundled ACI CLI and local workbench. |
 
@@ -28,7 +28,7 @@ This plugin declares the hosted Antom MCP server over Streamable HTTP:
 ## Example Prompts
 
 - `Find the official Antom refund API reference`
-- `Explain Hong Kong merchant onboarding requirements`
+- `What information do I need for Antom merchant onboarding?`
 - `Help me choose an Antom payment integration`
 - `Validate the settlement amounts in my Settlement Detail report and highlight discrepancies`
 

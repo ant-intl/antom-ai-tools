@@ -3,11 +3,11 @@
   "name": "antom",
   "displayName": "Antom",
   "version": "0.1.1",
-  "description": "Search Antom docs, check Hong Kong onboarding requirements, integrate payments and channels, and reconcile settlement reports.",
+  "description": "Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "Find the official Antom refund API reference",
-    "Explain Hong Kong merchant onboarding requirements",
+    "What information do I need for Antom merchant onboarding?",
     "Help me choose an Antom payment integration"
   ],
   "author": {

@@ -1,6 +1,23 @@
-# Skills 发布与下载统计
+# Skills 同步、测试与发布
 
-技能唯一源码是 `skills/`；provider 同步流程保持不变。官网只选择正式 Release，不追踪 main。
+在仓库根目录运行以下命令。技能源码统一维护在 [skills/](../skills/)，官网从正式 Release 选择版本，不直接跟踪 `main`。
+
+## 同步插件包
+
+修改技能后运行 `npm run sync-skills`。[同步脚本](sync-skills.mjs) 会把技能复制到 Agent Plugins、Antigravity、Claude 和 Cursor 的插件目录。Codex 复用 Agent Plugins 标准包，Gemini CLI 直接读取根目录的技能。各平台的插件清单和 MCP 配置按 [Provider 说明](../providers/README.md) 手动维护。
+
+脚本只复制文件。删除或重命名技能时，请一并清理各插件包中的旧副本。用 `git status --short` 核对新增和删除的文件，将源码和分发副本放在同一个 PR 中。
+
+## 测试与本地打包
+
+先安装依赖并运行测试。
+
+```sh
+bun install --frozen-lockfile
+bun run test:skills
+```
+
+测试覆盖插件入口、MCP 配置、打包和发布统计逻辑。提交 `skills/` 下的全部改动后，运行 `bun run skills:build v0.0.0` 验证打包。产物写入 Git 忽略的 `dist/skills-release/`，不会创建远端 Release。
 
 ## 准备和发布版本
 
@@ -11,8 +28,6 @@
 5. 官网维护人在 idocs-next 执行 `npm run skills:sync`，选择版本和技能，审查 diff 后走官网发布流程。
 
 相同版本重跑只补齐同源码、同内容的草稿。正式版本禁止覆盖资产或移动 tag；有变化请用新版本。保留历史版本以支持官网回滚。发布时不要提前点击尚未完成上传、校验的草稿。
-
-本地只打包验证：`bun install --frozen-lockfile`，然后 `bun run test:skills` 和 `bun run skills:build v0.0.0`。输出位于忽略目录 `dist/skills-release/`，不会创建远端 Release。
 
 ## 下载统计
 
