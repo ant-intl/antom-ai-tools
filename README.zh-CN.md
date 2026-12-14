@@ -185,14 +185,15 @@ Antom 的 AI 工具可以帮你生成支付接入代码、在沙箱测试支付�
 
 各平台支持的 Antom 支付能力和安装方式见 [Antom AI Tools 官方文档](https://docs.antom.com/ac/ref/ai-tools?lang=zh-cn&portal_channel=Antom_Website_WeChat_Owned&utm_campaign=product_innovation&utm_content=daiding&utm_medium=article&utm_source=wechat)。
 
-| 平台 | 安装方式 | 操作步骤 |
+| 平台 | 命令安装 | 市场或其他安装方式 |
 |---|---|---|
-| Cursor | **一条命令** | 在 Cursor 聊天窗口输入 `/add-plugin antom`，也可从 [Cursor 市场](https://cursor.com/marketplace/antom) 安装。 |
-| Gemini CLI | **一条命令** | 在终端运行 `gemini extensions install https://github.com/ant-intl/antom-ai-tools` |
-| Codex CLI / ChatGPT 桌面端（Codex） | **两条命令** | 在终端依次运行以下命令。桌面端如与 CLI 共用 Codex 配置，重启后在插件目录中确认 **Antom** 已启用。<br>`codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` |
-| Claude Code | **两条命令** | 在 Claude Code 会话中依次输入以下命令。<br>`/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` |
-| Antigravity | **手动下载后本地安装** | 将包含 [Antigravity 插件](providers/antigravity/plugin/) 的仓库版本下载到本地，在仓库根目录运行 `agy plugin install ./providers/antigravity/plugin`。 |
-| 其他兼容 Agent Plugins 1.0 的客户端 | **依客户端而定** | 按客户端支持的命令或界面安装。仓库为 `ant-intl/antom-ai-tools`，插件目录为 [`providers/agent-plugins/plugin`](providers/agent-plugins/plugin/)。 |
+| Cursor | **一条命令** · 在聊天窗口输入 `/add-plugin antom-integration` | 从 [Cursor 插件市场](https://cursor.com/marketplace/antom) 安装 **Antom**。 |
+| Gemini CLI | **一条命令** · 在终端运行 `gemini extensions install https://github.com/ant-intl/antom-ai-tools` | 在 [Gemini CLI 扩展目录](https://geminicli.com/extensions/) 搜索 `antom-ai-tools`，复制安装命令。 |
+| Codex CLI / ChatGPT 桌面端（Codex） | **两条命令** · 在终端依次运行<br>`codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` | 如使用桌面端安装，先运行第一条命令添加市场，重启应用，在插件目录中选择 **Antom AI Tools** 来源，安装 **Antom**。 |
+| Claude Code | **两条命令** · 在 Claude Code 会话中依次输入<br>`/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` | 也可在添加市场后输入 `/plugin`，从 `antom` 市场选择并安装 `antom`。 |
+| Qoder CLI | **两条命令** · 在终端依次运行<br>`qodercli plugins marketplace add ant-intl/antom-ai-tools`<br>`qodercli plugins install antom@antom` | Qoder 与 Claude Code 共用 Antom 插件市场。测试本地分支时，将第一条命令中的 `ant-intl/antom-ai-tools` 换成仓库根目录的绝对路径。 |
+| Antigravity | **远程命令安装即将推出（Coming soon）** | 目前可下载仓库，按下方「本地开发与验证」中的步骤安装[本地插件](providers/antigravity/plugin/)。 |
+| 其他兼容 Agent Plugins 1.0 的客户端 | 依客户端而定 | 仓库为 `ant-intl/antom-ai-tools`，插件目录为 [`providers/agent-plugins/plugin`](providers/agent-plugins/plugin/)。 |
 
 ### 从 GitHub 安装
 
