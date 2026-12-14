@@ -2,9 +2,10 @@
 //
 // Source: skills/<skill>/...
 // Targets:
+//   - providers/agent-plugins/plugin/skills/<skill>/...
+//   - providers/antigravity/plugin/skills/<skill>/...
 //   - providers/cursor/plugin/skills/<skill>/...
 //   - providers/claude/plugin/skills/<skill>/...
-//   - providers/agent-plugins/plugin/skills/<skill>/...
 //
 // Usage:
 //   node scripts/sync-skills.mjs
@@ -21,6 +22,7 @@ const SOURCE_DIR = path.join(repoRoot, "skills");
 
 const TARGETS = [
   path.join(repoRoot, "providers/agent-plugins/plugin/skills"),
+  path.join(repoRoot, "providers/antigravity/plugin/skills"),
   path.join(repoRoot, "providers/cursor/plugin/skills"),
   path.join(repoRoot, "providers/claude/plugin/skills"),
 ];

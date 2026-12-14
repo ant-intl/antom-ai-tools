@@ -192,6 +192,7 @@ Antom 的 AI 工具可以帮你生成支付接入代码、在沙箱测试支付�
 | Claude Code | `antom` 插件提供共享技能、沙箱测试命令和可选的 MCP 连接。 | [从 GitHub 安装](#从-github-安装) |
 | Gemini CLI | `antom-ai-tools` 扩展提供共享技能和可选的 MCP 连接。 | [Gemini CLI 官方扩展目录](https://geminicli.com/extensions/)（搜索 `antom-ai-tools`） · [从 GitHub 安装](#从-github-安装) |
 | Qoder | 可分别安装 Antom CLI、支付接入和结算对账技能。 | [Antom CLI](https://qoder.cn/marketplace/skill?id=26d12b83-481d-4988-a7fc-0e9e6c442384) · [支付接入](https://qoder.cn/marketplace/skill?id=82012ef1-e8ac-4ded-965a-95f9dd4ee5e7) · [对账专家](https://qoder.cn/marketplace/skill?id=83b8dd88-6ccf-4d02-87bf-27664242e62d) |
+| Antigravity | 原生 `antom` 插件提供共享技能，并支持通过 Streamable HTTP 连接 Antom MCP（OAuth 授权）。 | [本地开发与验证](#从-github-安装)（`providers/antigravity/plugin`） |
 | 兼容 Agent Plugins 1.0 的客户端 | `antom` 可移植插件提供共享技能，可按需连接 Antom MCP。 | [可移植插件安装说明](#可移植-agent-插件) |
 
 ### 从 GitHub 安装
@@ -236,6 +237,14 @@ claude plugin validate .
 ```
 
 Codex 的[市场配置](.agents/plugins/marketplace.json)指向[标准插件包](providers/agent-plugins/plugin/)。
+
+在 **Antigravity** 中验证并安装原生插件包（`providers/antigravity/plugin`）：
+
+```bash
+agy plugin validate --strict ./providers/antigravity/plugin
+agy plugin install ./providers/antigravity/plugin
+agy plugin list --json
+```
 
 在 **Gemini CLI** 中验证并链接本地工作副本。
 

@@ -4,6 +4,7 @@ Edit Skills in [skills](../skills/). Run `npm run sync-skills` before opening a 
 
 | Client | Package | MCP configuration |
 | --- | --- | --- |
+| Antigravity | [Antigravity plugin](antigravity/plugin/) | [mcp_config.json](antigravity/plugin/mcp_config.json) |
 | Codex and Agent Plugins 1.0 clients | [Standard package](agent-plugins/plugin/) | [mcp.json](agent-plugins/plugin/mcp.json) |
 | Claude Code | [Claude plugin](claude/plugin/) | [.mcp.json](claude/plugin/.mcp.json) |
 | Cursor | [Cursor plugin](cursor/plugin/) | [mcp.json](cursor/plugin/mcp.json) |

@@ -209,6 +209,7 @@ See the [official Antom AI Tools documentation](https://docs.antom.com/ac/ref/ai
 | Claude Code | The `antom` plugin provides the shared Skills, sandbox test commands and optional MCP. | [Install from GitHub](#install-from-github) |
 | Gemini CLI | The `antom-ai-tools` extension includes the shared Skills and optional MCP. | [Gemini CLI Extensions](https://geminicli.com/extensions/) (search `antom-ai-tools`) · [Install from GitHub](#install-from-github) |
 | Qoder | Separate Skills for Antom CLI, payment integration, and settlement reconciliation. | [Antom CLI](https://qoder.com/marketplace/skill?id=abafa126-8fde-4bde-a2bd-419bd297fe31) · [Payment Integration](https://qoder.com/marketplace/skill?id=b6f6c385-abb1-4be9-b8aa-d0d7a3c78488) · [Reconciliation Expert](https://qoder.com/marketplace/skill?id=cfa3c2f8-5b38-4665-831d-0a3ca8fdac8e) |
+| Antigravity | The native `antom` plugin bundles the shared Skills and optional Antom MCP over Streamable HTTP with OAuth. | [Local development and verification](#install-from-github) (`providers/antigravity/plugin`) |
 | Agent Plugins 1.0 clients | The portable `antom` plugin includes the shared Skills and an optional Antom MCP connection. | [Portable plugin setup](#portable-agent-plugin) |
 
 ### Install from GitHub
@@ -253,6 +254,14 @@ claude plugin validate .
 ```
 
 The [Codex marketplace](.agents/plugins/marketplace.json) points to the [standard package](providers/agent-plugins/plugin/).
+
+For **Antigravity**, validate and install the native plugin package from the working copy (`providers/antigravity/plugin`).
+
+```bash
+agy plugin validate --strict ./providers/antigravity/plugin
+agy plugin install ./providers/antigravity/plugin
+agy plugin list --json
+```
 
 For **Gemini CLI**, validate and link the working copy.
 

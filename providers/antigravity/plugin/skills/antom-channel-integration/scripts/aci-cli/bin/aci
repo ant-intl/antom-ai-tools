@@ -1,0 +1,14 @@
+#!/bin/sh
+# The installed Skill includes the executable and its matching SDK.
+set -eu
+ACI_BIN_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+ACI_CLI_ROOT=$(CDPATH= cd -- "$ACI_BIN_DIR/.." && pwd)
+ACI_CLI_JAR=$ACI_CLI_ROOT/aci-cli.jar
+if [ ! -f "$ACI_CLI_JAR" ]; then
+    echo "The installed ACI CLI is incomplete. Reinstall the Skill with scripts/aci-cli/aci-cli.jar." >&2
+    exit 3
+fi
+if [ -n "${JAVA_HOME:-}" ]; then
+    exec "$JAVA_HOME/bin/java" -jar "$ACI_CLI_JAR" "$@"
+fi
+exec java -jar "$ACI_CLI_JAR" "$@"
