@@ -7,8 +7,6 @@ description: >-
   scope and current online guide for service availability and account eligibility.
 ---
 
-[English](SKILL.md) | [简体中文](SKILL.zh-CN.md)
-
 # Scope
 
 This is the unified Antom acquiring onboarding skill. Currently, it supports business in Hong Kong (HK) only. Determine the intended business region from the information already provided; ask only if it is unclear. For other regions, including Singapore, explain the current scope and do not start or resume application operations.
