@@ -202,15 +202,16 @@ Antom AI tools help you generate payment integration code, test payments in the 
 
 See the [official Antom AI Tools documentation](https://docs.antom.com/ac/ref/ai-tools?portal_channel=Antom_Website_WeChat_Owned&utm_campaign=product_innovation&utm_content=daiding&utm_medium=article&utm_source=wechat) to find which Antom capabilities each platform supports and how to install the tools.
 
-| Platform | What you can use | Get started |
-|----------|------------------|-------------|
-| Cursor | The official **Antom** plugin provides payment integration, settlement reconciliation, and access to Antom APIs via Antom MCP with OAuth. | [Cursor Marketplace](https://cursor.com/marketplace/antom) or `/add-plugin antom` · [Community directory](https://cursor.directory/plugins/antom-2) |
-| ChatGPT (Codex) | Antom Integration and Antom Reconciliation Expert are available as separate plugins. | [Antom Integration](https://chatgpt.com/plugins/plugins_6a96e1a333088191a3d94d8e5d379c10) · [Antom Reconciliation Expert](https://chatgpt.com/plugins/plugins_6a979109d2ac8191b059c526f9303693) |
-| Claude Code | The `antom` plugin provides the shared Skills, sandbox test commands and optional MCP. | [Install from GitHub](#install-from-github) |
-| Gemini CLI | The `antom-ai-tools` extension includes the shared Skills and optional MCP. | [Gemini CLI Extensions](https://geminicli.com/extensions/) (search `antom-ai-tools`) · [Install from GitHub](#install-from-github) |
-| Qoder | Separate Skills for Antom CLI, payment integration, and settlement reconciliation. | [Antom CLI](https://qoder.com/marketplace/skill?id=abafa126-8fde-4bde-a2bd-419bd297fe31) · [Payment Integration](https://qoder.com/marketplace/skill?id=b6f6c385-abb1-4be9-b8aa-d0d7a3c78488) · [Reconciliation Expert](https://qoder.com/marketplace/skill?id=cfa3c2f8-5b38-4665-831d-0a3ca8fdac8e) |
-| Antigravity | The native `antom` plugin bundles the shared Skills and optional Antom MCP over Streamable HTTP with OAuth. | [Local development and verification](#install-from-github) (`providers/antigravity/plugin`) |
-| Agent Plugins 1.0 clients | The portable `antom` plugin includes the shared Skills and an optional Antom MCP connection. | [Portable plugin setup](#portable-agent-plugin) |
+| Platform | Where to install | Command or installation link |
+|---|---|---|
+| Codex CLI | Terminal, in order | `codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` |
+| Claude Code | Claude Code session, in order | `/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` |
+| Cursor | Cursor chat | `/add-plugin antom` or [Cursor Marketplace](https://cursor.com/marketplace/antom) |
+| Gemini CLI | Terminal | `gemini extensions install https://github.com/ant-intl/antom-ai-tools` |
+| Antigravity | Terminal at the root of a local checkout | `agy plugin install ./providers/antigravity/plugin` |
+| ChatGPT | Plugin directory, installed separately | [Antom Integration](https://chatgpt.com/plugins/plugins_6a96e1a333088191a3d94d8e5d379c10) · [Antom Reconciliation Expert](https://chatgpt.com/plugins/plugins_6a979109d2ac8191b059c526f9303693) |
+| Qoder | Skill marketplace, installed separately | [Antom CLI](https://qoder.com/marketplace/skill?id=abafa126-8fde-4bde-a2bd-419bd297fe31) · [Payment Integration](https://qoder.com/marketplace/skill?id=b6f6c385-abb1-4be9-b8aa-d0d7a3c78488) · [Reconciliation Expert](https://qoder.com/marketplace/skill?id=cfa3c2f8-5b38-4665-831d-0a3ca8fdac8e) |
+| Agent Plugins 1.0 clients | Client plugin installer | Select [`providers/agent-plugins/plugin`](providers/agent-plugins/plugin/) in `ant-intl/antom-ai-tools` |
 
 ### Install from GitHub
 
