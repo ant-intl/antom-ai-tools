@@ -1,0 +1,47 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "antom",
+  "version": "0.1.1",
+  "description": "Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.",
+  "author": {
+    "name": "Antom",
+    "email": "TechnicalService@antom.com",
+    "url": "https://www.antom.com/"
+  },
+  "homepage": "https://docs.antom.com",
+  "repository": "https://github.com/ant-intl/antom-ai-tools",
+  "license": "MIT",
+  "keywords": [
+    "antom",
+    "payments",
+    "payment-integration",
+    "reconciliation"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Antom",
+        "shortDescription": "Antom documentation, onboarding and payments",
+        "longDescription": "Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.",
+        "developerName": "Antom",
+        "category": "Payments",
+        "capabilities": [
+          "Interactive",
+          "Write",
+          "Research"
+        ],
+        "websiteURL": "https://www.antom.com/",
+        "privacyPolicyURL": "https://docs.antom.com/ac/Platform/fm0m91",
+        "termsOfServiceURL": "https://docs.antom.com/ac/Platform/fm0m91",
+        "defaultPrompt": [
+          "Find the official Antom refund API reference.",
+          "What information do I need for Antom merchant onboarding?",
+          "Help me choose an Antom payment integration."
+        ],
+        "brandColor": "#0A22AA",
+        "composerIcon": "./assets/logo_antom.svg",
+        "logo": "./assets/logo_antom.svg"
+      }
+    }
+  }
+}

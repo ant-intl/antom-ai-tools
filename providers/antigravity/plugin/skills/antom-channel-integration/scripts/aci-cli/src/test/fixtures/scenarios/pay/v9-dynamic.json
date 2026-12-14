@@ -1,0 +1,104 @@
+{
+  "id": "v9-dynamic",
+  "category": "protocol",
+  "confirmed": true,
+  "description": "Synthetic V9 request with independent fixed expectations for dynamic path, transport and security.",
+  "input": {
+    "paymentRequestId": "synthetic-v9/order 1",
+    "merchantId": "untrusted-body-merchant",
+    "paymentAmount": {
+      "currency": "USD",
+      "value": "1250"
+    }
+  },
+  "context": {
+    "present": true,
+    "channelCode": "example",
+    "merchantId": "synthetic-merchant",
+    "runtimeEnv": null
+  },
+  "http": {
+    "calls": 1,
+    "response": {
+      "statusCode": 200,
+      "headers": {
+        "Signature": "synthetic-response-signature"
+      },
+      "body": "{\"state\":\"accepted\",\"code\":\"00\",\"message\":\"Accepted\",\"payment_id\":\"synthetic-payment\"}"
+    },
+    "routeKey": "V9",
+    "path": "/v9/payments/{reference}"
+  },
+  "expectedRequest": {
+    "method": "PUT",
+    "contentType": "JSON",
+    "pathParameters": {
+      "reference": "synthetic-v9/order 1"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Signature": "synthetic-signature",
+      "Protocol-Security": "synthetic-v9"
+    },
+    "queryParameters": {
+      "protocol": "v9"
+    },
+    "formParameters": {},
+    "attributes": {},
+    "body": "{\"reference\":\"synthetic-v9/order 1\",\"amount\":\"1250\",\"currency\":\"USD\"}"
+  },
+  "security": {
+    "requestSign": {
+      "calls": 1,
+      "request": {
+        "merchantId": "synthetic-merchant",
+        "algorithm": "HMAC_SHA256_BASE64",
+        "content": "{\"reference\":\"synthetic-v9/order 1\",\"amount\":\"1250\",\"currency\":\"USD\"}"
+      },
+      "result": "synthetic-signature"
+    },
+    "responseVerify": {
+      "calls": 1,
+      "request": {
+        "merchantId": "synthetic-merchant",
+        "algorithm": "HMAC_SHA256_BASE64",
+        "content": "{\"state\":\"accepted\",\"code\":\"00\",\"message\":\"Accepted\",\"payment_id\":\"synthetic-payment\"}",
+        "signature": "synthetic-response-signature"
+      },
+      "result": true
+    }
+  },
+  "resultCode": [
+    {
+      "calls": 1,
+      "request": {
+        "channelCode": "example",
+        "channelResultCode": "00",
+        "channelResultMsg": "Accepted",
+        "api": "pay"
+      },
+      "result": {
+        "resultStatus": "S",
+        "resultCode": "SUCCESS",
+        "resultMessage": "Accepted"
+      }
+    }
+  ],
+  "expectedResult": {
+    "result": {
+      "resultStatus": "S",
+      "resultCode": "SUCCESS",
+      "resultMessage": "Accepted"
+    },
+    "paymentId": "synthetic-v9-payment",
+    "paymentAmount": {
+      "currency": "USD",
+      "value": "1250"
+    },
+    "paymentCreateTime": null,
+    "normalUrl": null,
+    "paymentResultInfo": null,
+    "orderCodeForm": null,
+    "transparentInfo": "{\"state\":\"accepted\"}"
+  }
+}

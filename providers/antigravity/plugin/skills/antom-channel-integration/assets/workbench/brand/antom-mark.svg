@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 23 23" fill="none"><title>Antom</title><g clip-path="url(#clip0_554_346)">
+<path d="M9.31599 16.7026C8.98365 17.3543 8.95547 17.9485 9.21265 18.4535C9.90316 19.09 11.7563 20.0353 16.6415 19.925L15.6832 17.5352C13.4602 17.763 10.4821 17.817 9.31716 16.7026H9.31599Z" fill="url(#paint0_linear_554_346)" />
+<path d="M10.3963 6.20519C10.5314 5.86933 11.007 5.8705 11.1409 6.20754C12.1907 8.8404 16.9703 20.7505 16.9703 20.7505C17.1276 21.1862 17.5293 21.5361 18.0636 21.5361H20.9889C21.3705 21.5361 21.6406 21.1474 21.4962 20.7904C20.1762 17.5176 14.6287 4.36031 13.0762 0.6635C12.9059 0.259528 12.509 0 12.0709 0H9.46392C9.0259 0 8.62897 0.259528 8.45869 0.6635C6.99195 4.14775 1.35749 17.5246 0.0387091 20.7951C-0.10456 21.1498 0.164363 21.5361 0.543673 21.5361H3.35856C3.88113 21.5361 4.36848 21.2613 4.5646 20.7505L10.3975 6.20519H10.3963Z" fill="#0A22AA" />
+</g>
+<defs>
+<linearGradient id="paint0_linear_554_346" x1="7.89857" y1="16.4771" x2="17.3837" y2="19.9297" gradientUnits="userSpaceOnUse">
+<stop offset="0.2" stop-color="#001676" />
+<stop offset="0.34" stop-color="#002087" />
+<stop offset="0.62" stop-color="#003BB6" />
+<stop offset="1" stop-color="#0066FF" />
+</linearGradient>
+<linearGradient id="paint1_linear_554_346" x1="7.322" y1="17.6561" x2="22.8197" y2="6.39661" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0A22AA" />
+<stop offset="0.32" stop-color="#034FE3" />
+<stop offset="0.5" stop-color="#0066FF" />
+<stop offset="0.54" stop-color="#006AFF" />
+<stop offset="0.76" stop-color="#0080FF" />
+<stop offset="0.9" stop-color="#0088FF" />
+</linearGradient>
+<clipPath id="clip0_554_346">
+<rect width="103.998" height="22" fill="white" />
+</clipPath>
+</defs>
+</svg>

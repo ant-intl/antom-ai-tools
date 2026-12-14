@@ -1,7 +1,7 @@
 {
   "name": "antom-ai-tools",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Antom AI Tools \u2014 skills and editor plugins for AI-assisted Antom payment integration.",
   "scripts": {
     "sync-skills": "node scripts/sync-skills.mjs",

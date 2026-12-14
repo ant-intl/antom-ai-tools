@@ -5,15 +5,15 @@
     "email": "TechnicalService@antom.com"
   },
   "metadata": {
-    "description": "Antom AI plugins for Claude Code: payment product selection, integration mode guidance, and security validation.",
-    "version": "0.1.0"
+    "description": "Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.",
+    "version": "0.1.1"
   },
   "plugins": [
     {
       "name": "antom",
       "source": "./providers/claude/plugin/",
-      "description": "Antom payment integration guidance for Claude Code.",
-      "version": "0.1.0",
+      "description": "Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.",
+      "version": "0.1.1",
       "author": {
         "name": "Antom"
       }

@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Antom AI plugins for Cursor: payment product selection, integration mode guidance, and security validation.",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "plugins": [
     {

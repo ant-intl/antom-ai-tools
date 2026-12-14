@@ -7,9 +7,9 @@
   "plugins": [
     {
       "name": "antom",
-      "source": "./providers/codex/plugins/antom-integration/",
-      "description": "Antom payment integration guidance for Codex",
-      "version": "0.1.0",
+      "source": "./providers/agent-plugins/plugin/",
+      "description": "Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.",
+      "version": "0.1.1",
       "author": {
         "name": "Antom"
       }

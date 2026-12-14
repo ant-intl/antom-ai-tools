@@ -1,10 +1,12 @@
 # Antom (Cursor)
 
-Antom payment integration guidance for Cursor — product selection, integration
-mode, code generation, and security validation.
+Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.
 
 ## Contents
 
+- `skills/antom-docs/`: Official documentation and FAQ search.
+- `skills/antom-onboarding/`: Merchant onboarding guidance.
+- `skills/antom-channel-integration/`: Channel adapter development.
 - `.cursor-plugin/plugin.json`: Cursor plugin manifest.
 - `mcp.json`: Hosted Antom MCP server connection.
 - `skills/antom-integration/SKILL.md`: Antom integration skill (Cursor will
