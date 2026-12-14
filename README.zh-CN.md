@@ -12,7 +12,7 @@ Antom AI Tools 帮助开发者在 AI 产品中接入 Antom 支付。仓库提供
 | **antom-reconciliation-expert** | 校验结算明细报表（CSV 或 XLSX）中的结算金额并分析费用。登录 Antom CLI 后可在线获取报表。 |
 | **antom-channel-integration** | 使用 ACI 构建机构侧 AIS 渠道适配器，了解 SPI 契约，实现字段映射和安全规则，生成适配项目，并核对测试与交付要求。 |
 | [antom-docs](skills/antom-docs/SKILL.md) | 检索并引用官方文档、FAQ 和 API 参考。需要支持 `antom docs search` 和 `antom docs read` 的 CLI 版本。 |
-| [antom-onboarding](skills/antom-onboarding/SKILL.zh-CN.md) | 了解香港收单入驻要求。办理申请前需确认在线指南已开放服务，且当前账户符合条件。 |
+| [antom-onboarding](skills/antom-onboarding/SKILL.zh-CN.md) | 了解 Antom 商户入驻要求，准备申请材料，查询申请进度。 |
 
 <a name="antom-integration"></a>
 

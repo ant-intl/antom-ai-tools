@@ -12,7 +12,7 @@ A one-stop repository for building AI-powered products with Antom payment integr
 | **antom-reconciliation-expert** | Validate settlement amounts and analyze fees in Settlement Detail reports (CSV/XLSX). Retrieve reports online with an authenticated Antom CLI. |
 | **antom-channel-integration** | Use ACI to build institution-side AIS channel adapters: understand SPI contracts, implement field mappings and security rules, generate tailored projects, and verify testing and delivery requirements. |
 | [antom-docs](skills/antom-docs/SKILL.md) | Search and cite official guides, FAQs and API references. Requires a CLI with `antom docs search` and `antom docs read`. |
-| [antom-onboarding](skills/antom-onboarding/SKILL.md) | Check Hong Kong acquiring onboarding requirements. Application operations depend on current guide availability and account eligibility. |
+| [antom-onboarding](skills/antom-onboarding/SKILL.md) | Understand Antom merchant onboarding requirements, prepare application materials, and track application progress. |
 
 <a name="antom-integration"></a>
 

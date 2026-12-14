@@ -5,14 +5,14 @@
     "email": "TechnicalService@antom.com"
   },
   "metadata": {
-    "description": "Search Antom docs, check Hong Kong onboarding requirements, integrate payments and channels, and reconcile settlement reports.",
+    "description": "Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.",
     "version": "0.1.1"
   },
   "plugins": [
     {
       "name": "antom",
       "source": "./providers/claude/plugin/",
-      "description": "Search Antom docs, check Hong Kong onboarding requirements, integrate payments and channels, and reconcile settlement reports.",
+      "description": "Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.",
       "version": "0.1.1",
       "author": {
         "name": "Antom"
