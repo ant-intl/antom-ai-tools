@@ -11,6 +11,8 @@ Antom AI Tools 帮助开发者在 AI 产品中接入 Antom 支付。仓库提供
 | **antom-integration** | 接入 Antom 支付产品，包括一次性支付（One-time Payments）、令牌化支付（Tokenized Payment）和订阅支付（Subscription Payment）。 |
 | **antom-reconciliation-expert** | 校验结算明细报表（CSV 或 XLSX）中的结算金额并分析费用。登录 Antom CLI 后可在线获取报表。 |
 | **antom-channel-integration** | 使用 ACI 构建机构侧 AIS 渠道适配器，了解 SPI 契约，实现字段映射和安全规则，生成适配项目，并核对测试与交付要求。 |
+| [antom-docs](skills/antom-docs/SKILL.md) | 检索并引用官方文档、FAQ 和 API 参考。需要支持 `antom docs search` 和 `antom docs read` 的 CLI 版本。 |
+| [antom-onboarding](skills/antom-onboarding/SKILL.zh-CN.md) | 了解香港收单入驻要求。办理申请前需确认在线指南已开放服务，且当前账户符合条件。 |
 
 <a name="antom-integration"></a>
 
@@ -160,13 +162,9 @@ sh skills/antom-channel-integration/scripts/aci-cli/bin/aci init --output ../my-
 
 ## 可移植 Agent 插件
 
-仓库根目录遵循 [Agent Plugins 1.0 规范](https://agent-plugins.org/)：
+Codex 与 [Agent Plugins 1.0](https://agent-plugins.org/) 客户端共用 [Antom 标准包](providers/agent-plugins/plugin/)。在兼容客户端中选择 Git 仓库 `ant-intl/antom-ai-tools` 和子目录 `providers/agent-plugins/plugin`。如果客户端只接受本地路径，请从本地检出目录加载这个子目录。
 
-- [`plugin.json`](plugin.json) 声明可移植插件的信息。
-- [`skills/`](skills/) 是随插件分发的 Agent 技能的统一维护目录。
-- [`mcp.json`](mcp.json) 声明可选的 Antom MCP 服务连接。
-
-各兼容客户端自行管理安装、权限和身份验证。请按客户端说明，将本仓库根目录作为 Agent 插件加载。
+原先直接加载仓库根目录的用户需要切换到该子目录。插件名从 `antom-ai-tools` 改为 `antom`，Codex 安装命令不变。[插件清单](providers/agent-plugins/plugin/plugin.json)、[技能](providers/agent-plugins/plugin/skills/) 和 MCP 配置都在包内。授权由客户端管理。
 
 ### Antom MCP 服务
 
@@ -174,7 +172,7 @@ sh skills/antom-channel-integration/scripts/aci-cli/bin/aci init --output ../my-
 
 - 服务地址：`https://mcp.antom.com`
 - 传输协议：Streamable HTTP
-- 配置文件：[`mcp.json`](mcp.json)
+- 配置文件：[`mcp.json`](providers/agent-plugins/plugin/mcp.json)
 - 使用说明：[Antom MCP 文档](https://docs.antom.com/ac/ref_zh-cn/mcp)
 
 MCP 服务为现有技能提供补充能力。如果 MCP 连接不可用，兼容客户端仍可加载随插件分发的技能。
@@ -191,10 +189,10 @@ Antom 的 AI 工具可以帮你生成支付接入代码、在沙箱测试支付�
 |------|----------|----------|
 | Cursor | 官方 **Antom** 插件支持支付接入、结算对账，以及通过 Antom MCP 调用 Antom API（需 OAuth 授权）。 | [Cursor 官方市场](https://cursor.com/marketplace/antom)，或运行 `/add-plugin antom` · [社区目录](https://cursor.directory/plugins/antom-2) |
 | ChatGPT（Codex） | Antom Integration 和 Antom Reconciliation Expert 可分别安装。 | [支付接入插件](https://chatgpt.com/plugins/plugins_6a96e1a333088191a3d94d8e5d379c10) · [对账专家插件](https://chatgpt.com/plugins/plugins_6a979109d2ac8191b059c526f9303693) |
-| Claude Code | `antom` 插件提供支付接入指导和沙箱测试命令。 | [从 GitHub 安装](#从-github-安装) |
-| Gemini CLI | `antom-ai-tools` 扩展提供 Antom 支付接入和结算对账技能。 | [Gemini CLI 官方扩展目录](https://geminicli.com/extensions/)（搜索 `antom-ai-tools`） · [从 GitHub 安装](#从-github-安装) |
+| Claude Code | `antom` 插件提供共享技能、沙箱测试命令和可选的 MCP 连接。 | [从 GitHub 安装](#从-github-安装) |
+| Gemini CLI | `antom-ai-tools` 扩展提供共享技能和可选的 MCP 连接。 | [Gemini CLI 官方扩展目录](https://geminicli.com/extensions/)（搜索 `antom-ai-tools`） · [从 GitHub 安装](#从-github-安装) |
 | Qoder | 可分别安装 Antom CLI、支付接入和结算对账技能。 | [Antom CLI](https://qoder.cn/marketplace/skill?id=26d12b83-481d-4988-a7fc-0e9e6c442384) · [支付接入](https://qoder.cn/marketplace/skill?id=82012ef1-e8ac-4ded-965a-95f9dd4ee5e7) · [对账专家](https://qoder.cn/marketplace/skill?id=83b8dd88-6ccf-4d02-87bf-27664242e62d) |
-| 兼容 Agent Plugins 1.0 的客户端 | `antom-ai-tools` 可移植插件提供共享技能，可按需连接 Antom MCP。 | [可移植插件安装说明](#可移植-agent-插件) |
+| 兼容 Agent Plugins 1.0 的客户端 | `antom` 可移植插件提供共享技能，可按需连接 Antom MCP。 | [可移植插件安装说明](#可移植-agent-插件) |
 
 ### 从 GitHub 安装
 
@@ -237,7 +235,7 @@ cp -R providers/cursor/plugin ~/.cursor/plugins/local/antom
 claude plugin validate .
 ```
 
-在 **Codex** 中加载本地插件时，可参考仓库的[市场配置](.codex-plugin/marketplace.json)和[插件清单](providers/codex/plugins/antom-integration/.codex-plugin/plugin.json)。旧版导入器读取 [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)。
+Codex 的[市场配置](.agents/plugins/marketplace.json)指向[标准插件包](providers/agent-plugins/plugin/)。
 
 在 **Gemini CLI** 中验证并链接本地工作副本。
 

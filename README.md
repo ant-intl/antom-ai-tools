@@ -11,6 +11,8 @@ A one-stop repository for building AI-powered products with Antom payment integr
 | **antom-integration** | Integrate Antom payment products including One-time Payments, Tokenized Payment, and Subscription Payment. |
 | **antom-reconciliation-expert** | Validate settlement amounts and analyze fees in Settlement Detail reports (CSV/XLSX). Retrieve reports online with an authenticated Antom CLI. |
 | **antom-channel-integration** | Use ACI to build institution-side AIS channel adapters: understand SPI contracts, implement field mappings and security rules, generate tailored projects, and verify testing and delivery requirements. |
+| [antom-docs](skills/antom-docs/SKILL.md) | Search and cite official guides, FAQs and API references. Requires a CLI with `antom docs search` and `antom docs read`. |
+| [antom-onboarding](skills/antom-onboarding/SKILL.md) | Check Hong Kong acquiring onboarding requirements. Application operations depend on current guide availability and account eligibility. |
 
 <a name="antom-integration"></a>
 
@@ -177,13 +179,9 @@ Use $antom-channel-integration in my adapter directory. Implement pay, inquiryPa
 
 ## Portable Agent Plugin
 
-The repository root follows the [Agent Plugins 1.0 specification](https://agent-plugins.org/):
+Codex and [Agent Plugins 1.0](https://agent-plugins.org/) clients share the [Antom package](providers/agent-plugins/plugin/). Select Git repository `ant-intl/antom-ai-tools` and subdirectory `providers/agent-plugins/plugin`. For clients that require a local directory, load that folder from a checkout.
 
-- [`plugin.json`](plugin.json) identifies the portable plugin.
-- [`skills/`](skills/) remains the source of truth for the bundled Agent Skills.
-- [`mcp.json`](mcp.json) declares the optional Antom MCP server connection.
-
-Installation, permissions, and authentication are managed by each compatible client. Follow the instructions provided by your client to load this repository root as an Agent Plugin.
+If you previously loaded the repository root, switch to this subdirectory. The portable plugin name changed from `antom-ai-tools` to `antom`. Codex install commands stay the same. The package contains its own [manifest](providers/agent-plugins/plugin/plugin.json), [Skills](providers/agent-plugins/plugin/skills/), and MCP configuration. Your client manages authorization.
 
 ### Antom MCP Server
 
@@ -191,7 +189,7 @@ The portable plugin declares the hosted Antom MCP server:
 
 - Endpoint: `https://mcp.antom.com`
 - Transport: Streamable HTTP
-- Configuration: [`mcp.json`](mcp.json)
+- Configuration: [`mcp.json`](providers/agent-plugins/plugin/mcp.json)
 - Documentation: [Antom MCP documentation](https://docs.antom.com/ac/ref_zh-cn/mcp)
 
 The MCP server complements the existing Skills and does not replace them. If the MCP connection is unavailable, compatible clients can continue loading the bundled Skills.
@@ -208,10 +206,10 @@ See the [official Antom AI Tools documentation](https://docs.antom.com/ac/ref/ai
 |----------|------------------|-------------|
 | Cursor | The official **Antom** plugin provides payment integration, settlement reconciliation, and access to Antom APIs via Antom MCP with OAuth. | [Cursor Marketplace](https://cursor.com/marketplace/antom) or `/add-plugin antom` · [Community directory](https://cursor.directory/plugins/antom-2) |
 | ChatGPT (Codex) | Antom Integration and Antom Reconciliation Expert are available as separate plugins. | [Antom Integration](https://chatgpt.com/plugins/plugins_6a96e1a333088191a3d94d8e5d379c10) · [Antom Reconciliation Expert](https://chatgpt.com/plugins/plugins_6a979109d2ac8191b059c526f9303693) |
-| Claude Code | The `antom` plugin provides payment integration guidance and sandbox test commands. | [Install from GitHub](#install-from-github) |
-| Gemini CLI | The `antom-ai-tools` extension includes Skills for Antom payment integration and settlement reconciliation. | [Gemini CLI Extensions](https://geminicli.com/extensions/) (search `antom-ai-tools`) · [Install from GitHub](#install-from-github) |
+| Claude Code | The `antom` plugin provides the shared Skills, sandbox test commands and optional MCP. | [Install from GitHub](#install-from-github) |
+| Gemini CLI | The `antom-ai-tools` extension includes the shared Skills and optional MCP. | [Gemini CLI Extensions](https://geminicli.com/extensions/) (search `antom-ai-tools`) · [Install from GitHub](#install-from-github) |
 | Qoder | Separate Skills for Antom CLI, payment integration, and settlement reconciliation. | [Antom CLI](https://qoder.com/marketplace/skill?id=abafa126-8fde-4bde-a2bd-419bd297fe31) · [Payment Integration](https://qoder.com/marketplace/skill?id=b6f6c385-abb1-4be9-b8aa-d0d7a3c78488) · [Reconciliation Expert](https://qoder.com/marketplace/skill?id=cfa3c2f8-5b38-4665-831d-0a3ca8fdac8e) |
-| Agent Plugins 1.0 clients | The portable `antom-ai-tools` plugin includes the shared Skills and an optional Antom MCP connection. | [Portable plugin setup](#portable-agent-plugin) |
+| Agent Plugins 1.0 clients | The portable `antom` plugin includes the shared Skills and an optional Antom MCP connection. | [Portable plugin setup](#portable-agent-plugin) |
 
 ### Install from GitHub
 
@@ -254,7 +252,7 @@ For **Claude Code**, point the marketplace at the working copy and validate the 
 claude plugin validate .
 ```
 
-For **Codex**, see the repository [marketplace configuration](.codex-plugin/marketplace.json) and the [plugin manifest](providers/codex/plugins/antom-integration/.codex-plugin/plugin.json). The legacy importer reads [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json).
+The [Codex marketplace](.agents/plugins/marketplace.json) points to the [standard package](providers/agent-plugins/plugin/).
 
 For **Gemini CLI**, validate and link the working copy.
 

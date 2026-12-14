@@ -1,8 +1,8 @@
 {
   "name": "antom",
   "displayName": "Antom",
-  "version": "0.1.0",
-  "description": "Antom payment integration guidance for Cursor: product selection, integration mode (Payment Element / Checkout / API-only), and security validation.",
+  "version": "0.1.1",
+  "description": "Search Antom docs, check Hong Kong onboarding requirements, integrate payments and channels, and reconcile settlement reports.",
   "author": {
     "name": "Antom",
     "email": "TechnicalService@antom.com"

@@ -1,10 +1,14 @@
 # Antom (Claude Code)
 
-Antom payment integration guidance for Claude Code — product selection,
-integration mode, code generation, and security validation.
+Search Antom docs, check Hong Kong onboarding requirements, integrate payments and channels, and reconcile settlement reports.
 
 ## Contents
 
+- `.mcp.json`: Optional Antom MCP connection through client-managed OAuth.
+- `skills/antom-docs/`: Official documentation and FAQ search.
+- `skills/antom-onboarding/`: Hong Kong onboarding guidance.
+- `skills/antom-channel-integration/`: Channel adapter development.
+- `skills/antom-reconciliation-expert/`: Settlement report analysis.
 - `.claude-plugin/plugin.json`: Claude Code plugin manifest.
 - `skills/antom-integration/SKILL.md`: Antom integration skill (Claude will
   trigger this skill automatically based on the prompt).
@@ -41,7 +45,7 @@ From the repository root, register this repo as a local marketplace and
 install the plugin:
 
 ```text
-/plugin marketplace add /absolute/path/to/ai-antom
+/plugin marketplace add /absolute/path/to/antom-ai-tools
 /plugin install antom@antom
 ```
 

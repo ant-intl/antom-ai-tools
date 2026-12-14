@@ -4,7 +4,7 @@
 // Targets:
 //   - providers/cursor/plugin/skills/<skill>/...
 //   - providers/claude/plugin/skills/<skill>/...
-//   - providers/codex/plugins/antom-integration/skills/<skill>/...
+//   - providers/agent-plugins/plugin/skills/<skill>/...
 //
 // Usage:
 //   node scripts/sync-skills.mjs
@@ -19,14 +19,8 @@ const repoRoot = path.resolve(path.dirname(__filename), "..");
 
 const SOURCE_DIR = path.join(repoRoot, "skills");
 
-// Codex bundles every skill under the single antom-integration plugin, so all
-// skills share one plugin's skills/ directory (one plugin, multiple skills).
-const CODEX_SKILLS_DIR = path.join(
-  repoRoot,
-  "providers/codex/plugins/antom-integration/skills",
-);
-
-const FLAT_TARGETS = [
+const TARGETS = [
+  path.join(repoRoot, "providers/agent-plugins/plugin/skills"),
   path.join(repoRoot, "providers/cursor/plugin/skills"),
   path.join(repoRoot, "providers/claude/plugin/skills"),
 ];
@@ -61,11 +55,7 @@ const run = async () => {
 
   for (const skill of skillNames) {
     const skillSource = path.join(SOURCE_DIR, skill);
-    const targets = [
-      ...FLAT_TARGETS.map((base) => path.join(base, skill)),
-      // Codex layout: providers/codex/plugins/antom-integration/skills/<skill>/
-      path.join(CODEX_SKILLS_DIR, skill),
-    ];
+    const targets = TARGETS.map((base) => path.join(base, skill));
 
     for await (const file of walk(skillSource)) {
       const rel = path.relative(skillSource, file);
