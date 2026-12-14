@@ -1,0 +1,42 @@
+README.md
+  s_f65b6ab37e4f43::t_6edabad2cf6676 192,194,205-212,227
+.agents/plugins/marketplace.json
+  s_f65b6ab37e4f43::t_6edabad2cf6676 8
+.codex-plugin/marketplace.json
+  s_f65b6ab37e4f43::t_6edabad2cf6676 9
+providers/codex/plugins/antom-integration/.codex-plugin/plugin.json
+  s_f65b6ab37e4f43::t_6edabad2cf6676 2,22
+.cursor-plugin/marketplace.json
+  s_f65b6ab37e4f43::t_6edabad2cf6676 13
+providers/claude/plugin/.claude-plugin/plugin.json
+  s_f65b6ab37e4f43::t_6edabad2cf6676 2
+.claude-plugin/marketplace.json
+  s_f65b6ab37e4f43::t_6edabad2cf6676 13
+providers/claude/plugin/README.md
+  s_f65b6ab37e4f43::t_6edabad2cf6676 1,45
+providers/cursor/plugin/README.md
+  s_f65b6ab37e4f43::t_6edabad2cf6676 1,63
+providers/cursor/plugin/.cursor-plugin/plugin.json
+  s_f65b6ab37e4f43::t_6edabad2cf6676 2-3
+README.zh-CN.md
+  s_f65b6ab37e4f43::t_6edabad2cf6676 192,194,205-212,227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bdd7b39785ac1cb8f09b0909e0960d8918a7809c",
+  "prompts": {},
+  "sessions": {
+    "s_f65b6ab37e4f43": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25f1f-a6d6-7451-915e-5d4940a972b4",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "yanhong <yanhong.yan@alibaba-inc.com>"
+    }
+  },
+  "trace_turns": {
+    "t_6edabad2cf6676": 10
+  }
+}
