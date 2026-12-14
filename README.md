@@ -23,23 +23,23 @@ Antom AI Tools includes **five Agent Skills** for integrating payments, testing 
 
 ## Antom CLI
 
-Describe a task to your AI assistant or use the CLI directly in a terminal or script. For example, ask your assistant to simulate a sandbox payment notification and check whether your app updates the order status correctly.
+Use Antom CLI to test integrations in the sandbox, troubleshoot requests, and reconcile transactions. **`antom payments` is for sandbox testing only.** For live payments, captures, and refunds, use the Antom API or SDK in your application.
 
-| Task | What you can do | Commands |
-|---|---|---|
-| Agent setup | Install plugins or skills and check installation status | `antom agent setup` |
-| Accounts and sandboxes | Sign in, switch accounts, and create or find a sandbox | `antom login`, `antom sandbox` |
-| Payments and refunds | Create sessions, initiate, capture or cancel payments, issue refunds, and check results | `antom payments` |
-| Payment methods and authorization | Save payment methods and manage authorizations | `antom vaults`, `antom authorizations` |
-| Subscriptions and billing | Manage customers, products, prices, subscriptions, invoices, and usage-based billing | `antom billing` |
-| Testing and troubleshooting | Simulate and listen for sandbox notifications and diagnose integration requests | `antom notification`, `antom integration diagnose` |
-| Reports and reconciliation | List available reports and retrieve transaction details | `antom report` |
+The table lists common commands. Run `antom --map` to see the full command tree for your installed version.
 
-Run `antom --map` to see all commands in your installed version or read the [Antom CLI guide](https://docs.antom.com/ac/ref/antom_cli).
+| Task | Common commands |
+|---|---|
+| Set up your AI assistant and sign in to your merchant account | `antom agent setup`, `antom login` |
+| Create or reuse a test sandbox | `antom sandbox create` |
+| Test payments, captures, cancellations, refunds, payment method storage, authorization, subscription billing, and webhooks in the **sandbox** | `antom payments`, `antom vaults`, `antom authorizations`, `antom billing`, `antom notification` |
+| Diagnose a payment request by request ID | `antom integration diagnose` |
+| Look up transaction details and get reconciliation file download links | `antom report transaction-detail`, `antom report download-list` |
+
+`antom report` queries sandbox data by default. To check live transactions or retrieve live reports, use an authorized merchant account and add `--live` to each report query. See the [Antom CLI guide](https://docs.antom.com/ac/ref/antom_cli).
 
 ### Antom MCP Server
 
-In clients that support MCP, your assistant can also check payment and refund status, diagnose failed requests, and retrieve report download links. For example, use MCP to check a refund’s progress and the CLI to issue a refund.
+In clients that support MCP, your assistant can check payment and refund status, diagnose failed requests, and retrieve report download links.
 
 [Antom MCP](https://docs.antom.com/ac/ref/mcp) currently requires allowlisting. Complete OAuth in your client. Test and Live permissions are separate. Check your connection for available tools.
 
@@ -53,19 +53,16 @@ Send this prompt to your AI assistant or choose your platform in the table below
 
 Enter commands starting with `/` in the platform’s chat. Run all other commands in a terminal. For multiple commands, follow the order shown.
 
-| Platform | Install via command | Alternative installation |
+| Platform | Installation command | Official marketplace |
 |---|---|---|
 | Cursor | `/add-plugin antom-integration` | [Cursor Marketplace](https://cursor.com/marketplace/antom) |
 | Gemini CLI | `gemini extensions install https://github.com/ant-intl/antom-ai-tools` | [Gemini CLI Extensions](https://geminicli.com/extensions/) |
-| Codex CLI / ChatGPT desktop (Codex) | `codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` | Plugins Directory → Antom AI Tools → Antom |
-| Claude Code | `/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` | `/plugin` → Discover → Antom |
-| Qoder CLI | `qodercli plugins marketplace add ant-intl/antom-ai-tools`<br>`qodercli plugins install antom@antom` | — |
-| Antigravity | *Remote installation coming soon* | [Local installation](#local-development-and-verification) |
-| Agent Plugins 1.0 clients | Client-specific | [Portable plugin package](providers/agent-plugins/plugin/) |
+| Codex / ChatGPT | `codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` | [ChatGPT Plugins](https://chatgpt.com/plugins/plugins_6a96e1a333088191a3d94d8e5d379c10) |
+| Claude Code | `/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` | — |
+| Qoder CLI | `qodercli plugins marketplace add ant-intl/antom-ai-tools`<br>`qodercli plugins install antom@antom` | [Qoder Marketplace](https://qoder.com/zh/marketplace/plugin?id=d799dcef-1fe5-4fd8-81fd-5e41dcfd4fa7) |
+| Antigravity | *Coming soon* | — |
 
-To install through the plugin directory in ChatGPT desktop or Claude Code, run the first command in the corresponding row to add the Antom marketplace. Restart ChatGPT desktop before opening the Plugins Directory.
-
-Available features may vary by platform and version. See the [Antom AI Tools documentation](https://docs.antom.com/ac/ref/ai-tools).
+We recommend installing directly from GitHub to get the latest plugin and skills. Updates may take longer to appear in official marketplaces. See the [Antom AI Tools documentation](https://docs.antom.com/ac/ref/ai-tools) for platform support.
 
 ## Portable Agent Plugin
 

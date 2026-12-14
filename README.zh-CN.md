@@ -23,23 +23,23 @@ Antom AI Tools 提供 **5 个 Agent Skills**，帮助 AI 助手接入支付、�
 
 ## Antom CLI
 
-你可以直接告诉 AI 助手要完成的任务，也可以在终端或脚本中使用 CLI。例如，接入支付后，可以让助手在沙箱中模拟支付通知，检查应用能否正确更新订单状态。
+Antom CLI 用于沙箱联调、问题排查和交易核对。**`antom payments` 仅用于沙箱验证。** 生产环境的支付、请款和退款应由业务应用通过 Antom API 或 SDK 执行。
 
-| 任务 | 可执行的操作 | 命令入口 |
-|---|---|---|
-| 配置 AI 助手 | 安装插件或技能，检查安装状态 | `antom agent setup` |
-| 账户与沙箱 | 登录、切换账户，创建或查找测试沙箱 | `antom login`、`antom sandbox` |
-| 支付与退款 | 创建支付会话、发起支付、请款、撤销、退款，查询支付或退款结果 | `antom payments` |
-| 支付方式与授权 | 保存支付方式，申请、查询和撤销授权 | `antom vaults`、`antom authorizations` |
-| 订阅与计费 | 管理客户、商品、价格、订阅、发票和用量计费 | `antom billing` |
-| 测试与排障 | 模拟和监听沙箱通知，诊断接入请求 | `antom notification`、`antom integration diagnose` |
-| 报表与对账 | 查询可下载的报表，获取交易明细 | `antom report` |
+下表仅列出部分常用命令。运行 `antom --map` 查看当前版本的完整命令树。
 
-运行 `antom --map` 查看当前版本的全部命令，或参阅 [Antom CLI 使用指南](https://docs.antom.com/ac/ref/antom_cli?lang=zh-cn)。
+| 任务 | 常用命令 |
+|---|---|
+| 配置 AI 助手、登录商户账户 | `antom agent setup`、`antom login` |
+| 创建或复用测试沙箱 | `antom sandbox create` |
+| 在**沙箱**中测试支付、请款、撤销、退款、支付方式保存、授权、订阅计费和通知回调 | `antom payments`、`antom vaults`、`antom authorizations`、`antom billing`、`antom notification` |
+| 按请求 ID 诊断支付请求 | `antom integration diagnose` |
+| 查询交易明细，获取对账文件下载链接 | `antom report transaction-detail`、`antom report download-list` |
+
+`antom report` 默认查询沙箱数据。核对生产交易或获取生产对账文件时，需使用有权限的商户账户，并在该次查询中添加 `--live`。详见 [Antom CLI 使用指南](https://docs.antom.com/ac/ref/antom_cli?lang=zh-cn)。
 
 ### Antom MCP 服务
 
-在支持 MCP 的客户端中，助手还可以查询支付和退款结果、诊断失败请求、获取账单下载链接等。例如，查询退款进度可用 MCP，发起退款可用 CLI。
+在支持 MCP 的客户端中，助手可以查询支付和退款结果、诊断失败请求、获取账单下载链接等。
 
 [Antom MCP](https://docs.antom.com/ac/ref/mcp?lang=zh-cn) 目前按白名单开放。请在客户端完成 OAuth 授权，测试和生产环境分别管理权限。可用工具以当前连接为准。
 
@@ -53,19 +53,16 @@ Antom AI Tools 提供 **5 个 Agent Skills**，帮助 AI 助手接入支付、�
 
 以 `/` 开头的命令在对应平台的聊天窗口输入，其余命令在终端运行。多条命令按顺序执行。
 
-| 平台 | 安装命令 | 其他安装方式 |
+| 平台 | 安装命令 | 官方市场 |
 |---|---|---|
 | Cursor | `/add-plugin antom-integration` | [Cursor 插件市场](https://cursor.com/marketplace/antom) |
 | Gemini CLI | `gemini extensions install https://github.com/ant-intl/antom-ai-tools` | [Gemini CLI 扩展目录](https://geminicli.com/extensions/) |
-| Codex CLI / ChatGPT 桌面端（Codex） | `codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` | 插件目录 → Antom AI Tools → Antom |
-| Claude Code | `/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` | `/plugin` → Discover → Antom |
-| Qoder CLI | `qodercli plugins marketplace add ant-intl/antom-ai-tools`<br>`qodercli plugins install antom@antom` | — |
-| Antigravity | *远程安装即将推出* | [本地安装](#本地开发与验证) |
-| Agent Plugins 1.0 兼容客户端 | 依客户端而定 | [标准插件包](providers/agent-plugins/plugin/) |
+| Codex / ChatGPT | `codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` | [ChatGPT 插件目录](https://chatgpt.com/plugins/plugins_6a96e1a333088191a3d94d8e5d379c10) |
+| Claude Code | `/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` | — |
+| Qoder CLI | `qodercli plugins marketplace add ant-intl/antom-ai-tools`<br>`qodercli plugins install antom@antom` | [Qoder 插件市场](https://qoder.com/zh/marketplace/plugin?id=d799dcef-1fe5-4fd8-81fd-5e41dcfd4fa7) |
+| Antigravity | *即将推出* | — |
 
-通过 ChatGPT 桌面端或 Claude Code 的插件目录安装时，先运行对应行的第一条命令添加 Antom 市场。ChatGPT 桌面端需重启后再打开插件目录。
-
-各平台支持的能力可能随版本而异，详见 [Antom AI Tools 官方文档](https://docs.antom.com/ac/ref/ai-tools?lang=zh-cn)。
+建议直接从 GitHub 安装，以获取最新的插件和技能。各平台官方市场的更新可能会有延迟。各平台支持的功能详见 [Antom AI Tools 官方文档](https://docs.antom.com/ac/ref/ai-tools?lang=zh-cn)。
 
 ## 可移植 Agent 插件
 
