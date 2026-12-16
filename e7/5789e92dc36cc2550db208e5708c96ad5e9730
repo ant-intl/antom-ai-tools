@@ -1,0 +1,29 @@
+providers/cursor/plugin/README.md
+  s_5370dd8b906361::t_021d8adb3f26e2 5-9,16
+providers/cursor/plugin/rules/merchant-registration.mdc
+  s_5370dd8b906361::t_021d8adb3f26e2 1-12
+scripts/plugin-packages.test.mjs
+  s_5370dd8b906361::t_0dfc88e3baf388 52-54
+  s_5370dd8b906361::t_264eddc519546c 46-51,55-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "e75789e92dc36cc2550db208e5708c96ad5e9730",
+  "prompts": {},
+  "sessions": {
+    "s_5370dd8b906361": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27dcb-a8bd-7911-ae84-79114330ed99",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "沫察 <luoxiaofan.lxf@ant-intl.com>"
+    }
+  },
+  "trace_turns": {
+    "t_021d8adb3f26e2": 6,
+    "t_0dfc88e3baf388": 6,
+    "t_264eddc519546c": 6
+  }
+}
