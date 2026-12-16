@@ -17,7 +17,7 @@ Antom AI Tools includes **five Agent Skills** for integrating payments, testing 
 | [antom-docs](skills/antom-docs/SKILL.md) | Search official guides, FAQs, and API references | Which fields does the refund API require? Link to the official reference. |
 | [antom-onboarding](skills/antom-onboarding/SKILL.md) | Check requirements, prepare documents, and track applications | What documents do I need to start accepting payments? |
 | [antom-reconciliation-expert](skills/antom-reconciliation-expert/SKILL.md) | Verify settlement amounts and analyze fees | Find discrepancies in this settlement detail report. |
-| [antom-channel-integration](skills/antom-channel-integration/SKILL.md) | Build AIS Java adapters so Antom can call APIs provided by acquirers and payment providers | Map the AIS `authorize` request to our bank’s authorization API and verify the response signature. |
+| [antom-channel-integration](skills/antom-channel-integration/SKILL.md) | Build AIS Java channel adapters for acquirers and payment providers so Antom can call their APIs | Build an AIS channel adapter from our API documentation, including field mapping, result code mapping, encryption, decryption, signature generation and verification, and package it as a deployable JAR. |
 
 [Sandbox test cards](https://docs.antom.com/ac/ref/card.md) · [Test wallet](https://docs.antom.com/ac/ref/testwallet.md) · [Channel integration CLI](skills/antom-channel-integration/scripts/aci-cli/README.md) · [Channel workbench](skills/antom-channel-integration/references/workbench.md)
 
