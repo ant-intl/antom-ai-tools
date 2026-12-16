@@ -55,6 +55,11 @@ test('Antigravity plugin package satisfies Marketplace manifest and skill sync r
   assert.ok(manifest.suggestedPrompts.length >= 1 && manifest.suggestedPrompts.length <= 3);
   assert.ok(manifest.author && manifest.author.name);
   assert.ok(existsSync(resolve(root, antigravity, 'README.md')));
+  assert.ok(existsSync(resolve(root, antigravity, 'rules/AGENTS.md')));
+  const readme = readFileSync(resolve(root, antigravity, 'README.md'), 'utf8');
+  const rules = readFileSync(resolve(root, antigravity, 'rules/AGENTS.md'), 'utf8');
+  assert.ok(readme.includes('https://s.antom.com/joinAntigravity'));
+  assert.ok(rules.includes('https://s.antom.com/joinAntigravity'));
   const skills = dir => readdirSync(resolve(root, dir), { withFileTypes: true })
     .filter(item => item.isDirectory()).map(item => item.name).sort();
   assert.deepEqual(skills(antigravity + '/skills'), skills('skills'));
