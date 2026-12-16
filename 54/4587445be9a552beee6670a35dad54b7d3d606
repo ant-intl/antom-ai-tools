@@ -1,0 +1,18 @@
+providers/antigravity/plugin/README.md
+  h_1655aa925a734b 5-9
+providers/antigravity/plugin/rules/AGENTS.md
+  h_1655aa925a734b 1-7
+scripts/plugin-packages.test.mjs
+  h_1655aa925a734b 58-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "544587445be9a552beee6670a35dad54b7d3d606",
+  "prompts": {},
+  "humans": {
+    "h_1655aa925a734b": {
+      "author": "沫察 <luoxiaofan.lxf@ant-intl.com>"
+    }
+  }
+}
