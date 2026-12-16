@@ -2,6 +2,11 @@
 
 Integrate Antom payments, search official Antom documentation, prepare for merchant onboarding, build AIS channel adapters, and reconcile settlement reports directly in Antigravity.
 
+## Getting Started
+
+- **New to Antom?** [Register as an Antom merchant](https://s.antom.com/joinAntigravity) to create your merchant account and start onboarding (existing Antom merchants can sign in with their current account).
+- **Try without an account first**: Follow the `antom-integration` skill to start with an anonymous sandbox. When claiming your sandbox later, keep the original claim link returned by `antom sandbox claim` (new users register via the link above first, then return to the claim link).
+
 ## Included Skills
 
 | Skill | Description |
