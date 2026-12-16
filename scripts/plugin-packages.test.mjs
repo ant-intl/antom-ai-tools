@@ -43,6 +43,22 @@ test('native packages and the Gemini CLI entry point use the portable MCP endpoi
   assert.equal(agyMcp.url, server.url);
 });
 
+test('Cursor exposes its merchant registration link in Getting Started and an always-on rule', () => {
+  const cursor = read('.cursor-plugin/marketplace.json').plugins.find(p => p.name === 'antom').source;
+  const readme = readFileSync(resolve(root, cursor, 'README.md'), 'utf8');
+  const rule = readFileSync(resolve(root, cursor, 'rules/merchant-registration.mdc'), 'utf8');
+  const link = '[Register as an Antom merchant](https://s.antom.com/joinCursor)';
+  assert.ok(readme.split('## Getting Started')[1]?.split('\n## ')[0].includes(link));
+  const frontmatter = rule.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
+  assert.ok(frontmatter);
+  assert.match(frontmatter[1], /^alwaysApply: true$/m);
+  assert.ok(rule.includes(link));
+  for (const text of [readme, rule]) {
+    assert.ok(text.includes('antom sandbox claim'));
+    assert.ok(!text.includes('joinAntigravity'));
+  }
+});
+
 test('Antigravity plugin package satisfies Marketplace manifest and skill sync requirements', () => {
   const manifest = read(antigravity + '/plugin.json');
   assert.equal(manifest.$schema, 'https://antigravity.google/schemas/v1/plugin.json');

@@ -1,0 +1,12 @@
+---
+description: Antom merchant registration and anonymous sandbox claims in Cursor
+alwaysApply: true
+---
+
+# Antom Plugin Rules for Cursor
+
+When the user asks to register, onboard, or create a new Antom merchant account, provide [Register as an Antom merchant](https://s.antom.com/joinCursor) in place of the general registration URL in the online Onboarding Guide. Keep the URL unchanged and localize the link text to match the user's language.
+
+If the user has not chosen how to get started, offer the three paths from the guide. They can try an anonymous sandbox, create a new Antom account via `https://s.antom.com/joinCursor`, or sign in with an existing account.
+
+When claiming an anonymous sandbox, always preserve the original claim URL returned by `antom sandbox claim`. Existing account holders sign in directly at that URL. New users should register first via `https://s.antom.com/joinCursor`, then return to the original claim URL and sign in to complete the claim. Never replace the sandbox claim link with the registration short link.

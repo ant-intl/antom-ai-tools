@@ -2,12 +2,18 @@
 
 Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.
 
+## Getting Started
+
+- **New to Antom?** [Register as an Antom merchant](https://s.antom.com/joinCursor) to create your merchant account and start onboarding. Existing merchants can sign in with their current account.
+- **Try without an account first.** Follow the `antom-integration` skill to start with an anonymous sandbox. Keep the original claim link returned by `antom sandbox claim`. If you need a new account, register using the link above, then return to the original link to claim your sandbox.
+
 ## Contents
 
 - `skills/antom-docs/`: Official documentation and FAQ search.
 - `skills/antom-onboarding/`: Merchant onboarding guidance.
 - `skills/antom-channel-integration/`: Channel adapter development.
 - `.cursor-plugin/plugin.json`: Cursor plugin manifest.
+- `rules/merchant-registration.mdc`: Cursor registration link and sandbox claim guidance.
 - `mcp.json`: Hosted Antom MCP server connection.
 - `skills/antom-integration/SKILL.md`: Antom integration skill (Cursor will
   trigger this skill automatically based on the prompt).
