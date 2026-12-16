@@ -1,0 +1,14 @@
+README.zh-CN.md
+  h_1655aa925a734b 132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "4e77d4db6b3d2304844fababd6c1059586b1efe3",
+  "prompts": {},
+  "humans": {
+    "h_1655aa925a734b": {
+      "author": "沫察 <luoxiaofan.lxf@ant-intl.com>"
+    }
+  }
+}
