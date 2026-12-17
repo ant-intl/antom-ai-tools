@@ -2,7 +2,7 @@
   "name": "antom",
   "displayName": "Antom",
   "version": "0.1.1",
-  "description": "Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.",
+  "description": "Search Antom docs, prepare for merchant onboarding, integrate payments, and reconcile settlement reports.",
   "author": {
     "name": "Antom",
     "email": "TechnicalService@antom.com"

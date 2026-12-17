@@ -2,14 +2,13 @@
 
 [📖 Read English version](README.md) · **简体中文**
 
-Antom AI Tools 提供 **5 个 Agent Skills**，帮助 AI 助手接入支付、测试交易和核对账单。助手可以引导你配置 **Antom CLI** 并执行任务，也可以通过 **Antom MCP** 访问部分已授权的功能。
+Antom AI Tools 提供 **4 个 Agent Skills**，帮助 AI 助手接入支付、测试交易和核对账单。助手可以引导你配置 **Antom CLI** 并执行任务，也可以通过 **Antom MCP** 访问部分已授权的功能。
 
 ## 可用技能
 
 <a id="技能使用指南"></a>
 <a name="antom-integration"></a>
 <a name="antom-reconciliation-expert"></a>
-<a name="antom-channel-integration-aci"></a>
 
 | 技能 | 用途 | 试着问 AI 助手 |
 |---|---|---|
@@ -17,9 +16,8 @@ Antom AI Tools 提供 **5 个 Agent Skills**，帮助 AI 助手接入支付、�
 | [antom-docs](skills/antom-docs/SKILL.md) | 检索官方文档、常见问题和 API 参考 | 退款接口有哪些必填参数？请附上官方链接。 |
 | [antom-onboarding](skills/antom-onboarding/SKILL.md) | 了解入驻要求、准备材料、查询进度 | 申请开通收款需要准备哪些材料？ |
 | [antom-reconciliation-expert](skills/antom-reconciliation-expert/SKILL.md) | 核对结算金额、分析费用 | 找出这份结算明细中金额不一致的记录。 |
-| [antom-channel-integration](skills/antom-channel-integration/SKILL.md) | 开发和测试 AIS 渠道适配器 | 帮我生成支持支付和退款的渠道适配器项目。 |
 
-[沙箱测试卡](https://docs.antom.com/ac/ref/card.md) · [测试钱包](https://docs.antom.com/ac/ref/testwallet.md) · [渠道接入 CLI](skills/antom-channel-integration/scripts/aci-cli/README.md) · [渠道测试工作台](skills/antom-channel-integration/references/workbench.md)
+[沙箱测试卡](https://docs.antom.com/ac/ref/card.md) · [测试钱包](https://docs.antom.com/ac/ref/testwallet.md)
 
 ## Antom CLI
 
@@ -139,5 +137,3 @@ gemini extensions link .
 ## 许可证
 
 仓库采用 MIT 许可证，详见 [`LICENSE`](LICENSE)。
-
-`antom-channel-integration` 技能及其 ACI CLI 保留原有的 [Apache-2.0 许可证](skills/antom-channel-integration/scripts/aci-cli/THIRD-PARTY-NOTICES.md#component-license)。CLI 依赖保留各自的[第三方声明](skills/antom-channel-integration/scripts/aci-cli/THIRD-PARTY-NOTICES.md)。AIS SDK 随技能和 CLI 一起分发。机构协议和其他平台库保留各自的权利。

@@ -1,6 +1,6 @@
 # Antom
 
-Integrate Antom payments, search official Antom documentation, prepare for merchant onboarding, build AIS channel adapters, and reconcile settlement reports directly in Antigravity.
+Integrate Antom payments, search official Antom documentation, prepare for merchant onboarding, and reconcile settlement reports directly in Antigravity.
 
 ## Getting Started
 
@@ -15,7 +15,6 @@ Integrate Antom payments, search official Antom documentation, prepare for merch
 | `antom-docs` | Search and read official Antom documentation, FAQs, and API references via `antom docs`. |
 | `antom-onboarding` | Understand Antom merchant onboarding requirements, prepare application materials, and track application progress. |
 | `antom-reconciliation-expert` | Parse, validate, and analyze Antom Settlement Detail reports (`.csv` / `.xlsx`), and retrieve reports online with an authenticated Antom CLI. |
-| `antom-channel-integration` | Build, test, and package institution-side AIS Java channel adapters with the bundled ACI CLI and local workbench. |
 
 ## Antom MCP Server
 
@@ -28,7 +27,6 @@ This plugin declares the hosted Antom MCP server over Streamable HTTP:
 ## Prerequisites
 
 - **Antom CLI (`antom`)**: Required for `antom-docs` and online report retrieval in `antom-reconciliation-expert`. See the [Antom CLI setup guide](https://docs.antom.com/ac/ref/agent-setup.md).
-- **Local toolchains (channel adapters only)**: `antom-channel-integration` uses Node.js 20+ for the local workbench and Java 8+ / Maven 3.6.3+ for building adapter projects.
 
 ## Example Prompts
 

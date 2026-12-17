@@ -1,6 +1,6 @@
 # Antom (Cursor)
 
-Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.
+Search Antom docs, prepare for merchant onboarding, integrate payments, and reconcile settlement reports.
 
 ## Getting Started
 
@@ -11,7 +11,6 @@ Search Antom docs, prepare for merchant onboarding, integrate payments and chann
 
 - `skills/antom-docs/`: Official documentation and FAQ search.
 - `skills/antom-onboarding/`: Merchant onboarding guidance.
-- `skills/antom-channel-integration/`: Channel adapter development.
 - `.cursor-plugin/plugin.json`: Cursor plugin manifest.
 - `rules/merchant-registration.mdc`: Cursor registration link and sandbox claim guidance.
 - `mcp.json`: Hosted Antom MCP server connection.

@@ -2,14 +2,13 @@
 
 **English** · [📖 阅读中文版](README.zh-CN.md)
 
-Antom AI Tools includes **five Agent Skills** for integrating payments, testing transactions, and reconciling settlements. Your assistant can guide you through **Antom CLI** setup and use it to perform tasks. **Antom MCP** provides optional access to selected operations.
+Antom AI Tools includes **four Agent Skills** for integrating payments, testing transactions, and reconciling settlements. Your assistant can guide you through **Antom CLI** setup and use it to perform tasks. **Antom MCP** provides optional access to selected operations.
 
 ## Available Skills
 
 <a id="skill-guides"></a>
 <a name="antom-integration"></a>
 <a name="antom-reconciliation-expert"></a>
-<a name="antom-channel-integration-aci"></a>
 
 | Skill | What it does | Try asking your assistant |
 |---|---|---|
@@ -17,9 +16,8 @@ Antom AI Tools includes **five Agent Skills** for integrating payments, testing 
 | [antom-docs](skills/antom-docs/SKILL.md) | Search official guides, FAQs, and API references | Which fields does the refund API require? Link to the official reference. |
 | [antom-onboarding](skills/antom-onboarding/SKILL.md) | Check requirements, prepare documents, and track applications | What documents do I need to start accepting payments? |
 | [antom-reconciliation-expert](skills/antom-reconciliation-expert/SKILL.md) | Verify settlement amounts and analyze fees | Find discrepancies in this settlement detail report. |
-| [antom-channel-integration](skills/antom-channel-integration/SKILL.md) | Build and test AIS channel adapters | Generate a channel adapter project for payments and refunds. |
 
-[Sandbox test cards](https://docs.antom.com/ac/ref/card.md) · [Test wallet](https://docs.antom.com/ac/ref/testwallet.md) · [Channel integration CLI](skills/antom-channel-integration/scripts/aci-cli/README.md) · [Channel workbench](skills/antom-channel-integration/references/workbench.md)
+[Sandbox test cards](https://docs.antom.com/ac/ref/card.md) · [Test wallet](https://docs.antom.com/ac/ref/testwallet.md)
 
 ## Antom CLI
 
@@ -134,5 +132,3 @@ If Antom AI Tools helps you, consider starring the repository to follow future u
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
-
-The `antom-channel-integration` Skill and its ACI CLI retain their [Apache-2.0 license](skills/antom-channel-integration/scripts/aci-cli/THIRD-PARTY-NOTICES.md#component-license). CLI dependencies retain their own [third-party notices](skills/antom-channel-integration/scripts/aci-cli/THIRD-PARTY-NOTICES.md). AIS SDK is included with the Skill and CLI distributions. Institution protocols and other platform libraries retain their own rights.

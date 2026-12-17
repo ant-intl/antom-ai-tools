@@ -1,13 +1,12 @@
 # Antom (Claude Code)
 
-Search Antom docs, prepare for merchant onboarding, integrate payments and channels, and reconcile settlement reports.
+Search Antom docs, prepare for merchant onboarding, integrate payments, and reconcile settlement reports.
 
 ## Contents
 
 - `.mcp.json`: Optional Antom MCP connection through client-managed OAuth.
 - `skills/antom-docs/`: Official documentation and FAQ search.
 - `skills/antom-onboarding/`: Merchant onboarding guidance.
-- `skills/antom-channel-integration/`: Channel adapter development.
 - `skills/antom-reconciliation-expert/`: Settlement report analysis.
 - `.claude-plugin/plugin.json`: Claude Code plugin manifest.
 - `skills/antom-integration/SKILL.md`: Antom integration skill (Claude will
