@@ -17,7 +17,7 @@ Antom AI Tools 提供 **5 个 Agent Skills**，帮助 AI 助手接入支付、�
 | [antom-docs](skills/antom-docs/SKILL.md) | 检索官方文档、常见问题和 API 参考 | 退款接口有哪些必填参数？请附上官方链接。 |
 | [antom-onboarding](skills/antom-onboarding/SKILL.md) | 了解入驻要求、准备材料、查询进度 | 申请开通收款需要准备哪些材料？ |
 | [antom-reconciliation-expert](skills/antom-reconciliation-expert/SKILL.md) | 核对结算金额、分析费用 | 找出这份结算明细中金额不一致的记录。 |
-| [antom-channel-integration](skills/antom-channel-integration/SKILL.md) | 开发和测试 AIS 渠道适配器 | 帮我生成支持支付和退款的渠道适配器项目。 |
+| [antom-channel-integration](skills/antom-channel-integration/SKILL.md) | 为收单机构和支付服务商开发 AIS Java 渠道适配器，支持 Antom 渠道反接 | 根据我方接口文档，完成渠道适配器开发，包括字段映射、结果码映射、加解密和签名验签，并生成可交付的 JAR 包。 |
 
 [沙箱测试卡](https://docs.antom.com/ac/ref/card.md) · [测试钱包](https://docs.antom.com/ac/ref/testwallet.md) · [渠道接入 CLI](skills/antom-channel-integration/scripts/aci-cli/README.md) · [渠道测试工作台](skills/antom-channel-integration/references/workbench.md)
 

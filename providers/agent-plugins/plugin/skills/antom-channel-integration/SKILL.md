@@ -1,6 +1,6 @@
 ---
 name: antom-channel-integration
-description: Learn Antom reverse channel integration and develop, test and package AIS Java adapters in the current project from institution API documentation or user-specified rules, including plain-language field and security logic. Use for channel onboarding, SPI selection, request and response mapping, result codes, encryption and decryption, signing and verification, notifications, acquirer settlement file formats and reconciliation fields, tests, adapter JARs, the ACI workbench, UAT and troubleshooting.
+description: Use for Antom reverse channel integration when Antom calls an acquirer's or payment provider's API through an AIS Java adapter or receives notifications from that provider. Map AIS SPI fields and result codes, implement signing, verification, encryption and decryption, check acquirer settlement formats, test and package adapter JARs, and troubleshoot channel UAT in the ACI workbench. For merchants adding Antom Checkout, calling Antom payment APIs, or receiving webhooks from Antom, use antom-integration.
 license: Apache-2.0
 ---
 
