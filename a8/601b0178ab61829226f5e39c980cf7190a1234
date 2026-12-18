@@ -1,0 +1,34 @@
+providers/cursor/plugin/README.md
+  s_97781a39c2b9b6::t_1d5af6c8442cea 1,7-11,19,22-24,53,72-80,84
+scripts/plugin-packages.test.mjs
+  s_97781a39c2b9b6::t_1d5af6c8442cea 62-97
+README.md
+  s_97781a39c2b9b6::t_1d5af6c8442cea 56,78
+providers/cursor/plugin/rules/merchant-registration.mdc
+  s_97781a39c2b9b6::t_1d5af6c8442cea 2,6-10,17-38
+README.zh-CN.md
+  s_97781a39c2b9b6::t_1d5af6c8442cea 56,78
+providers/cursor/plugin/.cursor-plugin/plugin.json
+  s_97781a39c2b9b6::t_1d5af6c8442cea 4
+.cursor-plugin/marketplace.json
+  s_97781a39c2b9b6::t_1d5af6c8442cea 8-9,15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "a8601b0178ab61829226f5e39c980cf7190a1234",
+  "prompts": {},
+  "sessions": {
+    "s_97781a39c2b9b6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c091-531f-7313-8067-9cff050af0f1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "沫察 <luoxiaofan.lxf@ant-intl.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1d5af6c8442cea": 25
+  }
+}
