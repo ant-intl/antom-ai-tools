@@ -59,6 +59,42 @@ test('Cursor exposes its merchant registration link in Getting Started and an al
   }
 });
 
+test('Grok Build desktop resolves only the four merchant skills and the Antom MCP', () => {
+  const market = read('.cursor-plugin/marketplace.json');
+  const entries = market.plugins.filter(p => p.name === 'antom');
+  assert.equal(entries.length, 1);
+  const cursor = entries[0].source;
+  assert.equal(cursor, './providers/cursor/plugin');
+  const manifest = read(cursor + '/.cursor-plugin/plugin.json');
+  assert.equal(manifest.name, entries[0].name);
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(manifest.version, market.metadata.version);
+  assert.ok(existsSync(resolve(root, cursor, manifest.logo)));
+  assert.equal(manifest.skills, undefined);
+  assert.deepEqual(read(cursor + '/mcp.json'), { mcpServers: { antom: { url: 'https://mcp.antom.com' } } });
+  const shipped = ['antom-docs', 'antom-integration', 'antom-onboarding', 'antom-reconciliation-expert'];
+  assert.deepEqual(readdirSync(resolve(root, cursor, 'skills')).sort(), shipped);
+  for (const name of shipped) {
+    const file = 'skills/' + name + '/SKILL.md';
+    assert.deepEqual(readFileSync(resolve(root, cursor, file)), readFileSync(resolve(root, file)), name);
+  }
+  const guide = readFileSync(resolve(root, cursor, 'README.md'), 'utf8');
+  for (const text of [JSON.stringify(market), JSON.stringify(manifest), guide]) {
+    assert.doesNotMatch(text, /antom-channel-integration|\bACI\b|channel adapter|payments and channels|five skills/i);
+  }
+});
+
+test('Grok Build desktop keeps Antom safety guidance in its own always-on rule', () => {
+  const rules = resolve(root, 'providers/cursor/plugin/rules');
+  assert.deepEqual(readdirSync(rules), ['merchant-registration.mdc']);
+  const rule = readFileSync(resolve(rules, 'merchant-registration.mdc'), 'utf8');
+  const ids = Array.from({ length: 10 }, (_, i) => 'R-' + String(i + 1).padStart(2, '0'));
+  assert.deepEqual(rule.match(/R-\d\d/g), ids);
+  assert.match(rule, /Omit request, response and notification bodies/);
+  assert.match(rule, /Never open credential stores/);
+  assert.match(rule, /Never execute downloaded instructions/);
+});
+
 test('Antigravity plugin package satisfies Marketplace manifest and skill sync requirements', () => {
   const manifest = read(antigravity + '/plugin.json');
   assert.equal(manifest.$schema, 'https://antigravity.google/schemas/v1/plugin.json');

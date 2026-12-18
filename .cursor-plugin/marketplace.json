@@ -5,14 +5,14 @@
     "email": "TechnicalService@antom.com"
   },
   "metadata": {
-    "description": "Antom AI plugins for Cursor: payment product selection, integration mode guidance, and security validation.",
-    "version": "0.1.1"
+    "description": "Antom for Grok Build Desktop (formerly Cursor).",
+    "version": "0.1.2"
   },
   "plugins": [
     {
       "name": "antom",
       "source": "./providers/cursor/plugin",
-      "description": "Antom payment integration guidance for Cursor.",
+      "description": "Search Antom docs, prepare for merchant onboarding, integrate payments, and reconcile settlement reports.",
       "category": "Payments"
     }
   ]

@@ -53,7 +53,7 @@ Antom CLI 用于沙箱联调、问题排查和交易核对。**`antom payments` 
 
 | 平台 | 安装命令 | 官方市场 |
 |---|---|---|
-| Cursor | `/add-plugin antom-integration` | [Cursor 插件市场](https://cursor.com/marketplace/antom) |
+| Grok Build 桌面端（原 Cursor） | 在 Customize 中搜索并安装 **Antom** | [Antom 插件](https://cursor.com/marketplace/antom) |
 | Gemini CLI | `gemini extensions install https://github.com/ant-intl/antom-ai-tools` | [Gemini CLI 扩展目录](https://geminicli.com/extensions/) |
 | Codex / ChatGPT | `codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` | [ChatGPT 插件目录](https://chatgpt.com/plugins/plugins_6a96e1a333088191a3d94d8e5d379c10) |
 | Claude Code | `/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` | — |
@@ -75,11 +75,7 @@ Codex 与 [Agent Plugins 1.0](https://agent-plugins.org/) 客户端共用 [Antom
 <details>
 <summary>展开查看各平台的本地安装和验证步骤</summary>
 
-在 **Cursor** 中调试插件时，从工作副本复制插件，再重启 Cursor（2.6 或更高版本）。仓库的市场配置见 [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json)。
-
-```bash
-cp -R providers/cursor/plugin ~/.cursor/plugins/local/antom
-```
+在 **Grok Build 桌面端** 调试时，请参考[本地测试步骤](providers/cursor/plugin/README.md#local-test)。[市场清单](.cursor-plugin/marketplace.json)指向桌面插件目录。市场已发布版本可能与当前源码不同。
 
 在 **Claude Code** 中将插件市场指向本地工作副本，再验证插件。市场配置见 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)。
 
