@@ -53,7 +53,7 @@ Enter commands starting with `/` in the platform’s chat. Run all other command
 
 | Platform | Installation command | Official marketplace |
 |---|---|---|
-| Cursor | `/add-plugin antom-integration` | [Cursor Marketplace](https://cursor.com/marketplace/antom) |
+| Grok Build Desktop (formerly Cursor) | In Customize, find and install **Antom** | [Antom](https://cursor.com/marketplace/antom) |
 | Gemini CLI | `gemini extensions install https://github.com/ant-intl/antom-ai-tools` | [Gemini CLI Extensions](https://geminicli.com/extensions/) |
 | Codex / ChatGPT | `codex plugin marketplace add ant-intl/antom-ai-tools`<br>`codex plugin add antom@antom-ai-tools` | [ChatGPT Plugins](https://chatgpt.com/plugins/plugins_6a96e1a333088191a3d94d8e5d379c10) |
 | Claude Code | `/plugin marketplace add ant-intl/antom-ai-tools`<br>`/plugin install antom@antom` | — |
@@ -75,11 +75,7 @@ The package [mcp.json](providers/agent-plugins/plugin/mcp.json) sets the Streama
 <details>
 <summary>Show local installation and verification steps by platform</summary>
 
-For **Cursor**, copy the plugin from the working copy and restart Cursor (2.6 or later). The repository marketplace configuration is [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json).
-
-```bash
-cp -R providers/cursor/plugin ~/.cursor/plugins/local/antom
-```
+For **Grok Build Desktop**, follow the [local test instructions](providers/cursor/plugin/README.md#local-test). The [marketplace manifest](.cursor-plugin/marketplace.json) points to the desktop package. The reviewed marketplace version may differ from this checkout.
 
 For **Claude Code**, point the marketplace at the working copy and validate the plugin. The marketplace configuration is [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
 
