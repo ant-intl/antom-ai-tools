@@ -121,9 +121,9 @@ gemini extensions link .
 - 在[成果展示区（Show and tell）](https://github.com/ant-intl/antom-ai-tools/discussions/categories/show-and-tell)分享你的项目。
 - 浏览全部 [Antom AI Tools 讨论](https://github.com/ant-intl/antom-ai-tools/discussions)。
 
-使用微信或企业微信扫描下方二维码，加入「Antom 开发者」交流群。二维码在 12 月 29 日前有效。
+使用微信或企业微信扫描下方二维码，加入「Antom 开发者」交流群。二维码在 1 月 4 日前有效。
 
-<img src="assets/wechat-group-qr-1229.png" alt="Antom 开发者交流群二维码" width="360" />
+<img src="assets/wechat-group-qr-0104.png" alt="Antom 开发者交流群二维码" width="360" />
 
 
 如需技术支持，请通过 `TechnicalService@antom.com` 联系 Antom 技术服务团队。
