@@ -1,0 +1,27 @@
+providers/cursor/plugin/README.md
+  s_97781a39c2b9b6::t_dba01ec7523965 25
+providers/cursor/plugin/assets/logo.svg
+  s_97781a39c2b9b6::t_dba01ec7523965 1-30
+providers/cursor/plugin/.cursor-plugin/plugin.json
+  s_97781a39c2b9b6::t_dba01ec7523965 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "00de94bd99ad9a4224ce71a6cbed70afb53719f8",
+  "prompts": {},
+  "sessions": {
+    "s_97781a39c2b9b6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c091-531f-7313-8067-9cff050af0f1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "沫察 <luoxiaofan.lxf@ant-intl.com>"
+    }
+  },
+  "trace_turns": {
+    "t_8de4ef74617343": 23,
+    "t_dba01ec7523965": 25
+  }
+}

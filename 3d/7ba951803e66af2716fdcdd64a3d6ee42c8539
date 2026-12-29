@@ -1,0 +1,40 @@
+README.md
+  s_390012e5647bb1::t_dfb34da95fd444 15
+providers/cursor/plugin/.cursor-plugin/plugin.json
+  s_390012e5647bb1::t_dfb34da95fd444 5
+providers/agent-plugins/plugin/plugin.json
+  s_390012e5647bb1::t_dfb34da95fd444 5,25,38
+.codex-plugin/marketplace.json
+  s_390012e5647bb1::t_dfb34da95fd444 11
+.claude-plugin/marketplace.json
+  s_390012e5647bb1::t_dfb34da95fd444 8,15
+README.zh-CN.md
+  s_390012e5647bb1::t_dfb34da95fd444 15
+providers/cursor/plugin/README.md
+  s_390012e5647bb1::t_dfb34da95fd444 3,8
+providers/claude/plugin/.claude-plugin/plugin.json
+  s_390012e5647bb1::t_dfb34da95fd444 3
+gemini-extension.json
+  s_390012e5647bb1::t_dfb34da95fd444 4
+providers/claude/plugin/README.md
+  s_390012e5647bb1::t_dfb34da95fd444 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3d7ba951803e66af2716fdcdd64a3d6ee42c8539",
+  "prompts": {},
+  "sessions": {
+    "s_390012e5647bb1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27334-d7a2-7611-b3fb-7f976f1bbd5e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "yanhong <yanhong.yan@alibaba-inc.com>"
+    }
+  },
+  "trace_turns": {
+    "t_dfb34da95fd444": 17
+  }
+}
