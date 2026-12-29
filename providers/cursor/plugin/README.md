@@ -22,7 +22,7 @@ not been verified with this package.
 - `.cursor-plugin/plugin.json`: Desktop plugin manifest.
 - `rules/merchant-registration.mdc`: Registration, sandbox claims and safety guidance for Antom tasks.
 - `mcp.json`: Hosted Antom MCP server connection.
-- `assets/logo_antom.svg`: Plugin logo shown in the marketplace.
+- `assets/logo.svg`: Plugin logo shown in the marketplace.
 
 ## Capabilities
 
